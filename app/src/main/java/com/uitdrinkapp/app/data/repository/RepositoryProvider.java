@@ -7,7 +7,9 @@ public final class RepositoryProvider {
 
     private final ProductRepository products;
     private final VoucherRepository vouchers;
-    private final HomeRepository home = new FakeHomeRepository();
+    private final BannerRepository banners;
+    private final PaymentQrRepository paymentQrs;
+    private final HomeRepository home;
     private final ShopRepository shops;
     private final NotificationRepository notifications = new FakeNotificationRepository();
     private final ShopSessionRepository sessions;
@@ -16,6 +18,9 @@ public final class RepositoryProvider {
     private RepositoryProvider(Context context) {
         products = new LocalProductRepository(context);
         vouchers = new FakeVoucherRepository(context);
+        banners = new LocalBannerRepository(context);
+        paymentQrs = new LocalPaymentQrRepository(context);
+        home = new FakeHomeRepository(banners);
         shops = new FakeShopRepository(context);
         sessions = new PreferencesShopSessionRepository(context, shops);
         auth = new LocalAuthRepository(context);
@@ -30,6 +35,8 @@ public final class RepositoryProvider {
 
     public ProductRepository products() { return products; }
     public VoucherRepository vouchers() { return vouchers; }
+    public BannerRepository banners() { return banners; }
+    public PaymentQrRepository paymentQrs() { return paymentQrs; }
     public HomeRepository home() { return home; }
     public ShopRepository shops() { return shops; }
     public NotificationRepository notifications() { return notifications; }

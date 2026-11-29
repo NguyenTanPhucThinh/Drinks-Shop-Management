@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="khang_seller_feature_banner">Quản lý banner</string>
+    <string name="khang_seller_feature_banner_subtitle">Thêm, sửa, xóa và bật tắt banner trang chủ</string>
+    <string name="khang_seller_feature_qr">Mã QR thanh toán</string>
+    <string name="khang_seller_feature_qr_subtitle">Lưu mã QR ví MoMo và ZaloPay của quán</string>
+
+    <string name="khang_banner_screen_title">Quản lý banner</string>
+    <string name="khang_banner_section_title">Banner trang chủ</string>
+    <string name="khang_banner_empty">Chưa có banner nào. Nhấn + Thêm mới để tạo banner.</string>
+    <string name="khang_banner_status_active">Đang hiển thị</string>
+    <string name="khang_banner_status_inactive">Đang ẩn</string>
+    <string name="khang_banner_action_edit">Chỉnh sửa</string>
+    <string name="khang_banner_action_delete">Xóa</string>
+    <string name="khang_banner_form_title">Thêm / sửa banner</string>
+    <string name="khang_banner_form_cancel">Hủy</string>
+    <string name="khang_banner_label_name">Tên banner</string>
+    <string name="khang_banner_hint_name">Nhập tiêu đề banner</string>
+    <string name="khang_banner_label_subtitle">Phụ đề</string>
+    <string name="khang_banner_hint_subtitle">Nhập phụ đề hiển thị (tùy chọn)</string>
+    <string name="khang_banner_label_image">Ảnh banner</string>
+    <string name="khang_banner_change_image">Đổi ảnh</string>
+    <string name="khang_banner_label_visibility">Hiển thị trên trang chủ</string>
+    <string name="khang_banner_toggle_on">Bật</string>
+    <string name="khang_banner_toggle_off">Tắt</string>
+    <string name="khang_banner_save">Lưu banner</string>
+    <string name="khang_banner_add_new">+ Thêm mới</string>
+    <string name="khang_banner_choose_image_title">Chọn ảnh banner</string>
+    <string name="khang_banner_pick_device">Chọn ảnh từ thiết bị</string>
+    <string name="khang_banner_pick_sample">Chọn ảnh mẫu có sẵn</string>
+    <string name="khang_banner_error_title_required">Vui lòng nhập tên banner</string>
+    <string name="khang_banner_error_image_copy">Không thể lưu ảnh từ thiết bị. Vui lòng thử ảnh khác.</string>
+    <string name="khang_banner_saved">Đã lưu banner</string>
+    <string name="khang_banner_deleted">Đã xóa banner</string>
+    <string name="khang_banner_delete_title">Xóa banner</string>
+    <string name="khang_banner_delete_message">Bạn có chắc muốn xóa banner \"%1$s\"?</string>
+    <string name="khang_banner_toggle_saved_on">Đã bật hiển thị banner</string>
+    <string name="khang_banner_toggle_saved_off">Đã ẩn banner khỏi trang chủ</string>
+    <string name="khang_banner_image_preview_desc">Ảnh xem trước banner</string>
+
+    <string-array name="khang_banner_sample_names">
+        <item>Banner trà sữa ưu đãi</item>
+        <item>Banner trà đào mua 1 tặng 1</item>
+        <item>Trà sữa truyền thống</item>
+        <item>Trà sữa matcha</item>
+        <item>Trà đào cam sả</item>
+        <item>Cà phê muối</item>
+    </string-array>
+
+    <string name="khang_qr_screen_title">Mã QR thanh toán</string>
+    <string name="khang_qr_momo_title">Ví MoMo</string>
+    <string name="khang_qr_zalopay_title">Ví ZaloPay</string>
+    <string name="khang_qr_status_configured">Đã lưu mã QR</string>
+    <string name="khang_qr_status_pending_save">Đã chọn ảnh mới, nhấn Lưu để hoàn tất</string>
+    <string name="khang_qr_status_empty">Chưa cấu hình mã QR</string>
+    <string name="khang_qr_updated_at">Cập nhật: %1$s</string>
+    <string name="khang_qr_pick">Chọn ảnh QR</string>
+    <string name="khang_qr_change">Đổi ảnh QR</string>
+    <string name="khang_qr_save_momo">Lưu MoMo</string>
+    <string name="khang_qr_save_zalopay">Lưu ZaloPay</string>
+    <string name="khang_qr_delete">Xóa mã QR</string>
+    <string name="khang_qr_preview_desc">Ảnh mã QR thanh toán</string>
+    <string name="khang_qr_need_image">Vui lòng chọn ảnh mã QR trước khi lưu</string>
+    <string name="khang_qr_saved_momo">Đã lưu mã QR MoMo</string>
+    <string name="khang_qr_saved_zalopay">Đã lưu mã QR ZaloPay</string>
+    <string name="khang_qr_deleted">Đã xóa mã QR %1$s</string>
+    <string name="khang_qr_delete_confirm_title">Xóa mã QR</string>
+    <string name="khang_qr_delete_confirm_message">Bạn có chắc muốn xóa mã QR của %1$s?</string>
+    <string name="khang_qr_copy_error">Không thể đọc ảnh QR đã chọn. Vui lòng thử lại.</string>
+
+    <string name="khang_checkout_wallet_momo">Ví MoMo</string>
+    <string name="khang_checkout_wallet_zalopay">Ví ZaloPay</string>
+    <string name="khang_checkout_qr_title">Thanh toán qua %1$s</string>
+    <string name="khang_checkout_qr_amount">Số tiền cần thanh toán: %1$s</string>
+    <string name="khang_checkout_qr_hint">Mở ứng dụng %1$s để quét mã QR của quán, sau đó nhấn Xác nhận đặt hàng.</string>
+    <string name="khang_checkout_qr_confirm">Xác nhận đặt hàng</string>
+    <string name="khang_checkout_qr_cancel">Hủy</string>
+    <string name="khang_checkout_qr_missing_title">Chưa có mã QR thanh toán</string>
+    <string name="khang_checkout_qr_missing_message">Quán chưa cấu hình mã QR cho %1$s. Vui lòng chọn phương thức thanh toán khác hoặc liên hệ quán.</string>
+</resources>

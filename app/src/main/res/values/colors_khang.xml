@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="khang_toggle_inactive_bg">#EAE2DB</color>
+    <color name="khang_qr_placeholder_bg">#FAF7F4</color>
+    <color name="khang_banner_thumb_bg">#F5ECE1</color>
+</resources>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_seller_surface_card"
+    android:orientation="vertical"
+    android:padding="@dimen/spacing_16">
+
+    <TextView
+        android:id="@+id/tv_qr_dialog_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/khang_title_text"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_qr_dialog_shop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_4"
+        android:gravity="center"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/khang_small_text" />
+
+    <TextView
+        android:id="@+id/tv_qr_dialog_amount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_8"
+        android:gravity="center"
+        android:textColor="@color/primary"
+        android:textSize="@dimen/khang_section_text"
+        android:textStyle="bold" />
+
+    <FrameLayout
+        android:layout_width="@dimen/khang_qr_dialog_size"
+        android:layout_height="@dimen/khang_qr_dialog_size"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/spacing_12"
+        android:background="@drawable/bg_khang_qr_frame"
+        android:padding="@dimen/khang_qr_frame_padding">
+
+        <ImageView
+            android:id="@+id/iv_qr_dialog_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/khang_qr_preview_desc"
+            android:scaleType="fitCenter" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tv_qr_dialog_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_12"
+        android:gravity="center"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/khang_small_text" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_16"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_qr_dialog_cancel"
+            android:layout_width="@dimen/home_zero"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginEnd="@dimen/spacing_4"
+            android:layout_weight="1"
+            android:insetTop="@dimen/home_zero"
+            android:insetBottom="@dimen/home_zero"
+            android:text="@string/khang_checkout_qr_cancel"
+            android:textAllCaps="false"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/khang_body_text"
+            app:backgroundTint="@color/thien_white"
+            app:cornerRadius="@dimen/radius_8"
+            app:strokeColor="@color/divider"
+            app:strokeWidth="@dimen/khang_stroke_width" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_qr_dialog_confirm"
+            android:layout_width="@dimen/home_zero"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginStart="@dimen/spacing_4"
+            android:layout_weight="1.4"
+            android:insetTop="@dimen/home_zero"
+            android:insetBottom="@dimen/home_zero"
+            android:text="@string/khang_checkout_qr_confirm"
+            android:textAllCaps="false"
+            android:textColor="@color/on_primary"
+            android:textSize="@dimen/khang_body_text"
+            app:backgroundTint="@color/primary"
+            app:cornerRadius="@dimen/radius_8" />
+    </LinearLayout>
+</LinearLayout>

@@ -157,7 +157,9 @@ public final class SellerMainActivity extends AppCompatActivity {
         if (destination == R.id.sellerStatisticFragment
                 || destination == R.id.sellerHistoryFragment
                 || destination == R.id.sellerVouchersFragment
-                || destination == R.id.sellerVoucherFormFragment) {
+                || destination == R.id.sellerVoucherFormFragment
+                || destination == R.id.sellerBannerFragment
+                || destination == R.id.sellerPaymentQrFragment) {
             return R.id.sellerOtherFeaturesFragment;
         }
         return destination;
