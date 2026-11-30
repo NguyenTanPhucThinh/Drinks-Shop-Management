@@ -21,6 +21,8 @@ import com.uitdrinkapp.app.data.repository.ShopRepository;
 import com.uitdrinkapp.app.databinding.FragmentSellerProfileBinding;
 import com.uitdrinkapp.app.ui.common.ChangePasswordDialog;
 
+import com.uitdrinkapp.app.utils.ThemeManager;
+
 import java.util.Calendar;
 import java.util.Locale;
 
@@ -63,6 +65,10 @@ public final class SellerProfileFragment extends Fragment {
             }
         }
 
+        updateThemeValueText();
+        binding.btnSellerTheme.setOnClickListener(v ->
+                ThemeManager.showThemeSelectionDialog(requireContext(), this::updateThemeValueText));
+
         // Opening hours time picker dialog
         binding.etSellerHours.setOnClickListener(v -> showOpeningTimePicker());
 
@@ -92,6 +98,12 @@ public final class SellerProfileFragment extends Fragment {
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });
+    }
+
+    private void updateThemeValueText() {
+        if (binding == null) return;
+        int mode = ThemeManager.getThemeMode(requireContext());
+        binding.tvSellerThemeValue.setText(ThemeManager.getThemeModeName(mode));
     }
 
     private void showOpeningTimePicker() {

@@ -176,6 +176,45 @@
             android:textColor="@color/seller_text_primary"
             android:textSize="14sp" />
 
+        <!-- App Theme Mode -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Giao diện ứng dụng"
+            android:textColor="@color/seller_text_secondary"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:id="@+id/btn_seller_theme"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_seller_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+
+            <TextView
+                android:id="@+id/tv_seller_theme_value"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Theo hệ thống"
+                android:textColor="@color/seller_text_primary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Thay đổi"
+                android:textColor="@color/seller_nav_active"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/btn_seller_change_password"
             android:layout_width="wrap_content"

@@ -21,6 +21,8 @@ import com.uitdrinkapp.app.databinding.ItemSellerNavBinding;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.uitdrinkapp.app.utils.ThemeManager;
+
 /** Seller shell. Feature screens keep their own layouts and stable destination IDs. */
 public final class SellerMainActivity extends AppCompatActivity {
     private ActivitySellerMainBinding binding;
@@ -30,14 +32,17 @@ public final class SellerMainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemeManager.applyTheme(this);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         binding = ActivitySellerMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        boolean isNightMode = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         WindowCompat.getInsetsController(getWindow(), binding.getRoot())
-                .setAppearanceLightStatusBars(true);
+                .setAppearanceLightStatusBars(!isNightMode);
         WindowCompat.getInsetsController(getWindow(), binding.getRoot())
-                .setAppearanceLightNavigationBars(true);
+                .setAppearanceLightNavigationBars(!isNightMode);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             getWindow().setNavigationBarContrastEnforced(false);
         }

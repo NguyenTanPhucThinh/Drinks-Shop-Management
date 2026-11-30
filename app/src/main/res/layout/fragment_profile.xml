@@ -137,6 +137,45 @@
                 android:textColorHint="@color/home_muted" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- App Theme Mode -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:text="Giao diện ứng dụng"
+            android:textColor="@color/home_muted"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:id="@+id/btn_profile_theme"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_seller_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+
+            <TextView
+                android:id="@+id/tv_profile_theme_value"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Theo hệ thống"
+                android:textColor="@color/home_ink"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Thay đổi"
+                android:textColor="@color/home_green"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <!-- Change password -->
         <TextView
             android:id="@+id/btn_profile_change_password"

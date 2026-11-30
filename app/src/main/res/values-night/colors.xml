@@ -28,4 +28,89 @@
     <color name="home_badge">#FF7E86</color>
     <color name="banner_scrim">#66001E15</color>
 
+    <!-- Seller Dark Theme Palette -->
+    <color name="seller_background">#18120F</color>
+    <color name="seller_text_primary">#F3ECE6</color>
+    <color name="seller_nav_background">#241E1A</color>
+    <color name="seller_nav_active">#FF7A38</color>
+    <color name="seller_nav_inactive">#B0A49B</color>
+    <color name="seller_nav_border">#3A3029</color>
+    <color name="seller_nav_badge">#FF7E86</color>
+    <color name="seller_nav_ripple">#33FF7A38</color>
+    <color name="seller_surface">#241E1A</color>
+    <color name="seller_surface_border">#3A3029</color>
+    <color name="seller_text_secondary">#B0A49B</color>
+    <color name="seller_input_hint">#796C62</color>
+    <color name="seller_chart_bar">#A86C45</color>
+    <color name="seller_chart_bar_highlight">#FF7A38</color>
+    <color name="seller_danger">#FF6B6B</color>
+
+    <!-- Khang Dark Theme Overrides -->
+    <color name="khang_toggle_inactive_bg">#38322C</color>
+    <color name="khang_qr_placeholder_bg">#24201D</color>
+    <color name="khang_banner_thumb_bg">#2E2822</color>
+
+    <!-- Thien Common Dark Overrides -->
+    <color name="thien_page">#181816</color>
+    <color name="thien_white">#241E1A</color>
+    <color name="thien_mint">#23382F</color>
+    <color name="thien_muted">#9AB0A7</color>
+    <color name="thien_border">#33423A</color>
+    <color name="thien_warning">#FFB854</color>
+    <color name="thien_warning_bg">#382A14</color>
+    <color name="thien_error_bg">#3A1919</color>
+    <color name="thien_star_gold">#FFB800</color>
+    <color name="thien_star_unselected">#3A4741</color>
+    <color name="thien_status_wait_text">#FFC47D</color>
+    <color name="thien_status_success_text">#6BE8B9</color>
+    <color name="thien_status_cancel_text">#FF7E75</color>
+
+    <!-- Seller Detail Dark Overrides -->
+    <color name="thien_seller_detail_pending_bg">#3A2416</color>
+    <color name="thien_seller_detail_pending_text">#FFA26B</color>
+    <color name="thien_seller_detail_success_bg">#1C3B27</color>
+    <color name="thien_seller_detail_success_text">#6DE09B</color>
+    <color name="thien_seller_detail_danger_bg">#3D1B19</color>
+    <color name="thien_seller_detail_danger_text">#FF7E7A</color>
+    <color name="thien_seller_detail_stars">#FFB800</color>
+
+    <!-- Seller Editor Dark Overrides -->
+    <color name="thien_editor_text">#F3ECE6</color>
+    <color name="thien_editor_muted">#B0A49B</color>
+    <color name="thien_editor_border">#3A3029</color>
+    <color name="thien_editor_white">#241E1A</color>
+    <color name="thien_editor_accent">#FF7A38</color>
+    <color name="thien_editor_error">#FF6B6B</color>
+
+    <!-- Seller Orders Dark Overrides -->
+    <color name="thien_seller_orders_accent">#FF7A38</color>
+    <color name="thien_seller_orders_on_accent">#FFFFFF</color>
+    <color name="thien_seller_orders_card">#241E1A</color>
+    <color name="thien_seller_orders_border">#3A3029</color>
+    <color name="thien_seller_orders_text">#F3ECE6</color>
+    <color name="thien_seller_orders_muted">#B0A49B</color>
+    <color name="thien_seller_orders_danger">#FF7E88</color>
+    <color name="thien_seller_orders_status_new_bg">#3B2C16</color>
+    <color name="thien_seller_orders_status_new_text">#FFAF4F</color>
+    <color name="thien_seller_orders_status_preparing_bg">#3D2415</color>
+    <color name="thien_seller_orders_status_preparing_text">#FFA26B</color>
+    <color name="thien_seller_orders_status_success_bg">#193829</color>
+    <color name="thien_seller_orders_status_success_text">#6DE09B</color>
+    <color name="thien_seller_orders_status_cancel_bg">#3D1B20</color>
+    <color name="thien_seller_orders_status_cancel_text">#FF7E94</color>
+
+    <!-- Seller Product Dark Overrides -->
+    <color name="thien_seller_product_accent">#FF7A38</color>
+    <color name="thien_seller_product_on_accent">#FFFFFF</color>
+    <color name="thien_seller_product_card">#241E1A</color>
+    <color name="thien_seller_product_border">#3A3029</color>
+    <color name="thien_seller_product_text">#F3ECE6</color>
+    <color name="thien_seller_product_muted">#B0A49B</color>
+    <color name="thien_seller_product_success">#5EE5A5</color>
+    <color name="thien_seller_product_warning">#FF7E78</color>
+
+    <!-- Voucher Dark Overrides -->
+    <color name="voucher_primary">#FF7A38</color>
+    <color name="voucher_badge_background">#3D271B</color>
+    <color name="voucher_switch_inactive">#54483E</color>
 </resources>
