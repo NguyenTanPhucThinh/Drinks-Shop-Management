@@ -19,7 +19,6 @@ public final class LocalAuthRepository implements AuthRepository {
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (!prefs.contains(KEY_USERS)) {
             JSONArray seed = new JSONArray();
-            // id "buyer-demo" khớp FakeNotificationRepository.DEMO_BUYER_ID
             seed.put(toJson("buyer-demo", "Khách Demo", "demo@uit.edu.vn", "0900000000", "123456", "BUYER"));
             // id "seller-demo" khớp FakeNotificationRepository.DEMO_SELLER_ID
             seed.put(toJson("seller-demo", "Chủ quán Demo", "seller@uit.edu.vn", "0911111111", "123456", "SELLER"));

@@ -12,8 +12,10 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import com.uitdrinkapp.app.R;
+import com.uitdrinkapp.app.data.model.Voucher;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentVouchersBinding;
+import java.util.List;
 
 public final class VouchersFragment extends Fragment {
     private FragmentVouchersBinding binding;
@@ -32,7 +34,9 @@ public final class VouchersFragment extends Fragment {
                     }
                 });
         binding.rvVouchers.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.rvVouchers.setAdapter(new VoucherAdapter(RepositoryProvider.get(requireContext()).vouchers().getVouchers()));
+        List<Voucher> vouchers = RepositoryProvider.get(requireContext()).vouchers().getVouchers();
+        binding.rvVouchers.setAdapter(new VoucherAdapter(vouchers));
+        binding.tvVoucherEmpty.setVisibility(vouchers.isEmpty() ? View.VISIBLE : View.GONE);
     }
     private void navigateToHome() {
         NavController nav = NavHostFragment.findNavController(this);

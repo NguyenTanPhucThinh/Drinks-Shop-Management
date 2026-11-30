@@ -70,6 +70,9 @@ public final class OrderTrackingFragment extends Fragment {
         if (!found) return;
         binding.tvThienTrackingId.setText(getString(R.string.thien_order_label, order.orderId));
         binding.tvThienTrackingTime.setText(OrderUiFormat.date(order.createdAt));
+        // shortcut: orders carry no shop id, so this is the joined shop; store it per order for multi-shop.
+        binding.tvThienTrackingShop.setText(OrderUiFormat.withTable(requireContext(), order.tableNumber,
+                OrderUiFormat.shopName(requireContext()), false));
         binding.tvThienTrackingStatus.setText(OrderUiFormat.status(requireContext(), order.status));
         int bg, fg;
         switch (order.status) {

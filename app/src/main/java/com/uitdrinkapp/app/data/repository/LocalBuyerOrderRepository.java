@@ -11,12 +11,14 @@ import com.uitdrinkapp.app.data.model.Temperature;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.model.Product;
+import com.uitdrinkapp.app.data.model.Notification;
+import com.uitdrinkapp.app.data.model.User;
+import com.uitdrinkapp.app.domain.NotificationEvents;
 import com.uitdrinkapp.app.domain.OrderTransitions;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -28,35 +30,29 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
     private static final String KEY_CART = "cart";
     private static final String KEY_ORDERS = "orders";
     private static final String KEY_REVIEWS = "reviews";
-    private static final String KEY_SEEDED = "seeded";
-    private static final String KEY_HISTORY_SEEDED = "history_seeded_v4";
-    private static final String KEY_SELLER_SEEDED = "seller_seeded_task02_pr12";
+    private static final String KEY_BUYERS = "order_buyers";
     private static LocalBuyerOrderRepository instance;
     private final SharedPreferences prefs;
     private final ShopSessionRepository sessions;
     private final Context applicationContext;
+    final NotificationRepository notifications;
 
     private LocalBuyerOrderRepository(Context context) {
-        this(context, PREFS);
+        this(context, PREFS, RepositoryProvider.get(context).notifications());
     }
 
     /** Package-private constructor for isolated Android instrumentation tests. */
     LocalBuyerOrderRepository(Context context, String prefsName) {
+        // Tests keep their notifications in their own store too.
+        this(context, prefsName,
+                new FakeNotificationRepository(context, prefsName, Collections::emptyList));
+    }
+    private LocalBuyerOrderRepository(Context context, String prefsName,
+            NotificationRepository notifications) {
+        this.notifications = notifications;
         applicationContext = context.getApplicationContext();
         prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE);
         sessions = RepositoryProvider.get(context).sessions();
-        if (!prefs.getBoolean(KEY_SEEDED, false)) {
-            prefs.edit().putBoolean(KEY_SEEDED, true).apply();
-            // Không tự động thêm sản phẩm demo vào giỏ hàng ban đầu nữa
-        }
-        if (!prefs.getBoolean(KEY_HISTORY_SEEDED, false)) {
-            seedHistoryForDemo();
-            prefs.edit().putBoolean(KEY_HISTORY_SEEDED, true).apply();
-        }
-        if (!prefs.getBoolean(KEY_SELLER_SEEDED, false)) {
-            seedSellerOrdersForDemo();
-            prefs.edit().putBoolean(KEY_SELLER_SEEDED, true).apply();
-        }
     }
     public static synchronized LocalBuyerOrderRepository getInstance(Context context) {
         if (instance == null) instance = new LocalBuyerOrderRepository(context.getApplicationContext());
@@ -96,6 +92,27 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
     private String currentTableNumber() {
         ShopSession session = sessions.getSession();
         return session == null ? "" : session.getTableNumber();
+    }
+
+    private JSONObject buyers() {
+        try { return new JSONObject(prefs.getString(KEY_BUYERS, "{}")); }
+        catch (JSONException e) { return new JSONObject(); }
+    }
+    // shortcut: kept beside the orders; move to Order.buyerId when orders move to Firebase.
+    private void rememberBuyer(String orderId) {
+        User buyer = RepositoryProvider.get(applicationContext).auth().getCurrentUser();
+        if (buyer == null) return;
+        try {
+            prefs.edit().putString(KEY_BUYERS, buyers().put(orderId, buyer.id).toString()).apply();
+        } catch (JSONException ignored) { }
+    }
+    /** Orders placed before buyers were recorded have nobody to tell. */
+    private void notifyBuyer(String orderId, OrderStatus status) {
+        String buyerId = buyers().optString(orderId);
+        if (buyerId.isEmpty()) return;
+        Notification notice = NotificationEvents.orderStatusChanged(orderId, status, buyerId,
+                System.currentTimeMillis());
+        if (notice != null) notifications.add(notice);
     }
 
     @Override public synchronized List<CartLine> getCart() {
@@ -204,6 +221,9 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         orders.add(0, order);
         saveOrders(orders);
         saveCart(Collections.emptyList());
+        rememberBuyer(order.orderId);
+        notifications.add(NotificationEvents.orderPlaced(order,
+                FakeNotificationRepository.DEMO_SELLER_ID, order.createdAt));
         return order;
     }
     @Override public synchronized List<Order> getOrders() {
@@ -223,7 +243,10 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         List<Order> orders = getOrders();
         for (Order order : orders) if (order.orderId.equals(orderId)) {
             if (!OrderTransitions.canBuyerCancel(order.status)) return false;
-            order.status = OrderStatus.CANCELLED; saveOrders(orders); return true;
+            order.status = OrderStatus.CANCELLED; saveOrders(orders);
+            notifications.add(NotificationEvents.orderCancelledByBuyer(order,
+                    FakeNotificationRepository.DEMO_SELLER_ID, System.currentTimeMillis()));
+            return true;
         }
         return false;
     }
@@ -280,6 +303,7 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
             if (!allowed) return false;
             order.status = nextStatus;
             saveOrders(orders);
+            notifyBuyer(orderId, nextStatus);
             return true;
         }
         return false;
@@ -302,6 +326,8 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         try { data.put(review.toJson()); }
         catch (JSONException e) { throw new IllegalStateException("Không thể lưu đánh giá", e); }
         save(KEY_REVIEWS, data);
+        notifications.add(NotificationEvents.reviewReceived(review,
+                FakeNotificationRepository.DEMO_SELLER_ID));
         if (order.customerName.isEmpty() && !review.customerName.isEmpty()) {
             List<Order> orders = getOrders();
             for (int i = 0; i < orders.size(); i++) {
@@ -312,116 +338,5 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
                 }
             }
         }
-    }
-    private synchronized void seedHistoryForDemo() {
-        List<Order> existing = getOrders();
-        {
-            long baseTime = System.currentTimeMillis() - 60 * 60 * 1000L;
-            if (getOrder("TS1021") == null) existing.add(new Order("TS1021", baseTime, "",
-                    snapshotOrderItems(Collections.singletonList(new CartLine("matcha-04", "Trà sữa matcha", 91_000L,
-                            CartLine.Size.S, CartLine.Level.P50, CartLine.Level.P50,
-                            Collections.emptyList(), 1))), 91_000L, 0L, "", OrderStatus.COMPLETED,
-                    "Nguyễn Văn A", PaymentMethod.UNSPECIFIED, true));
-            if (getOrder("TS1008") == null) existing.add(new Order("TS1008", baseTime - 86_400_000L, "",
-                    snapshotOrderItems(Collections.singletonList(new CartLine("fruit-tea-02", "Trà đào cam sả", 42_000L,
-                            CartLine.Size.S, CartLine.Level.P30, CartLine.Level.P50,
-                            Collections.emptyList(), 2))), 84_000L, 0L, "", OrderStatus.COMPLETED,
-                    "Trần Thị B", PaymentMethod.UNSPECIFIED, true));
-            if (getOrder("TS0996") == null) existing.add(new Order("TS0996", baseTime - 3 * 86_400_000L, "",
-                    snapshotOrderItems(Collections.singletonList(new CartLine("milk-tea-01", "Trà sữa trân châu", 35_000L,
-                            CartLine.Size.S, CartLine.Level.P50, CartLine.Level.P50,
-                            Collections.emptyList(), 1))), 35_000L, 0L, "", OrderStatus.CANCELLED,
-                    "Lê Văn C", PaymentMethod.UNSPECIFIED, true));
-            for (int i = 0; i < existing.size(); i++) {
-                Order order = existing.get(i);
-                String customerName = demoCustomerName(order.orderId);
-                long createdAt = demoOrderTime(order.orderId, baseTime);
-                if (customerName != null) {
-                    existing.set(i, order.withCustomerName(customerName)
-                            .withCreatedAt(createdAt).withDemo(true));
-                }
-            }
-            saveOrders(existing);
-            seedDemoReviews();
-        }
-    }
-
-    private String demoCustomerName(String orderId) {
-        if ("TS1021".equals(orderId)) return "Nguyễn Văn A";
-        if ("TS1008".equals(orderId)) return "Trần Thị B";
-        if ("TS0996".equals(orderId)) return "Lê Văn C";
-        return null;
-    }
-
-    private long demoOrderTime(String orderId, long baseTime) {
-        if ("TS1021".equals(orderId)) return baseTime;
-        if ("TS1008".equals(orderId)) return baseTime - 86_400_000L;
-        if ("TS0996".equals(orderId)) return baseTime - 3 * 86_400_000L;
-        return 0L;
-    }
-
-    private void seedDemoReviews() {
-        JSONArray data = load(KEY_REVIEWS);
-        if (!hasReview("TS1021")) {
-            try {
-                data.put(new Review("TS1021", "matcha-04", "Trà sữa matcha",
-                        "Nguyễn Văn A", 5, Collections.singletonList("Ngon"),
-                        "Vị trà thơm, vừa miệng.", Collections.emptyList()).toJson());
-            } catch (JSONException ignored) { }
-        }
-        if (!hasReview("TS1008")) {
-            try {
-                data.put(new Review("TS1008", "fruit-tea-02", "Trà đào cam sả",
-                        "Trần Thị B", 4, Collections.singletonList("Đóng gói cẩn thận"),
-                        "Đồ uống ngon, giao hàng nhanh.", Collections.emptyList()).toJson());
-            } catch (JSONException ignored) { }
-        }
-        save(KEY_REVIEWS, data);
-    }
-
-    /** Additional Seller mock orders; never replace existing orders or reviews. */
-    private synchronized void seedSellerOrdersForDemo() {
-        List<Order> orders = getOrders();
-        boolean added = false;
-        long now = System.currentTimeMillis();
-        if (getOrder("TS1025") == null) {
-            orders.add(0, new Order("TS1025", now - 15 * 60_000L, "07",
-                    snapshotOrderItems(Collections.singletonList(new CartLine("milk-tea-01",
-                            "Trà sữa trân châu", 35_000L, CartLine.Size.S,
-                            CartLine.Level.P50, CartLine.Level.P50,
-                            Collections.emptyList(), 1))), 35_000L, 0L, "",
-                    OrderStatus.PENDING, "Khách", PaymentMethod.UNSPECIFIED, true));
-            added = true;
-        }
-        if (getOrder("TS1024") == null) {
-            orders.add(0, new Order("TS1024", now - 45 * 60_000L, "05",
-                    snapshotOrderItems(Collections.singletonList(new CartLine("fruit-tea-02",
-                            "Trà đào cam sả", 42_000L, CartLine.Size.S,
-                            CartLine.Level.P30, CartLine.Level.P50,
-                            Collections.emptyList(), 2))), 84_000L, 0L, "",
-                    OrderStatus.DELIVERING, "Khách", PaymentMethod.UNSPECIFIED, true));
-            added = true;
-        }
-        if (added) saveOrders(orders);
-        if (!hasReview("TS1008") && getOrder("TS1008") != null) {
-            JSONArray all = load(KEY_REVIEWS);
-            Review review = new Review("TS1008", "fruit-tea-02", "Trà đào cam sả",
-                    "Khách", 5, Collections.singletonList("Ngon"),
-                    "Đồ uống ngon", Collections.emptyList());
-            try { all.put(review.toJson()); save(KEY_REVIEWS, all); }
-            catch (JSONException ignored) { /* Fail closed: never delete earlier reviews. */ }
-        }
-    }
-
-    @Override public synchronized void addDemoProductsForTesting() {
-        addToCart(new CartLine("milk-tea-01", "Trà sữa trân châu", 32_000L,
-                CartLine.Size.M, CartLine.Level.P50, CartLine.Level.P70,
-                Arrays.asList(new CartLine.Topping("Trân châu đen", 5_000L)), 2));
-        addToCart(new CartLine("fruit-tea-02", "Trà đào cam sả", 35_000L,
-                CartLine.Size.S, CartLine.Level.P30, CartLine.Level.P50,
-                Collections.emptyList(), 1));
-        addToCart(new CartLine("coffee-03", "Cà phê muối", 39_000L,
-                CartLine.Size.M, CartLine.Level.P50, CartLine.Level.P50,
-                Collections.emptyList(), 1));
     }
 }

@@ -4,25 +4,31 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import com.uitdrinkapp.app.ui.common.OrderSystemNotifications;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import com.uitdrinkapp.app.data.mock.MessageMockData;
-import com.uitdrinkapp.app.data.model.ChatThread;
+import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.Notification;
+import com.uitdrinkapp.app.data.model.Order;
+import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentNotificationBinding;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
-/** Một luồng thông báo duy nhất cho người mua (gồm cả tin nhắn từ quán), nhóm theo ngày. */
+/** Thông báo của người mua (đơn hàng và voucher), nhóm theo ngày. */
 public class NotificationFragment extends Fragment {
     private FragmentNotificationBinding binding;
 
@@ -54,34 +60,55 @@ public class NotificationFragment extends Fragment {
 
     private void load() {
         RepositoryProvider repos = RepositoryProvider.get(requireContext());
-        List<NotificationRowAdapter.Row> items = new ArrayList<>();
-        for (Notification n : repos.notifications()
-                .getNotifications(Notification.RecipientType.BUYER, currentUserId())) {
-            items.add(new NotificationRowAdapter.Row(n.notificationId, n.title, n.body, n.createdAt, !n.isRead));
-        }
-        for (ChatThread t : MessageMockData.THREADS) {
-            items.add(new NotificationRowAdapter.Row(t.id, t.shopName, t.lastMessage,
-                    t.lastMessageAt, t.unreadCount > 0));
-        }
-        items.sort((a, b) -> Long.compare(b.time, a.time));
-
         List<NotificationRowAdapter.Row> rows = new ArrayList<>();
         SimpleDateFormat dayFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         String lastDay = null;
-        for (NotificationRowAdapter.Row row : items) {
-            String day = dayFormat.format(new Date(row.time));
+        Map<String, Notification> byId = new HashMap<>();
+        // The repository returns newest first, which keeps each day's rows together.
+        for (Notification n : repos.notifications()
+                .getNotifications(Notification.RecipientType.BUYER, currentUserId())) {
+            String day = dayFormat.format(new Date(n.createdAt));
             if (!day.equals(lastDay)) {
                 rows.add(NotificationRowAdapter.Row.dateHeader(day));
                 lastDay = day;
             }
-            rows.add(row);
+            byId.put(n.notificationId, n);
+            rows.add(new NotificationRowAdapter.Row(n.notificationId, n.title, n.body, n.createdAt, !n.isRead));
         }
 
         binding.rvNotif.setAdapter(new NotificationRowAdapter(rows, row -> {
-            repos.notifications().markAsRead(row.id);   // tin nhắn không có trong repo: lệnh này bỏ qua
+            repos.notifications().markAsRead(row.id);
             load();
+            open(byId.get(row.id));
         }));
-        binding.tvNotifEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.tvNotifEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void open(Notification notification) {
+        if (notification == null) return;
+        NavController nav = NavHostFragment.findNavController(this);
+        if (nav.getCurrentDestination() == null
+                || nav.getCurrentDestination().getId() != R.id.notificationFragment) return;
+        if (notification.referenceType == Notification.ReferenceType.VOUCHER) {
+            nav.navigate(R.id.vouchersFragment);
+            return;
+        }
+        if (notification.referenceType != Notification.ReferenceType.ORDER) return;
+        Order order = RepositoryProvider.get(requireContext()).orders()
+                .getOrder(notification.referenceId);
+        if (order == null) {
+            Toast.makeText(requireContext(), R.string.thien_seller_orders_not_found,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        // An ended order has nothing left to track, so show what was ordered instead.
+        boolean ended = order.status == OrderStatus.CANCELLED || order.status == OrderStatus.REJECTED;
+        Bundle args = new Bundle();
+        args.putString("order_id", order.orderId);
+        // Order screens live in a nested graph: enter it, then replace its cart start screen.
+        nav.navigate(R.id.thien_flow);
+        nav.navigate(ended ? R.id.thien_order_detail : R.id.thien_tracking, args,
+                new NavOptions.Builder().setPopUpTo(R.id.thien_cart, true).build());
     }
 
     @Override

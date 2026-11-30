@@ -95,7 +95,8 @@ public final class SellerNotificationAdapter extends RecyclerView.Adapter<Seller
             holder.binding.ivNotifIcon.setImageResource(R.drawable.ic_seller_orders);
         } else if (row.type == Notification.Type.REVIEW_RECEIVED) {
             holder.binding.ivNotifIcon.setImageResource(R.drawable.ic_heart);
-        } else if (row.type == Notification.Type.VOUCHER_USAGE_LIMIT) {
+        } else if (row.type == Notification.Type.VOUCHER_USAGE_LIMIT
+                || row.type == Notification.Type.VOUCHER_EXPIRING) {
             holder.binding.ivNotifIcon.setImageResource(R.drawable.ic_gift);
         } else {
             holder.binding.ivNotifIcon.setImageResource(R.drawable.ic_seller_statistic);

@@ -19,6 +19,7 @@ import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.databinding.FragmentThienCartBinding;
 import com.uitdrinkapp.app.databinding.ItemThienCartBinding;
 import com.uitdrinkapp.app.data.repository.BuyerOrderRepository;
+import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.model.CartLine;
 import com.uitdrinkapp.app.ui.common.LegacyProductIds;
 import com.uitdrinkapp.app.ui.common.ProductThumbnail;
@@ -30,7 +31,7 @@ public final class CartFragment extends Fragment {
     private FragmentThienCartBinding binding;
     private BuyerOrderRepository repo;
     private int category = 0;
-    private String voucher = "GIAM10";
+    private String voucher = "";
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater,
                                                    @Nullable ViewGroup container,
@@ -73,13 +74,7 @@ public final class CartFragment extends Fragment {
         if (binding != null && repo != null) render();
     }
     private void chooseVoucher() {
-        String[] options = getResources().getStringArray(R.array.thien_voucher_choices);
-        int selected = voucher.isEmpty() ? 0 : ("GIAM10".equals(voucher) ? 1 : 2);
-        new AlertDialog.Builder(requireContext()).setTitle(R.string.thien_choose_voucher)
-                .setSingleChoiceItems(options, selected, (dialog, which) -> {
-                    voucher = which == 1 ? "GIAM10" : which == 2 ? "GIAM15K" : "";
-                    dialog.dismiss(); render();
-                }).setNegativeButton(R.string.thien_close, null).show();
+        VoucherChooser.show(requireContext(), voucher, code -> { voucher = code; render(); });
     }
     private boolean matches(CartLine line) {
         if (category == 0) return true;
@@ -108,6 +103,10 @@ public final class CartFragment extends Fragment {
         long subtotal = repo.getSubtotal();
         long discount = repo.calculateDiscount(voucher, subtotal);
         long finalTotal = Math.max(0L, subtotal - discount);
+        ShopSession session = RepositoryProvider.get(requireContext()).sessions().getSession();
+        binding.tvThienCartShop.setText(getString(R.string.thien_cart_shop,
+                OrderUiFormat.withTable(requireContext(), session == null ? "" : session.getTableNumber(),
+                        OrderUiFormat.shopName(requireContext()), false)));
         binding.tvThienCartCount.setText(getString(R.string.thien_cart_count_quantity, count));
         binding.tvThienCartVoucher.setText(voucher.isEmpty() ? getString(R.string.thien_no_voucher) :
                 "✓  " + voucher + " · -" + OrderUiFormat.money(discount));

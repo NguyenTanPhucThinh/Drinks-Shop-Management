@@ -30,7 +30,6 @@
                     android:id="@+id/tv_seller_home_shop_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Quán Trà Sữa ABC"
                     android:textColor="@color/seller_text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -130,7 +129,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="5"
                     android:textColor="@color/seller_nav_active"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -159,7 +157,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="3"
                     android:textColor="@color/seller_nav_active"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -188,7 +185,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="1.250.000đ"
                     android:textColor="@color/seller_nav_active"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -217,7 +213,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="28"
                     android:textColor="@color/seller_nav_active"
                     android:textSize="22sp"
                     android:textStyle="bold" />

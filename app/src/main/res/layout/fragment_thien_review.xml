@@ -12,7 +12,7 @@
           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="@dimen/thien_thumb_size" android:layout_height="@dimen/thien_thumb_size" android:src="@drawable/ic_thien_cup_asset" android:padding="@dimen/spacing_12" android:background="@drawable/bg_thien_mint" android:contentDescription="@string/thien_product_illustration"/>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="@dimen/spacing_12">
-              <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="@dimen/thien_body_size" android:text="@string/thien_figma_057" android:textStyle="bold" android:id="@+id/tv_thien_review_product"/>
+              <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="@dimen/thien_body_size" android:textStyle="bold" android:id="@+id/tv_thien_review_product"/>
               <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="@dimen/thien_small_size" android:text="" android:id="@+id/tv_thien_review_order"/>
             </LinearLayout>
           </LinearLayout>

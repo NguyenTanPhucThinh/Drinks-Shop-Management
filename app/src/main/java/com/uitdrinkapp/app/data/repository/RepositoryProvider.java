@@ -12,7 +12,7 @@ public final class RepositoryProvider {
     private final PaymentQrRepository paymentQrs;
     private final HomeRepository home;
     private final ShopRepository shops;
-    private final NotificationRepository notifications = new FakeNotificationRepository();
+    private final NotificationRepository notifications;
     private final ShopSessionRepository sessions;
     private final AuthRepository auth;
 
@@ -26,6 +26,8 @@ public final class RepositoryProvider {
         shops = new FakeShopRepository(context);
         sessions = new PreferencesShopSessionRepository(context, shops);
         auth = new LocalAuthRepository(context);
+        notifications = new FakeNotificationRepository(context, "notification_store_v1",
+                () -> sellerVouchers().getAll());
     }
 
     public static synchronized RepositoryProvider get(Context context) {

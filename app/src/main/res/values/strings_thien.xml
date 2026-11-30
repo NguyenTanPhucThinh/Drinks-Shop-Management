@@ -13,11 +13,10 @@
     <string name="thien_choose_voucher">Chọn voucher</string>
     <string name="thien_no_voucher">Chưa áp dụng voucher</string>
     <string name="thien_voucher_not_eligible"> (chưa đủ điều kiện)</string>
-    <string-array name="thien_voucher_choices">
-        <item>Không dùng voucher</item>
-        <item>GIAM10 — giảm 10.000đ</item>
-        <item>GIAM15K — giảm 15.000đ cho đơn từ 80.000đ</item>
-    </string-array>
+    <string name="thien_table">Bàn %1$s</string>
+    <string name="thien_cart_shop">◆  %1$s</string>
+    <string name="thien_drink_count">%1$d đồ uống</string>
+    <string name="thien_voucher_none_option">Không dùng voucher</string>
     <string name="thien_tracking_title">Theo dõi đơn hàng</string>
     <string name="thien_order_label">Đơn hàng #%1$s</string>
     <string name="thien_status_pending">Đang chờ xử lý</string>
