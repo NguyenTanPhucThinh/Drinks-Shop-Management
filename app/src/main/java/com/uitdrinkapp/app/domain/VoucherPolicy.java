@@ -57,9 +57,6 @@ public final class VoucherPolicy {
                 }
             }
         }
-        if ("WELCOME10".equals(normalized)) return Math.min(30_000L, subtotal / 10L);
-        if ("GIAM10".equals(normalized)) return Math.min(10_000L, subtotal);
-        if ("GIAM15K".equals(normalized) && subtotal >= 80_000L) return 15_000L;
         return 0L;
     }
 }

@@ -20,16 +20,6 @@ public final class LocalSellerVoucherRepository implements SellerVoucherReposito
 
     private LocalSellerVoucherRepository(Context context) {
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (getAll().isEmpty()) {
-            saveInternal(new SellerVoucher("voucher-1", "GIAM10", "Giảm tiền", "10000",
-                    "50000", "", "01/10/2026", "31/10/2026", "", true, false));
-            saveInternal(new SellerVoucher("voucher-2", "NEWBIE", "Giảm %", "20",
-                    "", "30000", "01/11/2026", "15/11/2026", "Khách mới", true, false));
-            saveInternal(new SellerVoucher("voucher-3", "TOPFREE", "Tặng topping", "",
-                    "", "", "", "", "", false, false));
-            saveInternal(new SellerVoucher("voucher-4", "OLD2026", "Giảm tiền", "5000",
-                    "30000", "", "01/08/2026", "30/08/2026", "", false, true));
-        }
     }
 
     public static synchronized LocalSellerVoucherRepository getInstance(Context context) {
@@ -105,12 +95,6 @@ public final class LocalSellerVoucherRepository implements SellerVoucherReposito
     @Override public synchronized SellerVoucher getById(String id) {
         for (SellerVoucher voucher : getAll()) if (voucher.id.equals(id)) return voucher;
         return null;
-    }
-
-    private void saveInternal(SellerVoucher v) {
-        List<SellerVoucher> list = getAll();
-        list.add(0, v);
-        saveAll(list);
     }
 
     @Override public synchronized SellerVoucher save(String id, String code, String type, String value,

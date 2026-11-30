@@ -5,5 +5,6 @@
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/voucher_title" android:textAppearance="@style/TextAppearance.Drink.Section" android:textSize="@dimen/home_header_text"/>
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginVertical="@dimen/spacing_8" android:text="@string/voucher_heading" android:textAppearance="@style/TextAppearance.Drink.Section"/>
+    <TextView android:id="@+id/tv_voucher_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingVertical="@dimen/voucher_empty_vertical_padding" android:text="@string/voucher_empty_running" android:textAppearance="@style/TextAppearance.Drink.Muted" android:visibility="gone"/>
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_vouchers" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingBottom="@dimen/spacing_16"/>
 </LinearLayout>

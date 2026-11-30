@@ -128,19 +128,13 @@ public final class CheckoutFragment extends Fragment {
     }
     @Override public void onResume() { super.onResume(); BuyerNavBars.setVisible(requireActivity(), false); }
     private void chooseVoucher() {
-        String[] choices = getResources().getStringArray(R.array.thien_voucher_choices);
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.thien_choose_voucher)
-                .setSingleChoiceItems(choices, voucher.isEmpty() ? 0 : (voucher.equals("GIAM10") ? 1 : 2),
-                    (dialog, which) -> {
-                        voucher = which == 1 ? "GIAM10" : which == 2 ? "GIAM15K" : "";
-                        dialog.dismiss(); render();
-                    })
-                .setNegativeButton(R.string.thien_close, null).show();
+        VoucherChooser.show(requireContext(), voucher, code -> { voucher = code; render(); });
     }
     private void render() {
         binding.thienCheckoutItems.removeAllViews();
+        int drinks = 0;
         for (CartLine item : repo.getCart()) {
+            drinks += item.quantity;
             TextView label = new TextView(requireContext());
             label.setText(getString(R.string.thien_checkout_item_line,
                     item.quantity, item.productName, item.size.name(), OrderUiFormat.money(item.totalPrice())));
@@ -153,6 +147,11 @@ public final class CheckoutFragment extends Fragment {
         }
         long subtotal = repo.getSubtotal();
         long discount = repo.calculateDiscount(voucher, subtotal);
+        ShopSession session = repositories.sessions().getSession();
+        binding.tvThienCheckoutShop.setText(OrderUiFormat.shopName(requireContext()));
+        binding.tvThienCheckoutSummary.setText(OrderUiFormat.withTable(requireContext(),
+                session == null ? "" : session.getTableNumber(),
+                getString(R.string.thien_drink_count, drinks), true));
         binding.tvThienCheckoutSubtotal.setText(OrderUiFormat.money(subtotal));
         binding.tvThienCheckoutDiscount.setText(OrderUiFormat.money(discount));
         binding.tvThienCheckoutTotal.setText(OrderUiFormat.money(Math.max(0L, subtotal - discount)));

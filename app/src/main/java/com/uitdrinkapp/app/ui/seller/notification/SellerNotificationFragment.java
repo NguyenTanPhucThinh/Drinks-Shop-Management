@@ -56,6 +56,10 @@ public final class SellerNotificationFragment extends Fragment {
         binding.rvSellerNotifications.setAdapter(adapter);
 
         binding.btnSellerNotifBack.setOnClickListener(v -> requireActivity().onBackPressed());
+        binding.tvSellerNotifReadAll.setOnClickListener(v -> {
+            repositories.notifications().markAllAsRead(Notification.RecipientType.SELLER, sellerId);
+            refreshNotifications();
+        });
 
         binding.chipFilterAll.setOnClickListener(v -> selectFilter(0));
         binding.chipFilterOrders.setOnClickListener(v -> selectFilter(1));
@@ -125,6 +129,14 @@ public final class SellerNotificationFragment extends Fragment {
         if (notification == null) return;
         repositories.notifications().markAsRead(notification.notificationId);
         refreshNotifications();
+        if (notification.referenceType == Notification.ReferenceType.VOUCHER) {
+            NavController voucherNav = NavHostFragment.findNavController(this);
+            if (voucherNav.getCurrentDestination() != null
+                    && voucherNav.getCurrentDestination().getId() == R.id.sellerNotificationFragment) {
+                voucherNav.navigate(R.id.sellerVouchersFragment);
+            }
+            return;
+        }
         if (notification.referenceType != Notification.ReferenceType.ORDER
                 || notification.referenceId.trim().isEmpty()) return;
         if (orders.getOrder(notification.referenceId) == null) {

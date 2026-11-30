@@ -20,6 +20,7 @@ import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.Review;
+import com.uitdrinkapp.app.data.model.User;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -109,10 +110,11 @@ public final class ReviewFragment extends Fragment {
         try {
             Order order = repo.getOrder(orderId);
             OrderItem item = order == null || order.items.isEmpty() ? null : order.items.get(0);
+            User buyer = RepositoryProvider.get(requireContext()).auth().getCurrentUser();
             repo.submitReview(new Review(orderId,
                     item == null ? "" : item.productId,
                     item == null ? "" : item.productName,
-                    getString(R.string.home_user_name), stars, tags, note, new ArrayList<>()));
+                    buyer == null ? "" : buyer.fullName, stars, tags, note, new ArrayList<>()));
             Toast.makeText(requireContext(), R.string.thien_review_saved, Toast.LENGTH_SHORT).show();
             NavHostFragment.findNavController(this).navigate(R.id.action_thien_review_to_history);
         } catch (IllegalStateException | IllegalArgumentException e) {

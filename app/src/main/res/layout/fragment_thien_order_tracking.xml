@@ -19,10 +19,9 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="@dimen/thien_small_size" android:text="" android:id="@+id/tv_thien_tracking_id" android:textStyle="bold"/>
           </LinearLayout>
           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="@dimen/thien_small_size" android:text="@string/thien_figma_040" android:layout_weight="1"/>
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="@dimen/thien_small_size" android:id="@+id/tv_thien_tracking_shop" android:layout_weight="1"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/thien_warning" android:textSize="11sp" android:text="" android:id="@+id/tv_thien_tracking_status" android:textStyle="bold" android:background="@drawable/bg_thien_warning_pill" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:gravity="center"/>
           </LinearLayout>
-          <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/primary" android:textSize="@dimen/thien_small_size" android:text="@string/thien_figma_041" android:textStyle="bold"/>
           <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="@dimen/thien_tiny_size" android:text="" android:id="@+id/tv_thien_tracking_time"/>
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_thien_card" android:padding="@dimen/thien_card_pad" android:layout_marginBottom="@dimen/thien_card_gap">

@@ -37,5 +37,4 @@ public interface BuyerOrderRepository extends OrderRepository {
     /** Chỉ repository demo được phép đặt lại trạng thái; remote mặc định không hỗ trợ. */
     default boolean resetDemoOrder(String orderId) { return false; }
     void submitReview(Review review);
-    void addDemoProductsForTesting();
 }

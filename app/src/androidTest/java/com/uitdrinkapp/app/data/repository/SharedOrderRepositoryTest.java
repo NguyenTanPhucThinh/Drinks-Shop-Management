@@ -101,15 +101,8 @@ public final class SharedOrderRepositoryTest {
         assertFalse(buyer.resetDemoOrder("LEGACY"));
     }
 
-    @Test public void demoSeedIsIdempotent() {
-        LocalBuyerOrderRepository reloaded = new LocalBuyerOrderRepository(context, testPrefs);
-        int countA = 0, countB = 0;
-        for (Order order : reloaded.getOrders()) {
-            if ("TS1025".equals(order.orderId)) countA++;
-            if ("TS1024".equals(order.orderId)) countB++;
-        }
-        assertEquals(1, countA);
-        assertEquals(1, countB);
-        assertTrue(reloaded.hasReview("TS1008"));
+    @Test public void newStoreHasNoOrders() {
+        assertTrue(buyer.getOrders().isEmpty());
+        assertTrue(new LocalBuyerOrderRepository(context, testPrefs).getOrders().isEmpty());
     }
 }

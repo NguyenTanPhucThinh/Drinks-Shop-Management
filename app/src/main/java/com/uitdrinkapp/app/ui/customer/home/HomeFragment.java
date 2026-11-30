@@ -171,6 +171,8 @@ public final class HomeFragment extends Fragment {
         scheduleBannerAdvance();
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         binding.tvGreeting.setText(hour < 12 ? R.string.home_greeting_morning : hour < 18 ? R.string.home_greeting_afternoon : R.string.home_greeting_evening);
+        User user = repositories.auth().getCurrentUser();
+        binding.tvUserName.setText(user == null ? "" : user.fullName);
         ShopSession session = repositories.sessions().getSession();
         Shop shop = session == null ? repositories.shops().findByCode(repositories.shops().getDemoCode()) : repositories.shops().findById(session.getShopId());
         binding.tvShopName.setText(shop.getName());

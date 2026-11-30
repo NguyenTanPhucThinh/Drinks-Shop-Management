@@ -24,12 +24,28 @@
 
         <TextView
             android:id="@+id/tv_seller_notification_title"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:layout_weight="1"
             android:text="@string/seller_title_notification"
             android:textColor="@color/seller_text_primary"
             android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_seller_notif_read_all"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="@dimen/home_touch_target"
+            android:paddingHorizontal="@dimen/spacing_8"
+            android:text="@string/vy_notif_read_all"
+            android:textColor="@color/seller_nav_active"
+            android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
 

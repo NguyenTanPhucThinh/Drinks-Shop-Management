@@ -48,7 +48,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Nguyễn Văn A"
                 android:textColor="@color/home_ink"
                 android:textSize="18sp"
                 android:textStyle="bold" />

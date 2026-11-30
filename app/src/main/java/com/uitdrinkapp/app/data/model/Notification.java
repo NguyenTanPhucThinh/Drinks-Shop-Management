@@ -9,7 +9,7 @@ import java.util.Map;
 public final class Notification {
     public enum RecipientType { BUYER, SELLER }
     public enum Category { ORDER, SYSTEM }
-    public enum Type { ORDER_CREATED, ORDER_STATUS_CHANGED, REVIEW_RECEIVED, VOUCHER_USAGE_LIMIT, SALES_REPORT, GENERAL }
+    public enum Type { ORDER_CREATED, ORDER_STATUS_CHANGED, REVIEW_RECEIVED, VOUCHER_USAGE_LIMIT, VOUCHER_EXPIRING, VOUCHER_AVAILABLE, SALES_REPORT, GENERAL }
     public enum ReferenceType { NONE, ORDER, REVIEW, VOUCHER, REPORT }
 
     public final String notificationId;
