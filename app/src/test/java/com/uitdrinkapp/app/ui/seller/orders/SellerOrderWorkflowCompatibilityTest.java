@@ -1,7 +1,7 @@
 package com.uitdrinkapp.app.ui.seller.orders;
 
 import com.uitdrinkapp.app.data.model.OrderStatus;
-import com.uitdrinkapp.app.data.order.OrderTransitions;
+import com.uitdrinkapp.app.domain.OrderTransitions;
 import org.junit.Test;
 import static org.junit.Assert.*;
 

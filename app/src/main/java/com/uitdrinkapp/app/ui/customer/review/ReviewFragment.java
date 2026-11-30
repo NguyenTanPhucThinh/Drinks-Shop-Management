@@ -14,7 +14,7 @@ import com.google.android.material.chip.Chip;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.databinding.FragmentThienReviewBinding;
 import com.uitdrinkapp.app.ui.customer.order.BuyerNavBars;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
+import com.uitdrinkapp.app.data.repository.BuyerOrderRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;

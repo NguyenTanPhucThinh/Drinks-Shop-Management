@@ -18,7 +18,7 @@ import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.FakeNotificationRepository;
-import com.uitdrinkapp.app.data.order.OrderRepository;
+import com.uitdrinkapp.app.data.repository.OrderRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerHomeBinding;
 import com.uitdrinkapp.app.domain.OrderStatistics;

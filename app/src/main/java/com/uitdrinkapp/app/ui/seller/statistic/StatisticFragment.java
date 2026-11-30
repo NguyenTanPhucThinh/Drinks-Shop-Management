@@ -14,15 +14,15 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
-import com.uitdrinkapp.app.data.repository.SellerStatisticsRepository;
 import com.uitdrinkapp.app.databinding.FragmentSellerStatisticBinding;
+import com.uitdrinkapp.app.domain.SellerReportService;
 import java.util.List;
 import java.util.Locale;
 
 public final class StatisticFragment extends Fragment {
     private FragmentSellerStatisticBinding binding;
     private int selectedPeriod;
-    private SellerStatisticsRepository statisticsRepository;
+    private SellerReportService reportService;
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater,
             @Nullable ViewGroup container, @Nullable Bundle state) {
@@ -31,7 +31,7 @@ public final class StatisticFragment extends Fragment {
     }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        statisticsRepository = new SellerStatisticsRepository(
+        reportService = new SellerReportService(
                 RepositoryProvider.get(requireContext()).orders());
         binding.btnSellerStatisticBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         TextView[] chips = {binding.chipStatWeek, binding.chipStatMonth, binding.chipStatYear};
@@ -53,7 +53,7 @@ public final class StatisticFragment extends Fragment {
             chips[i].setTextColor(ContextCompat.getColor(requireContext(), selected
                     ? android.R.color.white : R.color.seller_text_primary));
         }
-        SellerStatisticsRepository.Report report = statisticsRepository.getReport(period);
+        SellerReportService.Report report = reportService.getReport(period);
         int revenueTitle = period == 0 ? R.string.seller_stat_revenue_week
                 : period == 1 ? R.string.seller_stat_revenue_month
                 : R.string.seller_stat_revenue_year;
@@ -66,7 +66,7 @@ public final class StatisticFragment extends Fragment {
         renderCustomers(report.customers);
     }
 
-    private void renderChart(List<SellerStatisticsRepository.ChartPoint> points) {
+    private void renderChart(List<SellerReportService.ChartPoint> points) {
         binding.llStatChart.removeAllViews();
         int active = ContextCompat.getColor(requireContext(), R.color.seller_chart_bar_highlight);
         int normal = ContextCompat.getColor(requireContext(), R.color.seller_chart_bar);
@@ -93,31 +93,31 @@ public final class StatisticFragment extends Fragment {
         }
     }
 
-    private void renderSelling(List<SellerStatisticsRepository.ProductSales> products) {
+    private void renderSelling(List<SellerReportService.ProductSales> products) {
         binding.llStatSelling.removeAllViews();
         if (products.isEmpty()) {
             addEmptyRow(binding.llStatSelling);
             return;
         }
         int max = 1;
-        for (SellerStatisticsRepository.ProductSales product : products) {
+        for (SellerReportService.ProductSales product : products) {
             max = Math.max(max, product.quantity);
         }
         for (int i = 0; i < Math.min(3, products.size()); i++) {
-            SellerStatisticsRepository.ProductSales product = products.get(i);
+            SellerReportService.ProductSales product = products.get(i);
             addProgressRow(binding.llStatSelling, product.name,
                     getString(R.string.seller_stat_orders_count, product.quantity),
                     (float) product.quantity / max);
         }
     }
 
-    private void renderRated(List<SellerStatisticsRepository.ProductRating> products) {
+    private void renderRated(List<SellerReportService.ProductRating> products) {
         binding.llStatRated.removeAllViews();
         if (products.isEmpty()) {
             addEmptyRow(binding.llStatRated);
             return;
         }
-        for (SellerStatisticsRepository.ProductRating product : products) {
+        for (SellerReportService.ProductRating product : products) {
             String count = getString(R.string.seller_stat_ratings_count, product.count);
             addRankRow(binding.llStatRated, product.name, count,
                     String.format(Locale.getDefault(), "★ %.1f", product.average()));
@@ -125,13 +125,13 @@ public final class StatisticFragment extends Fragment {
         collapseExtraRows(binding.llStatRated);
     }
 
-    private void renderCustomers(List<SellerStatisticsRepository.CustomerSales> customers) {
+    private void renderCustomers(List<SellerReportService.CustomerSales> customers) {
         binding.llStatCustomers.removeAllViews();
         if (customers.isEmpty()) {
             addEmptyRow(binding.llStatCustomers);
             return;
         }
-        for (SellerStatisticsRepository.CustomerSales customer : customers) {
+        for (SellerReportService.CustomerSales customer : customers) {
             String count = getString(R.string.seller_stat_purchases_count, customer.orderCount);
             addCustomerRow(customer.name, count, formatMoney(customer.spent));
         }

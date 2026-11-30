@@ -18,7 +18,7 @@ import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.Temperature;
-import com.uitdrinkapp.app.data.order.OrderRepository;
+import com.uitdrinkapp.app.data.repository.OrderRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerOrderDetailBinding;
 import com.uitdrinkapp.app.databinding.ItemSellerOrderDetailProductBinding;

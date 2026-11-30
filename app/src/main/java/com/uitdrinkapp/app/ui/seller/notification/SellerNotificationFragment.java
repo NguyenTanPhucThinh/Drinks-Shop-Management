@@ -19,7 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.User;
-import com.uitdrinkapp.app.data.order.OrderRepository;
+import com.uitdrinkapp.app.data.repository.OrderRepository;
 import com.uitdrinkapp.app.data.repository.FakeNotificationRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerNotificationBinding;

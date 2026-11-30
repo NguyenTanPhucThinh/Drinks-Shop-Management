@@ -1,18 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
-  <string name="thien_demo_only">Chức năng này thuộc màn hình thành viên khác; đây là bản demo của Thiên.</string>
-  <string name="thien_figma_001">⌂</string>
-  <string name="thien_figma_002">Trang chủ</string>
-  <string name="thien_figma_003">♧</string>
-  <string name="thien_figma_004">Thông báo</string>
-  <string name="thien_figma_005">▦</string>
   <string name="thien_figma_006">Đặt hàng</string>
-  <string name="thien_figma_007">◷</string>
-  <string name="thien_figma_008">Lịch sử</string>
-  <string name="thien_figma_009">▣</string>
-  <string name="thien_figma_010">Voucher</string>
-  <string name="thien_figma_011">♙</string>
-  <string name="thien_figma_012">Cá nhân</string>
   <string name="thien_figma_013">Giỏ hàng</string>
   <string name="thien_figma_014">Thanh toán</string>
   <string name="thien_figma_015">Theo dõi đơn</string>
@@ -21,7 +9,6 @@
   <string name="thien_figma_018">Trà sữa</string>
   <string name="thien_figma_019">Trà trái cây</string>
   <string name="thien_figma_020">Cà phê</string>
-  <string name="thien_figma_021">+ Thêm món khác</string>
   <string name="thien_figma_022">▣  Voucher</string>
   <string name="thien_figma_023">Chọn</string>
   <string name="thien_figma_024">✓  GIAM10 - Giảm 10.000đ</string>
@@ -38,7 +25,6 @@
   <string name="thien_figma_035">Chọn voucher</string>
   <string name="thien_figma_036">Phương thức thanh toán</string>
   <string name="thien_figma_037">Tiền mặt tại quầy</string>
-  <string name="thien_figma_038">Ví MoMo / ZaloPay (demo)</string>
   <string name="thien_figma_039">Đơn</string>
   <string name="thien_figma_040">Quán Trà Sữa ABC · Bàn 05</string>
   <string name="thien_figma_041">◷  Dự kiến xong sau ~15 phút</string>
@@ -51,7 +37,6 @@
   <string name="thien_figma_048">     Cảm ơn bạn đã ghé qua</string>
   <string name="thien_figma_049">Tổng đơn hàng</string>
   <string name="thien_figma_050">Hủy đơn</string>
-  <string name="thien_figma_051">Mô phỏng: Hoàn thành đơn</string>
   <string name="thien_figma_052">Xem lịch sử đơn hàng</string>
   <string name="thien_figma_053">Lịch sử mua hàng</string>
   <string name="thien_figma_054">Hoàn thành</string>
@@ -69,9 +54,6 @@
   <string name="thien_figma_066">▣  Thêm ảnh (tùy chọn)</string>
   <string name="thien_figma_067">Gửi đánh giá</string>
   <string name="thien_figma_068">−</string>
-  <string name="thien_figma_069">0</string>
   <string name="thien_figma_070">+</string>
-  <string name="thien_figma_071">×</string>
   <string name="thien_figma_072">Xem chi tiết</string>
-  <string name="thien_figma_073">Đánh giá</string>
 </resources>

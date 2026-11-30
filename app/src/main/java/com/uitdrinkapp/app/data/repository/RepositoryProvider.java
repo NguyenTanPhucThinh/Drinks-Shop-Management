@@ -1,8 +1,6 @@
 package com.uitdrinkapp.app.data.repository;
 
 import android.content.Context;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
-import com.uitdrinkapp.app.data.order.LocalBuyerOrderRepository;
 
 public final class RepositoryProvider {
     private static RepositoryProvider instance;

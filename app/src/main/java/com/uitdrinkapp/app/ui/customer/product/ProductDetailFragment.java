@@ -18,7 +18,6 @@ import com.google.android.material.snackbar.Snackbar;
 import com.uitdrinkapp.app.MainActivity;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.*;
-import com.uitdrinkapp.app.data.order.CartLine;
 import com.uitdrinkapp.app.data.repository.ProductRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentProductDetailBinding;

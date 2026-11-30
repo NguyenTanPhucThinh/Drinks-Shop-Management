@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="thien_seller_orders_back">Quay lại Trang chủ Seller</string>
-    <string name="thien_seller_orders_filter_all_default">Tất cả</string>
-    <string name="thien_seller_orders_filter_new_default">Mới</string>
-    <string name="thien_seller_orders_filter_preparing_default">Đang pha</string>
-    <string name="thien_seller_orders_filter_all">Tất cả (%1$d)</string>
-    <string name="thien_seller_orders_filter_new">Mới (%1$d)</string>
-    <string name="thien_seller_orders_filter_preparing">Đang pha (%1$d)</string>
     <string name="thien_seller_orders_empty">Chưa có đơn hàng trong mục này.</string>
     <string name="thien_seller_orders_code">#%1$s</string>
     <string name="thien_seller_orders_table">Bàn %1$s</string>
@@ -35,6 +29,4 @@
     <string name="thien_seller_orders_invalid">Đơn đã đổi trạng thái hoặc không thể xử lý</string>
     <string name="thien_seller_orders_not_found">Không tìm thấy đơn hàng</string>
     <string name="thien_seller_orders_quick">Xem chi tiết</string>
-    <string name="thien_seller_orders_quick_title">Đơn hàng #%1$s</string>
-    <string name="thien_seller_orders_quick_body">%1$s\n\n%2$s\n\nTổng cộng: %3$sđ</string>
 </resources>

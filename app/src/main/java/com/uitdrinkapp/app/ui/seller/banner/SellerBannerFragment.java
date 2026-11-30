@@ -19,7 +19,7 @@ import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.local.AppImageStorage;
 import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.Banner;
-import com.uitdrinkapp.app.data.repository.BannerPolicy;
+import com.uitdrinkapp.app.domain.BannerPolicy;
 import com.uitdrinkapp.app.data.repository.BannerRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerBannerBinding;

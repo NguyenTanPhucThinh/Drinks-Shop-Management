@@ -6,7 +6,6 @@
     <dimen name="spacing_12">12dp</dimen> <!-- Khoảng cách trong card -->
     <dimen name="spacing_16">16dp</dimen> <!-- Khoảng cách chuẩn giữa các khối -->
     <dimen name="spacing_24">24dp</dimen> <!-- Khoảng cách giữa các section -->
-    <dimen name="spacing_32">32dp</dimen> <!-- Khoảng cách lớn -->
     <dimen name="screen_padding">16dp</dimen> <!-- Lề trái/phải của màn hình -->
 
     <!-- Bo góc -->
@@ -25,10 +24,6 @@
     <!-- Thành phần -->
     <dimen name="button_height">48dp</dimen> <!-- Chiều cao nút chính -->
     <dimen name="icon_24">24dp</dimen> <!-- Kích thước icon -->
-    <dimen name="product_circle_size">132dp</dimen> <!-- Vòng tròn ảnh ở lưới Menu -->
-    <dimen name="product_thumb_size">64dp</dimen> <!-- Ảnh món trong list và giỏ hàng -->
-    <dimen name="product_detail_image">240dp</dimen> <!-- Ảnh lớn ở Product Detail -->
-    <dimen name="size_option_box">72dp</dimen> <!-- Ô chọn size S/M/L -->
     <dimen name="card_elevation">0dp</dimen> <!-- Card phẳng, tách bằng divider -->
     <dimen name="divider_height">1dp</dimen> <!-- Độ dày đường kẻ -->
     <dimen name="home_header_text">18sp</dimen>

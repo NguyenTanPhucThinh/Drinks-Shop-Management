@@ -19,7 +19,7 @@ import com.uitdrinkapp.app.databinding.ItemThienHistoryBinding;
 import com.google.android.material.button.MaterialButton;
 import com.uitdrinkapp.app.ui.common.ProductThumbnail;
 import com.uitdrinkapp.app.ui.customer.order.OrderUiFormat;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
+import com.uitdrinkapp.app.data.repository.BuyerOrderRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;

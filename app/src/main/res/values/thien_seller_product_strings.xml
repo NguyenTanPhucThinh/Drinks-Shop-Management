@@ -18,5 +18,4 @@
     <string name="thien_seller_product_cancel">Hủy</string>
     <string name="thien_seller_product_delete_confirm">Xóa sản phẩm</string>
     <string name="thien_seller_product_delete_failed">Không xóa được sản phẩm. Hãy tải lại danh sách.</string>
-    <string name="thien_seller_product_editor_pending">Màn Thêm/Sửa đồ uống sẽ được xây dựng ở GD07 và nối điều hướng trong đợt tích hợp. Danh mục hiện tại vẫn có thể xem, tìm kiếm, lọc và xóa.</string>
 </resources>

@@ -25,7 +25,6 @@ import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentHomeBinding;
-import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
