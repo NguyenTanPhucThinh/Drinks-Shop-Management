@@ -93,6 +93,15 @@ public final class LocalAuthRepository implements AuthRepository {
         return null;
     }
 
+    @Override public User findById(String id) {
+        JSONArray all = users();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject value = all.optJSONObject(i);
+            if (value != null && value.optString("id").equals(id)) return toUser(value);
+        }
+        return null;
+    }
+
     @Override public User updateProfile(String fullName, String phone) {
         String email = prefs.getString(KEY_CURRENT, "");
         JSONArray all = users();

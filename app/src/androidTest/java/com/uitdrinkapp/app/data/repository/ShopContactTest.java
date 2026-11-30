@@ -1,0 +1,49 @@
+package com.uitdrinkapp.app.data.repository;
+
+import android.content.Context;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import com.uitdrinkapp.app.data.model.Shop;
+import com.uitdrinkapp.app.data.model.User;
+import java.util.UUID;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import static org.junit.Assert.*;
+
+/** Buyers see the shop's own phone and email, never sample ones. Uses an isolated store. */
+@RunWith(AndroidJUnit4.class)
+public final class ShopContactTest {
+    private static final User OWNER = new User("seller-demo", "Chủ quán",
+            "owner@shop.test", "0987654321", User.Role.SELLER);
+    private Context context;
+    private String testPrefs;
+
+    @Before public void setUp() {
+        context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        testPrefs = "shop_test_" + UUID.randomUUID();
+    }
+
+    @After public void tearDown() {
+        context.getSharedPreferences(testPrefs, Context.MODE_PRIVATE).edit().clear().commit();
+    }
+
+    private FakeShopRepository repository() {
+        return new FakeShopRepository(context, testPrefs, () -> OWNER);
+    }
+
+    @Test public void contactComesFromTheOwnerAccountUntilTheShopIsSaved() {
+        Shop shop = repository().findById("abc");
+        assertEquals("0987654321", shop.getPhone());
+        assertEquals("owner@shop.test", shop.getEmail());
+    }
+
+    @Test public void savedContactSurvivesANewRepository() {
+        repository().updateShopInfo("Quán", "Địa chỉ", "07:00 - 22:00",
+                " 0123456789 ", " hello@shop.test ");
+        Shop shop = repository().findById("abc");
+        assertEquals("0123456789", shop.getPhone());
+        assertEquals("hello@shop.test", shop.getEmail());
+    }
+}

@@ -3,6 +3,7 @@ package com.uitdrinkapp.app.ui.seller.profile;
 import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,7 +15,6 @@ import androidx.fragment.app.Fragment;
 
 import com.uitdrinkapp.app.MainActivity;
 import com.uitdrinkapp.app.data.model.Shop;
-import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.AuthRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.repository.ShopRepository;
@@ -45,17 +45,13 @@ public final class SellerProfileFragment extends Fragment {
         AuthRepository auth = repo.auth();
         ShopRepository shopRepo = repo.shops();
 
-        User user = auth.getCurrentUser();
         Shop shop = shopRepo.findById("abc");
-
-        if (user != null) {
-            binding.etSellerPhone.setText(user.phone);
-            binding.etSellerEmail.setText(user.email);
-        }
 
         if (shop != null) {
             binding.etSellerShopName.setText(shop.getName());
             binding.tvSellerHeaderShopName.setText(shop.getName());
+            binding.etSellerPhone.setText(shop.getPhone());
+            binding.etSellerEmail.setText(shop.getEmail());
             binding.etSellerAddress.setText(shop.getAddress());
             binding.etSellerHours.setText(shop.getHours());
             String[] parts = shop.getHours().split("-");
@@ -78,6 +74,7 @@ public final class SellerProfileFragment extends Fragment {
         binding.btnSellerSaveProfile.setOnClickListener(v -> {
             String name = binding.etSellerShopName.getText().toString().trim();
             String phone = binding.etSellerPhone.getText().toString().trim();
+            String email = binding.etSellerEmail.getText().toString().trim();
             String address = binding.etSellerAddress.getText().toString().trim();
             String hours = binding.etSellerHours.getText().toString().trim();
 
@@ -86,7 +83,13 @@ public final class SellerProfileFragment extends Fragment {
                 return;
             }
 
-            shopRepo.updateShopInfo(name, address, hours);
+            if (!email.isEmpty() && !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                binding.etSellerEmail.setError("Email không hợp lệ");
+                return;
+            }
+
+            // The email here is the shop's contact one; the login email does not change.
+            shopRepo.updateShopInfo(name, address, hours, phone, email);
             auth.updateProfile(name, phone);
             binding.tvSellerHeaderShopName.setText(name);
             Toast.makeText(requireContext(), "Đã lưu hồ sơ quán", Toast.LENGTH_SHORT).show();

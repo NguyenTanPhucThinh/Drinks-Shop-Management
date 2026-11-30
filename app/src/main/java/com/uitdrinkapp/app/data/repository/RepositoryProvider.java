@@ -23,9 +23,10 @@ public final class RepositoryProvider {
         banners = new LocalBannerRepository(context);
         paymentQrs = new LocalPaymentQrRepository(context);
         home = new FakeHomeRepository(banners);
-        shops = new FakeShopRepository(context);
-        sessions = new PreferencesShopSessionRepository(context, shops);
         auth = new LocalAuthRepository(context);
+        shops = new FakeShopRepository(context,
+                () -> auth().findById(FakeNotificationRepository.DEMO_SELLER_ID));
+        sessions = new PreferencesShopSessionRepository(context, shops);
         notifications = new FakeNotificationRepository(context, "notification_store_v1",
                 () -> sellerVouchers().getAll());
     }
