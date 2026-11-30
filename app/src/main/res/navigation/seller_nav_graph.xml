@@ -76,6 +76,14 @@
             android:defaultValue="" />
     </fragment>
     <fragment
+        android:id="@+id/sellerBannerFragment"
+        android:name="com.uitdrinkapp.app.ui.seller.banner.SellerBannerFragment"
+        android:label="@string/khang_banner_screen_title" />
+    <fragment
+        android:id="@+id/sellerPaymentQrFragment"
+        android:name="com.uitdrinkapp.app.ui.seller.otherfeatures.SellerPaymentQrFragment"
+        android:label="@string/khang_qr_screen_title" />
+    <fragment
         android:id="@+id/sellerProfileFragment"
         android:name="com.uitdrinkapp.app.ui.seller.profile.SellerProfileFragment"
         android:label="@string/seller_title_profile" />

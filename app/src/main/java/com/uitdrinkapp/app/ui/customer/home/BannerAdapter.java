@@ -1,6 +1,7 @@
 package com.uitdrinkapp.app.ui.customer.home;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -20,11 +21,18 @@ final class BannerAdapter extends RecyclerView.Adapter<BannerAdapter.Holder> {
     @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
         Banner banner = banners.get(position % banners.size());
         holder.binding.tvBannerTitle.setText(banner.getTitle());
-        holder.binding.tvBannerSubtitle.setText(banner.getSubtitle());
-        Glide.with(holder.binding.ivBanner).load(LocalImages.resolve(banner.getImageKey())).centerCrop().into(holder.binding.ivBanner);
+        String subtitle = banner.getSubtitle();
+        holder.binding.tvBannerSubtitle.setVisibility(subtitle.isEmpty() ? View.GONE : View.VISIBLE);
+        holder.binding.tvBannerSubtitle.setText(subtitle);
+        LocalImages.load(Glide.with(holder.binding.ivBanner), banner.getImageKey())
+                .centerCrop()
+                .into(holder.binding.ivBanner);
         holder.binding.getRoot().setOnClickListener(view -> onClick.run());
     }
-    @Override public int getItemCount() { return banners.isEmpty() ? 0 : Integer.MAX_VALUE; }
+    @Override public int getItemCount() {
+        if (banners.isEmpty()) return 0;
+        return banners.size() == 1 ? 1 : Integer.MAX_VALUE;
+    }
     static final class Holder extends RecyclerView.ViewHolder {
         final ItemHomeBannerBinding binding;
         Holder(ItemHomeBannerBinding binding) { super(binding.getRoot()); this.binding = binding; }

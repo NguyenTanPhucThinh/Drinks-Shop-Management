@@ -30,6 +30,12 @@ public final class OtherFeaturesFragment extends Fragment {
         bindFeature(binding.cardSellerVouchers.getRoot(), R.string.seller_feature_vouchers,
                 R.string.seller_feature_vouchers_subtitle, R.drawable.ic_seller_voucher,
                 R.id.sellerVouchersFragment);
+        bindFeature(binding.cardSellerBanners.getRoot(), R.string.khang_seller_feature_banner,
+                R.string.khang_seller_feature_banner_subtitle, R.drawable.ic_seller_banner,
+                R.id.sellerBannerFragment);
+        bindFeature(binding.cardSellerPaymentQr.getRoot(), R.string.khang_seller_feature_qr,
+                R.string.khang_seller_feature_qr_subtitle, R.drawable.ic_seller_qr,
+                R.id.sellerPaymentQrFragment);
         return binding.getRoot();
     }
 

@@ -12,20 +12,27 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import com.uitdrinkapp.app.R;
-import com.uitdrinkapp.app.ui.common.OrderSystemNotifications;
-import com.uitdrinkapp.app.databinding.FragmentThienCheckoutBinding;
+import com.uitdrinkapp.app.data.local.AppImageStorage;
+import com.uitdrinkapp.app.data.model.Banner;
+import com.uitdrinkapp.app.data.model.Order;
+import com.uitdrinkapp.app.data.model.PaymentMethod;
+import com.uitdrinkapp.app.data.model.PaymentQrProvider;
+import com.uitdrinkapp.app.data.model.Shop;
+import com.uitdrinkapp.app.data.model.ShopPaymentQR;
+import com.uitdrinkapp.app.data.model.ShopSession;
+import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
 import com.uitdrinkapp.app.data.order.BuyerOrderRepositoryProvider;
 import com.uitdrinkapp.app.data.order.CartLine;
-import com.uitdrinkapp.app.data.model.Order;
-import com.uitdrinkapp.app.data.model.PaymentMethod;
-import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
+import com.uitdrinkapp.app.databinding.FragmentThienCheckoutBinding;
+import com.uitdrinkapp.app.ui.common.OrderSystemNotifications;
 
 /** Màn 08. Voucher chỉ là danh mục mock tạm thời, sẽ kết nối picker của Duyên. */
 public final class CheckoutFragment extends Fragment {
     private FragmentThienCheckoutBinding binding;
     private BuyerOrderRepository repo;
+    private RepositoryProvider repositories;
     private String voucher = "";
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater,
@@ -36,14 +43,14 @@ public final class CheckoutFragment extends Fragment {
     }
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         repo = BuyerOrderRepositoryProvider.get(requireContext());
+        repositories = RepositoryProvider.get(requireContext());
         OrderSystemNotifications.prepare(requireActivity());
         BuyerNavBars.setVisible(requireActivity(), false);
         voucher = getArguments()==null?"":getArguments().getString("voucher_code","");
-        binding.rbThienCash.setOnClickListener(v -> binding.rbThienWallet.setChecked(false));
-        binding.rbThienWallet.setOnClickListener(v -> {
-            binding.rbThienCash.setChecked(false);
-            Toast.makeText(requireContext(),R.string.thien_demo_wallet_note,Toast.LENGTH_SHORT).show();
-        });
+        getChildFragmentManager().setFragmentResultListener(
+                PaymentQrDialogFragment.REQUEST_KEY,
+                getViewLifecycleOwner(),
+                (requestKey, result) -> submitOrder(PaymentMethod.EWALLET));
         binding.btnThienCheckoutBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         binding.btnThienClearOrder.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.thien_clear_draft_title)
@@ -54,29 +61,71 @@ public final class CheckoutFragment extends Fragment {
                     NavHostFragment.findNavController(this).popBackStack();
                 }).show());
         binding.btnThienChooseVoucher.setOnClickListener(v -> chooseVoucher());
-        binding.btnThienPlaceOrder.setOnClickListener(v -> {
-            if (binding.rbThienWallet.isChecked())
-                Toast.makeText(requireContext(),R.string.thien_demo_wallet_note,Toast.LENGTH_SHORT).show();
-            try {
-                User buyer = RepositoryProvider.get(requireContext()).auth().getCurrentUser();
-                String customerName = buyer == null ? "" : buyer.fullName;
-                PaymentMethod paymentMethod = binding.rbThienWallet.isChecked()
-                        ? PaymentMethod.EWALLET : PaymentMethod.CASH;
-                String customerPhone = buyer == null ? "" : buyer.phone;
-                String note = binding.etTask03OrderNote.getText() == null ? ""
-                        : binding.etTask03OrderNote.getText().toString();
-                Order newOrder = repo.placeOrderWithDetails(voucher, customerName, paymentMethod,
-                        customerPhone, note);
-                OrderSystemNotifications.orderCreated(requireContext(), newOrder.orderId);
-                Bundle args = new Bundle(); args.putString("order_id", newOrder.orderId);
-                NavHostFragment.findNavController(this).navigate(R.id.action_thien_checkout_to_tracking, args);
-            } catch (IllegalStateException ex) {
-                Toast.makeText(requireContext(), ex.getMessage() == null
-                        ? getString(R.string.thien_cart_empty) : ex.getMessage(),
-                        Toast.LENGTH_SHORT).show();
-            }
-        });
+        binding.btnThienPlaceOrder.setOnClickListener(v -> handlePlaceOrderClick());
         render();
+    }
+    private void handlePlaceOrderClick() {
+        if (repo.getCart().isEmpty()) {
+            Toast.makeText(requireContext(), R.string.thien_cart_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (binding.rbThienCash.isChecked()) {
+            submitOrder(PaymentMethod.CASH);
+            return;
+        }
+        PaymentQrProvider provider = binding.rbKhangZalopay.isChecked()
+                ? PaymentQrProvider.ZALOPAY : PaymentQrProvider.MOMO;
+        String shopId = currentShopId();
+        ShopPaymentQR qr = repositories.paymentQrs().getPaymentQr(shopId, provider);
+        String providerName = getString(provider == PaymentQrProvider.ZALOPAY
+                ? R.string.khang_checkout_wallet_zalopay : R.string.khang_checkout_wallet_momo);
+        if (qr == null || !AppImageStorage.isLocalImageAvailable(qr.getImageUrl())) {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.khang_checkout_qr_missing_title)
+                    .setMessage(getString(R.string.khang_checkout_qr_missing_message, providerName))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            return;
+        }
+        if (getChildFragmentManager().findFragmentByTag(PaymentQrDialogFragment.TAG) != null) {
+            return;
+        }
+        long subtotal = repo.getSubtotal();
+        long discount = repo.calculateDiscount(voucher, subtotal);
+        long total = Math.max(0L, subtotal - discount);
+        Shop shop = repositories.shops().findById(shopId);
+        String shopName = shop == null ? "" : shop.getName();
+        PaymentQrDialogFragment.create(provider, qr.getImageUrl(), total, shopName)
+                .show(getChildFragmentManager(), PaymentQrDialogFragment.TAG);
+    }
+    private void submitOrder(PaymentMethod paymentMethod) {
+        if (binding == null) {
+            return;
+        }
+        try {
+            User buyer = repositories.auth().getCurrentUser();
+            String customerName = buyer == null || buyer.fullName == null ? "" : buyer.fullName.trim();
+            String customerPhone = buyer == null || buyer.phone == null ? "" : buyer.phone.trim();
+            String note = binding.etTask03OrderNote.getText() == null ? ""
+                    : binding.etTask03OrderNote.getText().toString().trim();
+            Order newOrder = repo.placeOrderWithDetails(voucher, customerName, paymentMethod,
+                    customerPhone, note);
+            OrderSystemNotifications.orderCreated(requireContext(), newOrder.orderId);
+            Bundle args = new Bundle(); args.putString("order_id", newOrder.orderId);
+            NavHostFragment.findNavController(this).navigate(R.id.action_thien_checkout_to_tracking, args);
+        } catch (IllegalStateException ex) {
+            Toast.makeText(requireContext(), ex.getMessage() == null
+                    ? getString(R.string.thien_cart_empty) : ex.getMessage(),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+    private String currentShopId() {
+        ShopSession session = repositories.sessions().getSession();
+        if (session != null && !session.getShopId().trim().isEmpty()) {
+            return session.getShopId();
+        }
+        Shop demo = repositories.shops().findByCode(repositories.shops().getDemoCode());
+        return demo != null ? demo.getId() : Banner.DEFAULT_SHOP_ID;
     }
     @Override public void onResume() { super.onResume(); BuyerNavBars.setVisible(requireActivity(), false); }
     private void chooseVoucher() {
