@@ -15,7 +15,7 @@ public final class Shop {
     }
 
     public Shop(String id, String code, String name, String address, String hours) {
-        this(id, code, name, address, hours, "Trà sữa & cà phê", "028 3822 1234", "lienhe@trasuaabc.example");
+        this(id, code, name, address, hours, "Trà sữa & cà phê", "", "");
     }
 
     public Shop(String id, String code, String name, String address, String hours,

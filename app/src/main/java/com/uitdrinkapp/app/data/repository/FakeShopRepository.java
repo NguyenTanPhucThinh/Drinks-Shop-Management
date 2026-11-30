@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.Shop;
+import com.uitdrinkapp.app.data.model.User;
+import java.util.function.Supplier;
 
 public final class FakeShopRepository implements ShopRepository {
     private static final String PREFS = "vy_shop_store";
@@ -15,12 +17,21 @@ public final class FakeShopRepository implements ShopRepository {
     private static final String KEY_EMAIL = "shop_email";
     private final SharedPreferences prefs;
 
+    /** Account whose phone and email stand in until the shop saves its own. */
+    private final Supplier<User> owner;
+
     public FakeShopRepository() {
         this.prefs = null;
+        this.owner = () -> null;
     }
 
-    public FakeShopRepository(Context context) {
-        this.prefs = context != null ? context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE) : null;
+    public FakeShopRepository(Context context, Supplier<User> owner) {
+        this(context, PREFS, owner);
+    }
+
+    FakeShopRepository(Context context, String prefsName, Supplier<User> owner) {
+        this.prefs = context.getApplicationContext().getSharedPreferences(prefsName, Context.MODE_PRIVATE);
+        this.owner = owner;
     }
 
     private Shop getShop() {
@@ -28,8 +39,11 @@ public final class FakeShopRepository implements ShopRepository {
         String address = prefs != null ? prefs.getString(KEY_ADDRESS, "12 Võ Văn Ngân, Thủ Đức, TP.HCM") : "12 Võ Văn Ngân, Thủ Đức, TP.HCM";
         String hours = prefs != null ? prefs.getString(KEY_HOURS, "07:00 - 22:00") : "07:00 - 22:00";
         String description = prefs != null ? prefs.getString(KEY_DESCRIPTION, ShopMockData.SHOP.getDescription()) : ShopMockData.SHOP.getDescription();
-        String phone = prefs != null ? prefs.getString(KEY_PHONE, ShopMockData.SHOP.getPhone()) : ShopMockData.SHOP.getPhone();
-        String email = prefs != null ? prefs.getString(KEY_EMAIL, ShopMockData.SHOP.getEmail()) : ShopMockData.SHOP.getEmail();
+        User account = owner.get();
+        String ownerPhone = account == null ? "" : account.phone;
+        String ownerEmail = account == null ? "" : account.email;
+        String phone = prefs != null ? prefs.getString(KEY_PHONE, ownerPhone) : ownerPhone;
+        String email = prefs != null ? prefs.getString(KEY_EMAIL, ownerEmail) : ownerEmail;
         return new Shop(ShopMockData.SHOP.getId(), ShopMockData.SHOP.getCode(), name, address, hours,
                 description, phone, email);
     }
@@ -55,12 +69,14 @@ public final class FakeShopRepository implements ShopRepository {
     }
 
     @Override
-    public void updateShopInfo(String name, String address, String hours) {
+    public void updateShopInfo(String name, String address, String hours, String phone, String email) {
         if (prefs != null) {
             prefs.edit()
                     .putString(KEY_NAME, name.trim())
                     .putString(KEY_ADDRESS, address.trim())
                     .putString(KEY_HOURS, hours.trim())
+                    .putString(KEY_PHONE, phone.trim())
+                    .putString(KEY_EMAIL, email.trim())
                     .apply();
         }
     }

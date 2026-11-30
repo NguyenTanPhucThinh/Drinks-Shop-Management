@@ -6,5 +6,5 @@ public interface ShopRepository {
     Shop findById(String id);
     String getDemoCode();
     String getDemoTable();
-    void updateShopInfo(String name, String address, String hours);
+    void updateShopInfo(String name, String address, String hours, String phone, String email);
 }

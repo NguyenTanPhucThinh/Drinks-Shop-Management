@@ -7,6 +7,7 @@ public interface AuthRepository {
     boolean register(String fullName, String email, String phone, String password); // false nếu email đã có
     boolean isLoggedIn();
     User getCurrentUser();
+    User findById(String id);                    // null nếu không có
     User updateProfile(String fullName, String phone);
     void logout();
 }
