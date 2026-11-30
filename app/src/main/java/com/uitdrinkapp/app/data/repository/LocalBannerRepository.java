@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import com.uitdrinkapp.app.data.local.AppImageStorage;
 import com.uitdrinkapp.app.data.mock.HomeMockData;
 import com.uitdrinkapp.app.data.model.Banner;
+import com.uitdrinkapp.app.domain.BannerPolicy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;

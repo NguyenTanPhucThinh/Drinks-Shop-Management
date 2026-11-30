@@ -1,7 +1,7 @@
 package com.uitdrinkapp.app.data.model;
 
 import com.uitdrinkapp.app.data.local.AppImageStorage;
-import com.uitdrinkapp.app.data.repository.BannerPolicy;
+import com.uitdrinkapp.app.domain.BannerPolicy;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;

@@ -26,7 +26,6 @@
     <string name="vy_seller_subtitle">Dành cho chủ quán &amp; nhân viên</string>
     <string name="vy_role_buyer">Người mua</string>
     <string name="vy_role_seller">Người bán</string>
-    <string name="vy_hint_contact">Email / Số điện thoại</string>
     <string name="vy_hint_username">Tên đăng nhập</string>
     <string name="vy_forgot_password">Quên mật khẩu?</string>
     <string name="vy_error_required">Không được để trống</string>

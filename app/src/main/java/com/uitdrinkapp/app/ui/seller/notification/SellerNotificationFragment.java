@@ -19,8 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.User;
-import com.uitdrinkapp.app.data.order.OrderRepository;
-import com.uitdrinkapp.app.data.order.OrderRepositoryProvider;
+import com.uitdrinkapp.app.data.repository.OrderRepository;
 import com.uitdrinkapp.app.data.repository.FakeNotificationRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerNotificationBinding;
@@ -48,7 +47,7 @@ public final class SellerNotificationFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         OrderSystemNotifications.prepare(requireActivity());
         repositories = RepositoryProvider.get(requireContext());
-        orders = OrderRepositoryProvider.get(requireContext());
+        orders = RepositoryProvider.get(requireContext()).orders();
         User user = repositories.auth().getCurrentUser();
         sellerId = user == null ? FakeNotificationRepository.DEMO_SELLER_ID : user.id;
 

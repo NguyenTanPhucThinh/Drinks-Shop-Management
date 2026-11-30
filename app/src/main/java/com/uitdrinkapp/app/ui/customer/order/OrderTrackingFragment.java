@@ -14,8 +14,8 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.ui.common.OrderSystemNotifications;
 import com.uitdrinkapp.app.databinding.FragmentThienOrderTrackingBinding;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepositoryProvider;
+import com.uitdrinkapp.app.data.repository.BuyerOrderRepository;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
@@ -33,7 +33,7 @@ public final class OrderTrackingFragment extends Fragment {
         return binding.getRoot();
     }
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        repo = BuyerOrderRepositoryProvider.get(requireContext());
+        repo = RepositoryProvider.get(requireContext()).orders();
         BuyerNavBars.setVisible(requireActivity(), false);
         orderId = getArguments() == null ? null : getArguments().getString("order_id");
         binding.btnThienTrackingBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());

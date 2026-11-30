@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import com.uitdrinkapp.app.data.local.AppImageStorage;
 import com.uitdrinkapp.app.data.model.PaymentQrProvider;
 import com.uitdrinkapp.app.data.model.ShopPaymentQR;
+import com.uitdrinkapp.app.domain.BannerPolicy;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

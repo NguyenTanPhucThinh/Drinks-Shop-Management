@@ -39,8 +39,5 @@
     <string name="thien_seller_detail_star_filled">★</string>
     <string name="thien_seller_detail_star_empty">☆</string>
     <string name="thien_seller_detail_review_tags">Nhận xét: %1$s</string>
-    <string name="thien_seller_detail_close">Đóng</string>
-    <string name="thien_seller_detail_preview_button">Xem chi tiết đơn mẫu</string>
-    <string name="thien_seller_detail_no_orders_preview">Không có đơn mẫu để xem chi tiết</string>
     <string name="thien_seller_detail_no_review">Đơn chưa đánh giá sẽ hiển thị “Chưa đánh giá” trong lịch sử bán.</string>
 </resources>

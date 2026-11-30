@@ -52,7 +52,7 @@
         android:label="@string/seller_title_other_features" />
     <fragment
         android:id="@+id/sellerHistoryFragment"
-        android:name="com.uitdrinkapp.app.ui.seller.otherfeatures.SellerSalesHistoryFragment"
+        android:name="com.uitdrinkapp.app.ui.seller.history.SellerSalesHistoryFragment"
         android:label="@string/seller_feature_sales_history">
         <action
             android:id="@+id/action_sellerHistory_to_orderDetail"
@@ -81,7 +81,7 @@
         android:label="@string/khang_banner_screen_title" />
     <fragment
         android:id="@+id/sellerPaymentQrFragment"
-        android:name="com.uitdrinkapp.app.ui.seller.otherfeatures.SellerPaymentQrFragment"
+        android:name="com.uitdrinkapp.app.ui.seller.qr.SellerPaymentQrFragment"
         android:label="@string/khang_qr_screen_title" />
     <fragment
         android:id="@+id/sellerProfileFragment"

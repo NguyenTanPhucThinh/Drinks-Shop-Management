@@ -15,7 +15,7 @@ public final class FakeVoucherRepository implements VoucherRepository {
     }
 
     @Override public List<Voucher> getVouchers() {
-        List<SellerVoucher> active = SellerVoucherRepositoryProvider.get(context).getActive();
+        List<SellerVoucher> active = RepositoryProvider.get(context).sellerVouchers().getActive();
         List<Voucher> result = new ArrayList<>();
         for (SellerVoucher v : active) {
             result.add(new Voucher(

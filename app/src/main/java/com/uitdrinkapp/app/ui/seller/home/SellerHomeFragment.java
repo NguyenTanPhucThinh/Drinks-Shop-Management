@@ -18,8 +18,7 @@ import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.FakeNotificationRepository;
-import com.uitdrinkapp.app.data.order.OrderRepository;
-import com.uitdrinkapp.app.data.order.OrderRepositoryProvider;
+import com.uitdrinkapp.app.data.repository.OrderRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerHomeBinding;
 import com.uitdrinkapp.app.domain.OrderStatistics;
@@ -50,7 +49,7 @@ public final class SellerHomeFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         repositories = RepositoryProvider.get(requireContext());
-        orders = OrderRepositoryProvider.get(requireContext());
+        orders = RepositoryProvider.get(requireContext()).orders();
 
         adapter = new SellerOrderAdapter((id, status) -> { }, this::openDetail, false);
         binding.rvSellerHomeOrders.setLayoutManager(new LinearLayoutManager(requireContext()));

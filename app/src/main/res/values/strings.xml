@@ -63,7 +63,6 @@
     <string name="detail_size_s">S</string>
     <string name="detail_size_m">M</string>
     <string name="detail_size_l">L</string>
-    <string name="detail_size_with_extra">%1$s (+%2$s)</string>
     <string name="detail_sugar_0">0%</string>
     <string name="detail_sugar_30">30%</string>
     <string name="detail_sugar_50">50%</string>
@@ -77,13 +76,9 @@
     <string name="detail_add_cart">Thêm vào giỏ</string>
     <string name="detail_buy_price">Đặt ngay · %1$s</string>
     <string name="detail_topping_price">+%1$s</string>
-    <string name="detail_cart_pending">Giỏ hàng chưa được triển khai</string>
-    <string name="detail_checkout_pending">Thanh toán chưa được triển khai</string>
     <string name="detail_not_found">Không tìm thấy đồ uống này</string>
     <string name="detail_topping_limit">Bạn có thể chọn tối đa 3 topping</string>
-    <string name="home_seller_preview">go to seller</string>
     <string name="seller_title_home">Tổng quan</string>
-    <string name="seller_home_recent_orders">Đơn hàng gần đây</string>
     <string name="seller_home_orders_empty">Chưa có đơn hàng.</string>
     <string name="seller_title_notification">Thông báo</string>
     <string name="seller_notifications_empty">Chưa có thông báo.</string>
@@ -92,7 +87,6 @@
     <string name="seller_title_other_features">Chức năng khác</string>
     <string name="seller_tab_other_features">Khác</string>
     <string name="seller_title_profile">Cá nhân</string>
-    <string name="seller_notification_unread">Thông báo, có thông báo mới</string>
     <string name="detail_added_to_cart">Đã thêm vào giỏ hàng</string>
     <string name="seller_feature_statistic">Thống kê</string>
     <string name="seller_feature_statistic_subtitle">Doanh thu và khách hàng thân thiết</string>
@@ -115,7 +109,6 @@
     <string name="seller_stat_orders_count">%1$d lượt</string>
     <string name="seller_stat_ratings_count">%1$d đánh giá</string>
     <string name="seller_stat_purchases_count">%1$d lượt mua</string>
-    <string name="seller_stat_revenue_value">%,dđ</string>
     <string name="seller_voucher_running">Đang chạy</string>
     <string name="seller_voucher_expired">Hết hạn</string>
     <string name="seller_voucher_create">+ Tạo voucher mới</string>

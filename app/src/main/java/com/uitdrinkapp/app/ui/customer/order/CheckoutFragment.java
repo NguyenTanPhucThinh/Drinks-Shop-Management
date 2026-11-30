@@ -21,9 +21,8 @@ import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.ShopPaymentQR;
 import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.model.User;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepositoryProvider;
-import com.uitdrinkapp.app.data.order.CartLine;
+import com.uitdrinkapp.app.data.repository.BuyerOrderRepository;
+import com.uitdrinkapp.app.data.model.CartLine;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentThienCheckoutBinding;
 import com.uitdrinkapp.app.ui.common.OrderSystemNotifications;
@@ -42,7 +41,7 @@ public final class CheckoutFragment extends Fragment {
         return binding.getRoot();
     }
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        repo = BuyerOrderRepositoryProvider.get(requireContext());
+        repo = RepositoryProvider.get(requireContext()).orders();
         repositories = RepositoryProvider.get(requireContext());
         OrderSystemNotifications.prepare(requireActivity());
         BuyerNavBars.setVisible(requireActivity(), false);

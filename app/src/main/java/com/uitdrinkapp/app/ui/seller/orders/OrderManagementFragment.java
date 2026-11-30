@@ -19,9 +19,9 @@ import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.ui.common.OrderSystemNotifications;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
-import com.uitdrinkapp.app.data.order.OrderRepository;
-import com.uitdrinkapp.app.data.order.OrderRepositoryProvider;
-import com.uitdrinkapp.app.data.order.OrderTransitions;
+import com.uitdrinkapp.app.data.repository.OrderRepository;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
+import com.uitdrinkapp.app.domain.OrderTransitions;
 import com.uitdrinkapp.app.databinding.FragmentSellerOrdersBinding;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -51,7 +51,7 @@ public final class OrderManagementFragment extends Fragment {
                     state.getString(STATE_FILTER, SellerOrderUiPolicy.Filter.ALL.name())); }
             catch (IllegalArgumentException ignored) { filter = SellerOrderUiPolicy.Filter.ALL; }
         }
-        orders = OrderRepositoryProvider.get(requireContext());
+        orders = RepositoryProvider.get(requireContext()).orders();
         OrderSystemNotifications.prepare(requireActivity());
         adapter = new SellerOrderAdapter(this::confirmTransition, this::openDetail);
         binding.rvThienSellerOrders.setLayoutManager(new LinearLayoutManager(requireContext()));

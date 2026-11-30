@@ -14,8 +14,8 @@ import com.google.android.material.chip.Chip;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.databinding.FragmentThienReviewBinding;
 import com.uitdrinkapp.app.ui.customer.order.BuyerNavBars;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepositoryProvider;
+import com.uitdrinkapp.app.data.repository.BuyerOrderRepository;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.OrderItem;
@@ -37,7 +37,7 @@ public final class ReviewFragment extends Fragment {
         return binding.getRoot();
     }
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        repo = BuyerOrderRepositoryProvider.get(requireContext());
+        repo = RepositoryProvider.get(requireContext()).orders();
         orderId = getArguments() == null ? null : getArguments().getString("order_id");
         Order order = orderId == null ? null : repo.getOrder(orderId);
         savedReview = orderId == null ? null : repo.getReview(orderId);
