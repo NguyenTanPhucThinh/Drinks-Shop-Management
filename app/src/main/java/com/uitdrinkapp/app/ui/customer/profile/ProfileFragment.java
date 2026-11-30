@@ -19,6 +19,8 @@ import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentProfileBinding;
 import com.uitdrinkapp.app.ui.common.ChangePasswordDialog;
 
+import com.uitdrinkapp.app.utils.ThemeManager;
+
 public class ProfileFragment extends Fragment {
     private FragmentProfileBinding binding;
 
@@ -45,6 +47,10 @@ public class ProfileFragment extends Fragment {
         binding.etProfileEmail.setText(user.email);
         binding.etProfilePhone.setText(user.phone);
 
+        updateThemeValueText();
+        binding.btnProfileTheme.setOnClickListener(clicked ->
+                ThemeManager.showThemeSelectionDialog(requireContext(), this::updateThemeValueText));
+
         binding.btnProfileChangePassword.setOnClickListener(clicked ->
                 ChangePasswordDialog.show(requireContext()));
 
@@ -70,6 +76,12 @@ public class ProfileFragment extends Fragment {
             auth.logout();
             goToLogin();
         });
+    }
+
+    private void updateThemeValueText() {
+        if (binding == null) return;
+        int mode = ThemeManager.getThemeMode(requireContext());
+        binding.tvProfileThemeValue.setText(ThemeManager.getThemeModeName(mode));
     }
 
     private void goToLogin() {

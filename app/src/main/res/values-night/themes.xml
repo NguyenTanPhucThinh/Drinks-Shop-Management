@@ -21,4 +21,20 @@
         <!-- System Bar Color -->
         <item name="android:statusBarColor">@color/primary_dark</item>
     </style>
+
+    <style name="Theme.MyApplication" parent="Base.Theme.MyApplication">
+        <item name="android:windowBackground">@color/home_background</item>
+        <item name="android:colorBackground">@color/home_background</item>
+    </style>
+
+    <!-- Seller theme in Dark Mode -->
+    <style name="Theme.Seller" parent="Theme.MyApplication">
+        <item name="android:windowBackground">@color/seller_background</item>
+        <item name="android:colorBackground">@color/seller_background</item>
+        <item name="android:textColorPrimary">@color/seller_text_primary</item>
+        <item name="android:textColorSecondary">@color/seller_text_secondary</item>
+        <item name="colorPrimary">@color/seller_nav_active</item>
+        <item name="colorSurface">@color/seller_surface</item>
+        <item name="android:statusBarColor">@color/seller_background</item>
+    </style>
 </resources>

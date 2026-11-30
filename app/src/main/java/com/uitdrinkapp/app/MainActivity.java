@@ -23,11 +23,15 @@ import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.HomeActivityBinding;
 import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
 
+import androidx.core.view.WindowCompat;
+import com.uitdrinkapp.app.utils.ThemeManager;
+
 public class MainActivity extends AppCompatActivity {
     private HomeActivityBinding binding;
     private Snackbar messageBar;
     private NavController nav;
     @Override protected void onCreate(Bundle savedInstanceState) {
+        ThemeManager.applyTheme(this);
         super.onCreate(savedInstanceState);
 
         // THÊM MỚI: đã đăng nhập bằng tài khoản người bán thì chuyển thẳng sang màn Seller
@@ -41,6 +45,12 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         binding = HomeActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        boolean isNightMode = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot())
+                .setAppearanceLightStatusBars(!isNightMode);
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot())
+                .setAppearanceLightNavigationBars(!isNightMode);
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());
