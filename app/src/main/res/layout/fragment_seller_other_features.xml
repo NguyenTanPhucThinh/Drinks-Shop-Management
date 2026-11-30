@@ -29,26 +29,47 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-        <include
-            android:id="@+id/card_seller_statistic"
-            layout="@layout/item_seller_feature"
+        android:layout_height="@dimen/home_zero"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:layout_marginBottom="10dp" />
-        <include
-            android:id="@+id/card_seller_sales_history"
-            layout="@layout/item_seller_feature"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:layout_marginBottom="10dp" />
-        <include
-            android:id="@+id/card_seller_vouchers"
-            layout="@layout/item_seller_feature"
-            android:layout_width="match_parent"
-            android:layout_height="60dp" />
-    </LinearLayout>
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/khang_bottom_scroll_space">
+            <include
+                android:id="@+id/card_seller_statistic"
+                layout="@layout/item_seller_feature"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginBottom="10dp" />
+            <include
+                android:id="@+id/card_seller_sales_history"
+                layout="@layout/item_seller_feature"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginBottom="10dp" />
+            <include
+                android:id="@+id/card_seller_vouchers"
+                layout="@layout/item_seller_feature"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginBottom="@dimen/khang_feature_card_gap" />
+            <include
+                android:id="@+id/card_seller_banners"
+                layout="@layout/item_seller_feature"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/khang_feature_card_height"
+                android:layout_marginBottom="@dimen/khang_feature_card_gap" />
+            <include
+                android:id="@+id/card_seller_payment_qr"
+                layout="@layout/item_seller_feature"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/khang_feature_card_height" />
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

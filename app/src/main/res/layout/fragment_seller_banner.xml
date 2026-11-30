@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/seller_background"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/khang_page_padding_h">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/khang_header_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btn_seller_banner_back"
+            android:layout_width="@dimen/khang_back_width"
+            android:layout_height="@dimen/khang_back_height"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/seller_back"
+            android:padding="@dimen/khang_back_padding"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/tv_seller_banner_screen_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/khang_banner_screen_title"
+            android:textColor="@color/seller_text_primary"
+            android:textSize="@dimen/khang_title_text"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/sv_seller_banner"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/home_zero"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/khang_section_margin_top"
+            android:paddingBottom="@dimen/khang_bottom_scroll_space">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/khang_section_margin_bottom"
+                android:text="@string/khang_banner_section_title"
+                android:textColor="@color/seller_text_primary"
+                android:textSize="@dimen/khang_section_text"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_seller_banner_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/khang_card_gap"
+                android:background="@drawable/bg_seller_surface_card"
+                android:gravity="center"
+                android:padding="@dimen/khang_empty_padding"
+                android:text="@string/khang_banner_empty"
+                android:textColor="@color/seller_text_secondary"
+                android:textSize="@dimen/khang_small_text"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_seller_banners"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+
+            <LinearLayout
+                android:id="@+id/ll_banner_form_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_seller_surface_card"
+                android:orientation="vertical"
+                android:padding="@dimen/khang_card_padding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="@dimen/home_zero"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/khang_banner_form_title"
+                        android:textColor="@color/seller_text_primary"
+                        android:textSize="@dimen/khang_section_text"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btn_banner_form_cancel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="@dimen/spacing_4"
+                        android:text="@string/khang_banner_form_cancel"
+                        android:textColor="@color/seller_text_secondary"
+                        android:textSize="@dimen/khang_small_text" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/khang_field_label_top"
+                    android:text="@string/khang_banner_label_name"
+                    android:textColor="@color/seller_text_secondary"
+                    android:textSize="@dimen/khang_small_text" />
+
+                <EditText
+                    android:id="@+id/et_banner_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/khang_input_height"
+                    android:layout_marginTop="@dimen/khang_field_input_top"
+                    android:background="@drawable/bg_seller_input"
+                    android:hint="@string/khang_banner_hint_name"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences"
+                    android:paddingHorizontal="@dimen/khang_input_padding_h"
+                    android:singleLine="true"
+                    android:textColor="@color/seller_text_primary"
+                    android:textColorHint="@color/seller_input_hint"
+                    android:textSize="@dimen/khang_body_text" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/khang_field_label_top"
+                    android:text="@string/khang_banner_label_subtitle"
+                    android:textColor="@color/seller_text_secondary"
+                    android:textSize="@dimen/khang_small_text" />
+
+                <EditText
+                    android:id="@+id/et_banner_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/khang_input_height"
+                    android:layout_marginTop="@dimen/khang_field_input_top"
+                    android:background="@drawable/bg_seller_input"
+                    android:hint="@string/khang_banner_hint_subtitle"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences"
+                    android:paddingHorizontal="@dimen/khang_input_padding_h"
+                    android:singleLine="true"
+                    android:textColor="@color/seller_text_primary"
+                    android:textColorHint="@color/seller_input_hint"
+                    android:textSize="@dimen/khang_body_text" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/khang_field_label_top"
+                    android:text="@string/khang_banner_label_image"
+                    android:textColor="@color/seller_text_secondary"
+                    android:textSize="@dimen/khang_small_text" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/khang_input_height"
+                    android:layout_marginTop="@dimen/khang_field_input_top"
+                    android:background="@drawable/bg_seller_input"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/khang_input_padding_h">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="@dimen/khang_form_thumb_width"
+                        android:layout_height="@dimen/khang_form_thumb_height"
+                        app:cardBackgroundColor="@color/khang_banner_thumb_bg"
+                        app:cardCornerRadius="@dimen/spacing_4"
+                        app:cardElevation="@dimen/card_elevation"
+                        app:strokeWidth="@dimen/home_zero">
+
+                        <ImageView
+                            android:id="@+id/iv_banner_form_preview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/khang_banner_image_preview_desc"
+                            android:scaleType="centerCrop" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/tv_banner_image_name"
+                        android:layout_width="@dimen/home_zero"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/spacing_8"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/seller_text_secondary"
+                        android:textSize="@dimen/khang_small_text" />
+
+                    <TextView
+                        android:id="@+id/btn_banner_pick_image"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="@dimen/spacing_4"
+                        android:text="@string/khang_banner_change_image"
+                        android:textColor="@color/seller_nav_active"
+                        android:textSize="@dimen/khang_small_text"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="@dimen/home_zero"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/khang_banner_label_visibility"
+                        android:textColor="@color/seller_text_primary"
+                        android:textSize="@dimen/khang_small_text" />
+
+                    <TextView
+                        android:id="@+id/btn_banner_active_toggle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/khang_toggle_height"
+                        android:background="@drawable/bg_khang_toggle_active"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minWidth="@dimen/khang_toggle_min_width"
+                        android:paddingHorizontal="@dimen/khang_toggle_padding_h"
+                        android:text="@string/khang_banner_toggle_on"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/khang_small_text"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btn_banner_save"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/khang_primary_button_height"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:background="@drawable/bg_seller_primary_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/khang_banner_save"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/khang_button_text"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btn_banner_add_new"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/khang_primary_button_height"
+                android:layout_marginTop="@dimen/khang_card_gap"
+                android:background="@drawable/bg_seller_primary_button"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="@string/khang_banner_add_new"
+                android:textColor="@color/white"
+                android:textSize="@dimen/khang_button_text"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

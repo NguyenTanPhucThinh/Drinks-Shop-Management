@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.viewpager2.widget.ViewPager2;
 import com.uitdrinkapp.app.MainActivity;
 import com.uitdrinkapp.app.R;
+import com.uitdrinkapp.app.data.model.Banner;
 import com.uitdrinkapp.app.data.model.Product;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.ShopSession;
@@ -35,9 +36,10 @@ public final class HomeFragment extends Fragment {
     private FragmentHomeBinding binding;
     private RepositoryProvider repositories;
     private ViewPager2.OnPageChangeCallback bannerCallback;
+    private int activeBannerCount = 0;
     private final Handler bannerHandler = new Handler(Looper.getMainLooper());
     private final Runnable advanceBanner = () -> {
-        if (binding != null && isResumed() && binding.vpBanners.getAdapter() != null) {
+        if (binding != null && isResumed() && binding.vpBanners.getAdapter() != null && activeBannerCount > 1) {
             binding.vpBanners.setCurrentItem(binding.vpBanners.getCurrentItem() + 1, true);
             scheduleBannerAdvance();
         }
@@ -73,12 +75,7 @@ public final class HomeFragment extends Fragment {
         binding.rvFeatured.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         binding.rvRecommended.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         refreshProductGrids();
-        int bannerCount = repositories.home().getBanners().size();
-        binding.vpBanners.setAdapter(new BannerAdapter(repositories.home().getBanners(), () -> ((MainActivity) requireActivity()).openVouchers()));
-        if (bannerCount > 1) {
-            int middlePosition = Integer.MAX_VALUE / 2;
-            binding.vpBanners.setCurrentItem(middlePosition - middlePosition % bannerCount, false);
-        }
+        refreshBanners();
         bannerCallback = new ViewPager2.OnPageChangeCallback() {
             @Override public void onPageSelected(int position) { scheduleBannerAdvance(); }
         };
@@ -122,9 +119,40 @@ public final class HomeFragment extends Fragment {
             nav.navigate(R.id.menuFragment);
         }
     }
+    private void refreshBanners() {
+        if (binding == null || repositories == null) return;
+        String shopId = currentShopId();
+        List<Banner> activeBanners = repositories.banners().getActiveBanners(shopId);
+        activeBannerCount = activeBanners.size();
+        if (activeBanners.isEmpty()) {
+            bannerHandler.removeCallbacks(advanceBanner);
+            binding.vpBanners.setAdapter(null);
+            binding.vpBanners.setVisibility(View.GONE);
+            return;
+        }
+        binding.vpBanners.setVisibility(View.VISIBLE);
+        binding.vpBanners.setAdapter(new BannerAdapter(activeBanners,
+                () -> ((MainActivity) requireActivity()).openVouchers()));
+        if (activeBannerCount > 1) {
+            int middlePosition = Integer.MAX_VALUE / 2;
+            binding.vpBanners.setCurrentItem(middlePosition - middlePosition % activeBannerCount, false);
+            scheduleBannerAdvance();
+        } else {
+            bannerHandler.removeCallbacks(advanceBanner);
+            binding.vpBanners.setCurrentItem(0, false);
+        }
+    }
+    private String currentShopId() {
+        ShopSession session = repositories.sessions().getSession();
+        if (session != null && !session.getShopId().trim().isEmpty()) {
+            return session.getShopId();
+        }
+        Shop demo = repositories.shops().findByCode(repositories.shops().getDemoCode());
+        return demo != null ? demo.getId() : Banner.DEFAULT_SHOP_ID;
+    }
     private void scheduleBannerAdvance() {
         bannerHandler.removeCallbacks(advanceBanner);
-        if (binding != null && isResumed() && repositories.home().getBanners().size() > 1) {
+        if (binding != null && isResumed() && activeBannerCount > 1) {
             bannerHandler.postDelayed(advanceBanner, getResources().getInteger(R.integer.home_banner_interval_ms));
         }
     }
@@ -139,6 +167,7 @@ public final class HomeFragment extends Fragment {
     @Override public void onResume() {
         super.onResume();
         refreshProductGrids();
+        refreshBanners();
         refreshNotificationBadge();
         scheduleBannerAdvance();
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);

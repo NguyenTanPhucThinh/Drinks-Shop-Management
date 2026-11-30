@@ -38,8 +38,11 @@
       </LinearLayout>
       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_thien_card" android:padding="@dimen/thien_card_pad" android:layout_marginBottom="@dimen/thien_card_gap">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="@dimen/thien_body_size" android:text="@string/thien_figma_036" android:textStyle="bold"/>
-        <RadioButton android:id="@+id/rb_thien_cash" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/thien_figma_037" android:checked="true" android:textSize="@dimen/thien_small_size" android:buttonTint="@color/primary"/>
-        <RadioButton android:id="@+id/rb_thien_wallet" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/thien_figma_038" android:textSize="@dimen/thien_small_size" android:buttonTint="@color/primary"/>
+        <RadioGroup android:id="@+id/rg_thien_payment" android:layout_width="match_parent" android:layout_height="wrap_content">
+          <RadioButton android:id="@+id/rb_thien_cash" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/thien_figma_037" android:checked="true" android:textSize="@dimen/thien_small_size" android:buttonTint="@color/primary"/>
+          <RadioButton android:id="@+id/rb_khang_momo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/khang_checkout_wallet_momo" android:textSize="@dimen/thien_small_size" android:buttonTint="@color/primary"/>
+          <RadioButton android:id="@+id/rb_khang_zalopay" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/khang_checkout_wallet_zalopay" android:textSize="@dimen/thien_small_size" android:buttonTint="@color/primary"/>
+        </RadioGroup>
       </LinearLayout>
       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
           android:orientation="vertical" android:background="@drawable/bg_thien_card"
