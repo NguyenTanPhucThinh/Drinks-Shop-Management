@@ -7,6 +7,7 @@ import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
 import com.uitdrinkapp.app.data.model.Review;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.domain.OrderStatistics;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -42,7 +43,8 @@ public final class SharedOrderRepositoryTest {
     }
 
     @Test public void providerReturnsSameInstance() {
-        assertSame(BuyerOrderRepositoryProvider.get(context), OrderRepositoryProvider.get(context));
+        assertSame(LocalBuyerOrderRepository.getInstance(context),
+                RepositoryProvider.get(context).orders());
     }
 
     @Test public void sellerReadsBuyerOrderAndCanCancelDuringPreparation() {

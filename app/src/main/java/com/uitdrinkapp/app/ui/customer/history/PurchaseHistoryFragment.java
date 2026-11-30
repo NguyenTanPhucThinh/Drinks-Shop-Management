@@ -20,7 +20,7 @@ import com.google.android.material.button.MaterialButton;
 import com.uitdrinkapp.app.ui.common.ProductThumbnail;
 import com.uitdrinkapp.app.ui.customer.order.OrderUiFormat;
 import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepositoryProvider;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
@@ -39,7 +39,7 @@ public final class PurchaseHistoryFragment extends Fragment {
         return binding.getRoot();
     }
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        repo = BuyerOrderRepositoryProvider.get(requireContext());
+        repo = RepositoryProvider.get(requireContext()).orders();
         binding.btnThienHistoryBack.setOnClickListener(v -> navigateToHome());
         requireActivity().getOnBackPressedDispatcher().addCallback(
                 getViewLifecycleOwner(),

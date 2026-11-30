@@ -11,7 +11,6 @@ import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.model.Product;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
-import com.uitdrinkapp.app.data.repository.SellerVoucherRepositoryProvider;
 import com.uitdrinkapp.app.data.repository.ShopSessionRepository;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -166,7 +165,7 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         return amount;
     }
     @Override public long calculateDiscount(String code, long subtotal) {
-        return SellerVoucherRepositoryProvider.get(applicationContext).calculateDiscount(code, subtotal);
+        return RepositoryProvider.get(applicationContext).sellerVouchers().calculateDiscount(code, subtotal);
     }
     @Override public synchronized Order placeOrder(String voucherCode) {
         return placeOrder(voucherCode, currentTableNumber(), "Khách",

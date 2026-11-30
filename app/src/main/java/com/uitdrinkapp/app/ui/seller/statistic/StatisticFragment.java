@@ -13,7 +13,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import com.uitdrinkapp.app.R;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepositoryProvider;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.repository.SellerStatisticsRepository;
 import com.uitdrinkapp.app.databinding.FragmentSellerStatisticBinding;
 import java.util.List;
@@ -32,7 +32,7 @@ public final class StatisticFragment extends Fragment {
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         statisticsRepository = new SellerStatisticsRepository(
-                BuyerOrderRepositoryProvider.get(requireContext()));
+                RepositoryProvider.get(requireContext()).orders());
         binding.btnSellerStatisticBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         TextView[] chips = {binding.chipStatWeek, binding.chipStatMonth, binding.chipStatYear};
         for (int i = 0; i < chips.length; i++) {

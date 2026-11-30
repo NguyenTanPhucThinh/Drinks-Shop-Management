@@ -1,10 +1,13 @@
 package com.uitdrinkapp.app.data.repository;
 
 import android.content.Context;
+import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
+import com.uitdrinkapp.app.data.order.LocalBuyerOrderRepository;
 
 public final class RepositoryProvider {
     private static RepositoryProvider instance;
 
+    private final Context context;
     private final ProductRepository products;
     private final VoucherRepository vouchers;
     private final BannerRepository banners;
@@ -16,6 +19,7 @@ public final class RepositoryProvider {
     private final AuthRepository auth;
 
     private RepositoryProvider(Context context) {
+        this.context = context;
         products = new LocalProductRepository(context);
         vouchers = new FakeVoucherRepository(context);
         banners = new LocalBannerRepository(context);
@@ -42,4 +46,8 @@ public final class RepositoryProvider {
     public NotificationRepository notifications() { return notifications; }
     public ShopSessionRepository sessions() { return sessions; }
     public AuthRepository auth() { return auth; }
+    /** Buyer cart and orders; sellers read the same instance as its OrderRepository supertype. */
+    // Lazy: this repository calls get() in its constructor, so creating it above would recurse.
+    public BuyerOrderRepository orders() { return LocalBuyerOrderRepository.getInstance(context); }
+    public SellerVoucherRepository sellerVouchers() { return LocalSellerVoucherRepository.getInstance(context); }
 }

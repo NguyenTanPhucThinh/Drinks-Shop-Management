@@ -17,7 +17,7 @@ import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.order.OrderRepository;
-import com.uitdrinkapp.app.data.order.OrderRepositoryProvider;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerSalesHistoryBinding;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -48,7 +48,7 @@ public final class SellerSalesHistoryFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        repository = OrderRepositoryProvider.get(requireContext());
+        repository = RepositoryProvider.get(requireContext()).orders();
         adapter = new SalesHistoryAdapter(orderId -> openOrderDetails(orderId));
         binding.rvSellerHistory.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvSellerHistory.setAdapter(adapter);

@@ -19,7 +19,6 @@ import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.databinding.FragmentThienCartBinding;
 import com.uitdrinkapp.app.databinding.ItemThienCartBinding;
 import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepositoryProvider;
 import com.uitdrinkapp.app.data.order.CartLine;
 import com.uitdrinkapp.app.ui.common.LegacyProductIds;
 import com.uitdrinkapp.app.ui.common.ProductThumbnail;
@@ -40,7 +39,7 @@ public final class CartFragment extends Fragment {
         return binding.getRoot();
     }
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        repo = BuyerOrderRepositoryProvider.get(requireContext());
+        repo = RepositoryProvider.get(requireContext()).orders();
         binding.btnThienCartBack.setOnClickListener(v -> navigateToHome());
         requireActivity().getOnBackPressedDispatcher().addCallback(
                 getViewLifecycleOwner(),

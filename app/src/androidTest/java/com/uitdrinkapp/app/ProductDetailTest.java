@@ -9,7 +9,6 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Temperature;
 import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepositoryProvider;
 import com.uitdrinkapp.app.data.order.CartLine;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import java.io.File;
@@ -36,7 +35,7 @@ public class ProductDetailTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertNotNull("Buyer demo login failed", RepositoryProvider.get(context)
                 .auth().login("demo@uit.edu.vn", "123456"));
-        cart = BuyerOrderRepositoryProvider.get(context);
+        cart = RepositoryProvider.get(context).orders();
     }
 
     @Test public void homeProductOpensDetailAndOptionsSurviveRecreation() throws Exception {

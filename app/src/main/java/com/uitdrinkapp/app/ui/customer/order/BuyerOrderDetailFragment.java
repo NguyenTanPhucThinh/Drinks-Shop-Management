@@ -22,7 +22,7 @@ import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.Temperature;
 import com.uitdrinkapp.app.data.order.BuyerOrderRepository;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepositoryProvider;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentThienBuyerOrderDetailBinding;
 
 /** Read-only order snapshot shared by history and tracking. */
@@ -38,7 +38,7 @@ public final class BuyerOrderDetailFragment extends Fragment {
     }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        repo = BuyerOrderRepositoryProvider.get(requireContext());
+        repo = RepositoryProvider.get(requireContext()).orders();
         orderId = getArguments() == null ? null : getArguments().getString("order_id");
         binding.btnGd07DetailBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         render();

@@ -18,7 +18,6 @@ import com.google.android.material.snackbar.Snackbar;
 import com.uitdrinkapp.app.MainActivity;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.*;
-import com.uitdrinkapp.app.data.order.BuyerOrderRepositoryProvider;
 import com.uitdrinkapp.app.data.order.CartLine;
 import com.uitdrinkapp.app.data.repository.ProductRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
@@ -110,7 +109,7 @@ public final class ProductDetailFragment extends Fragment {
             return;
         }
         try {
-            BuyerOrderRepositoryProvider.get(requireContext()).addToCart(buildCartLine());
+            RepositoryProvider.get(requireContext()).orders().addToCart(buildCartLine());
         } catch (IllegalStateException ex) {
             showMessage(R.string.thien_buyer_unavailable);
             return;

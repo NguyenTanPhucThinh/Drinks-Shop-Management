@@ -19,7 +19,7 @@ import com.uitdrinkapp.app.data.model.PaymentMethod;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.Temperature;
 import com.uitdrinkapp.app.data.order.OrderRepository;
-import com.uitdrinkapp.app.data.order.OrderRepositoryProvider;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerOrderDetailBinding;
 import com.uitdrinkapp.app.databinding.ItemSellerOrderDetailProductBinding;
 import java.text.NumberFormat;
@@ -50,7 +50,7 @@ public final class OrderDetailFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        repository = OrderRepositoryProvider.get(requireContext());
+        repository = RepositoryProvider.get(requireContext()).orders();
         orderId = getArguments() == null ? null : getArguments().getString(ARG_ORDER_ID);
         binding.btnSellerDetailBack.setOnClickListener(clicked ->
                 NavHostFragment.findNavController(this).popBackStack());
