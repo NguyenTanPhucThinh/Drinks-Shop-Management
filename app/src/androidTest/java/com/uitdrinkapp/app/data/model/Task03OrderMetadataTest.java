@@ -35,8 +35,10 @@ public class Task03OrderMetadataTest {
         Order order = new Order("T1", 1L, "5", Collections.singletonList(item),
                 84000L, 4000L, "", OrderStatus.PENDING, "Buyer", PaymentMethod.CASH,
                 true, "0900000000", "Less sweet");
-        Order restored = Order.fromJson(order.toJson()).withCustomerName("Buyer 2")
+        Order restored = Order.fromJson(order.withCustomerId("buyer-1").withShopId("abc").toJson()).withCustomerName("Buyer 2")
                 .withCreatedAt(2L).withDemo(false);
+        assertEquals("buyer-1", restored.customerId);
+        assertEquals("abc", restored.shopId);
         assertEquals("0900000000", restored.customerPhone);
         assertEquals("Less sweet", restored.note);
         assertEquals(Temperature.HOT, restored.items.get(0).temperature);
@@ -51,5 +53,12 @@ public class Task03OrderMetadataTest {
         assertEquals("", old.customerPhone); assertEquals("", old.note);
         assertNull(old.items.get(0).temperature); assertNull(old.items.get(0).fulfillmentMethod);
         assertEquals(80000L, old.totalAmount());
+    }
+
+    @Test public void ordersStoredAsDeliveringReadAsPreparing() throws Exception {
+        JSONObject stored = new Order("T2", 1L, "5", Collections.emptyList(), 0L, 0L, "",
+                OrderStatus.PENDING, "Buyer", PaymentMethod.CASH, true, "", "").toJson();
+        stored.put("status", "DELIVERING");
+        assertEquals(OrderStatus.PREPARING, Order.fromJson(stored).status);
     }
 }

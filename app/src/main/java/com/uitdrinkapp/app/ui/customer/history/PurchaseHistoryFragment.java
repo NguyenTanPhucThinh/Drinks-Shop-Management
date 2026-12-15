@@ -70,7 +70,7 @@ public final class PurchaseHistoryFragment extends Fragment {
         styleFilter(binding.btnThienHistoryCancelled, selected == Filter.CANCELLED);
         binding.thienHistoryContainer.removeAllViews();
         int visibleCount = 0;
-        for (Order order : repo.getOrders()) {
+        for (Order order : repo.getMyOrders()) {
             if ((selected == Filter.COMPLETED && order.status != OrderStatus.COMPLETED)
                     || (selected == Filter.CANCELLED && order.status != OrderStatus.CANCELLED
                             && order.status != OrderStatus.REJECTED)) continue;

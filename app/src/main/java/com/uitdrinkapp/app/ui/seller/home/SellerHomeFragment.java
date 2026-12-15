@@ -17,7 +17,6 @@ import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.User;
-import com.uitdrinkapp.app.data.repository.FakeNotificationRepository;
 import com.uitdrinkapp.app.data.repository.OrderRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerHomeBinding;
@@ -78,27 +77,28 @@ public final class SellerHomeFragment extends Fragment {
 
     private void refreshData() {
         // Shop Name
-        Shop shop = repositories.shops().findById("abc");
+        Shop shop = repositories.shops().findById(repositories.sellerShopId());
         if (shop != null) {
             binding.tvSellerHomeShopName.setText(shop.getName());
         }
 
         // Bell badge
         User user = repositories.auth().getCurrentUser();
-        String sellerId = user == null ? FakeNotificationRepository.DEMO_SELLER_ID : user.id;
+        String sellerId = user == null ? "" : user.id;
         int unread = repositories.notifications()
                 .getUnreadCount(Notification.RecipientType.SELLER, sellerId);
         binding.vSellerHomeBellBadge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
 
         // Statistics
-        OrderStatistics stats = OrderStatistics.fromOrders(orders.getOrders(), System.currentTimeMillis());
+        List<Order> shopOrders = orders.getShopOrders(RepositoryProvider.get(requireContext()).sellerShopId());
+        OrderStatistics stats = OrderStatistics.fromOrders(shopOrders, System.currentTimeMillis());
         binding.tvStatNewOrders.setText(String.valueOf(stats.pendingCount));
         binding.tvStatPreparing.setText(String.valueOf(stats.preparingCount));
         binding.tvStatCompleted.setText(String.valueOf(stats.completedCount));
         binding.tvStatRevenue.setText(String.format(Locale.getDefault(), "%,dđ", stats.todayRevenue));
 
         // Recent Orders
-        List<Order> recent = new ArrayList<>(orders.getOrders());
+        List<Order> recent = new ArrayList<>(shopOrders);
         Collections.sort(recent, Comparator.comparingLong((Order order) -> order.createdAt)
                 .reversed().thenComparing(order -> order.orderId));
         if (recent.size() > 5) recent = new ArrayList<>(recent.subList(0, 5));
@@ -108,7 +108,7 @@ public final class SellerHomeFragment extends Fragment {
     }
 
     private void openDetail(String orderId) {
-        if (orders.getOrder(orderId) == null) return;
+        if (orders.getShopOrder(repositories.sellerShopId(), orderId) == null) return;
         NavController nav = NavHostFragment.findNavController(this);
         if (nav.getCurrentDestination() == null
                 || nav.getCurrentDestination().getId() != R.id.sellerHomeFragment) return;

@@ -2,6 +2,7 @@ package com.uitdrinkapp.app.data.repository;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.User;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -13,17 +14,35 @@ public final class LocalAuthRepository implements AuthRepository {
     private static final String PREFS = "vy_auth_store_v2";
     private static final String KEY_USERS = "users";
     private static final String KEY_CURRENT = "current_email";
+    private static final String SECOND_SELLER_EMAIL = "seller2@uit.edu.vn";
     private final SharedPreferences prefs;
+    private final Runnable onLogout;
 
-    public LocalAuthRepository(Context context) {
+    /** @param onLogout drops device state that must not reach the next account */
+    public LocalAuthRepository(Context context, Runnable onLogout) {
+        this.onLogout = onLogout;
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (!prefs.contains(KEY_USERS)) {
             JSONArray seed = new JSONArray();
             seed.put(toJson("buyer-demo", "Khách Demo", "demo@uit.edu.vn", "0900000000", "123456", "BUYER"));
-            // id "seller-demo" khớp FakeNotificationRepository.DEMO_SELLER_ID
-            seed.put(toJson("seller-demo", "Chủ quán Demo", "seller@uit.edu.vn", "0911111111", "123456", "SELLER"));
+            seed.put(toJson(ShopMockData.SHOP.getOwnerId(), "Chủ quán Demo", "seller@uit.edu.vn", "0911111111", "123456", "SELLER"));
             prefs.edit().putString(KEY_USERS, seed.toString()).apply();
         }
+        // Added apart from the seed so that devices seeded earlier get the second shop's owner too.
+        JSONArray all = users();
+        if (all.length() > 0 && !hasEmail(all, SECOND_SELLER_EMAIL)) {
+            all.put(toJson(ShopMockData.SECOND_SHOP.getOwnerId(), "Chủ quán Demo 2", SECOND_SELLER_EMAIL,
+                    "0922222222", "123456", "SELLER"));
+            prefs.edit().putString(KEY_USERS, all.toString()).apply();
+        }
+    }
+
+    private static boolean hasEmail(JSONArray all, String email) {
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject value = all.optJSONObject(i);
+            if (value != null && value.optString("email").equalsIgnoreCase(email.trim())) return true;
+        }
+        return false;
     }
 
     private JSONArray users() {
@@ -71,10 +90,7 @@ public final class LocalAuthRepository implements AuthRepository {
 
     @Override public boolean register(String fullName, String email, String phone, String password) {
         JSONArray all = users();
-        for (int i = 0; i < all.length(); i++) {
-            JSONObject value = all.optJSONObject(i);
-            if (value != null && value.optString("email").equalsIgnoreCase(email.trim())) return false;
-        }
+        if (hasEmail(all, email)) return false;
         // Đăng ký luôn tạo tài khoản người mua
         all.put(toJson("buyer-" + UUID.randomUUID(), fullName.trim(), email.trim(), phone.trim(), password, "BUYER"));
         prefs.edit().putString(KEY_USERS, all.toString()).putString(KEY_CURRENT, email.trim()).apply();
@@ -119,5 +135,8 @@ public final class LocalAuthRepository implements AuthRepository {
         return null;
     }
 
-    @Override public void logout() { prefs.edit().remove(KEY_CURRENT).apply(); }
+    @Override public void logout() {
+        prefs.edit().remove(KEY_CURRENT).apply();
+        onLogout.run();
+    }
 }

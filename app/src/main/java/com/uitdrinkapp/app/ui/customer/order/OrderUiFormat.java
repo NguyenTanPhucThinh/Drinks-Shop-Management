@@ -20,18 +20,20 @@ public final class OrderUiFormat {
     public static String date(long time) {
         return new SimpleDateFormat("dd/MM/yyyy HH:mm", VI).format(new Date(time));
     }
-    /** The joined shop, or the default one when no shop has been joined. */
+    /** The joined shop, or empty when no shop has been joined. */
     static String shopName(Context context) {
-        RepositoryProvider repos = RepositoryProvider.get(context);
-        ShopSession session = repos.sessions().getSession();
-        Shop shop = session == null ? repos.shops().findByCode(repos.shops().getDemoCode())
-                : repos.shops().findById(session.getShopId());
+        ShopSession session = RepositoryProvider.get(context).sessions().getSession();
+        return session == null ? "" : shopName(context, session.getShopId());
+    }
+    static String shopName(Context context, String shopId) {
+        Shop shop = RepositoryProvider.get(context).shops().findById(shopId);
         return shop == null ? "" : shop.getName();
     }
     /** Puts "Bàn X" before or after the other text; left out when the table is unknown. */
     static String withTable(Context context, String tableNumber, String other, boolean tableFirst) {
         if (tableNumber == null || tableNumber.trim().isEmpty()) return other;
         String table = context.getString(R.string.thien_table, tableNumber.trim());
+        if (other.isEmpty()) return table;
         return tableFirst ? table + " · " + other : other + " · " + table;
     }
     public static String status(Context context, OrderStatus status) {
@@ -40,7 +42,6 @@ public final class OrderUiFormat {
             case ACCEPTED: return context.getString(R.string.thien_status_accepted);
             case PREPARING: return context.getString(R.string.thien_status_preparing);
             case READY: return context.getString(R.string.thien_status_ready);
-            case DELIVERING: return context.getString(R.string.thien_status_delivering);
             case COMPLETED: return context.getString(R.string.thien_status_completed);
             case REJECTED: return context.getString(R.string.thien_status_rejected);
             case CANCELLED:

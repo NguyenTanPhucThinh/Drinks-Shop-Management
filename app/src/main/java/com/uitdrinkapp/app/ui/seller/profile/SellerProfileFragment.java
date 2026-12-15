@@ -45,7 +45,8 @@ public final class SellerProfileFragment extends Fragment {
         AuthRepository auth = repo.auth();
         ShopRepository shopRepo = repo.shops();
 
-        Shop shop = shopRepo.findById("abc");
+        String shopId = repo.sellerShopId();
+        Shop shop = shopRepo.findById(shopId);
 
         if (shop != null) {
             binding.etSellerShopName.setText(shop.getName());
@@ -89,7 +90,7 @@ public final class SellerProfileFragment extends Fragment {
             }
 
             // The email here is the shop's contact one; the login email does not change.
-            shopRepo.updateShopInfo(name, address, hours, phone, email);
+            shopRepo.updateShopInfo(shopId, name, address, hours, phone, email);
             auth.updateProfile(name, phone);
             binding.tvSellerHeaderShopName.setText(name);
             Toast.makeText(requireContext(), "Đã lưu hồ sơ quán", Toast.LENGTH_SHORT).show();

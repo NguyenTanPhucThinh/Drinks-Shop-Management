@@ -56,8 +56,7 @@ public final class NotificationEvents {
         String title;
         switch (status) {
             case ACCEPTED: title = "Đơn #" + orderId + " đã được tiếp nhận"; break;
-            case PREPARING:
-            case DELIVERING: title = "Đơn #" + orderId + " đang được pha chế"; break;
+            case PREPARING: title = "Đơn #" + orderId + " đang được pha chế"; break;
             case READY: title = "Đơn #" + orderId + " đã sẵn sàng"; break;
             case COMPLETED: title = "Đơn #" + orderId + " đã hoàn thành"; break;
             case REJECTED: title = "Đơn #" + orderId + " đã bị từ chối"; break;

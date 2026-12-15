@@ -131,7 +131,7 @@ public final class ProductEditorDialogFragment extends DialogFragment {
         w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     }
     private void setupCategories(@Nullable Bundle state) {
-        categories = catalog.getCategories();
+        categories = catalog.getCategories(RepositoryProvider.get(requireContext()).sellerShopId());
         List<String> names = new ArrayList<>();
         for (Category c : categories) names.add(c.getName());
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
@@ -178,7 +178,7 @@ public final class ProductEditorDialogFragment extends DialogFragment {
         if (state != null && state.containsKey(STATE_TOPPINGS)) selected = state.getStringArrayList(STATE_TOPPINGS);
         if (state != null && state.containsKey(STATE_ALL)) all = state.getBoolean(STATE_ALL);
         if (selected == null) selected = new ArrayList<>();
-        for (Topping item : catalog.getAllToppings()) {
+        for (Topping item : catalog.getAllToppings(RepositoryProvider.get(requireContext()).sellerShopId())) {
             MaterialCheckBox checkbox = new MaterialCheckBox(requireContext());
             checkbox.setText(getString(R.string.thien_editor_topping_option, item.getName(),
                     NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN")).format(item.getPrice()),
@@ -238,7 +238,8 @@ public final class ProductEditorDialogFragment extends DialogFragment {
                 Bundle saved = new Bundle();
                 saved.putStringArrayList(STATE_TOPPINGS, new ArrayList<>(chosenToppingIds()));
                 saved.putBoolean(STATE_ALL, binding.cbThienEditorAllToppings.isChecked());
-                catalog.saveTopping(new Topping("seller_top_" + UUID.randomUUID(), title, amount));
+                catalog.saveTopping(new Topping("seller_top_" + UUID.randomUUID(), title, amount,
+                        true, RepositoryProvider.get(requireContext()).sellerShopId()));
                 setupToppings(saved);
                 dialog.dismiss();
             } catch (RuntimeException ignored) {

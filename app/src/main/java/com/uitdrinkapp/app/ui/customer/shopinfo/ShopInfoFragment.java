@@ -39,9 +39,7 @@ public final class ShopInfoFragment extends Fragment {
     private void bindShop() {
         RepositoryProvider repositories = RepositoryProvider.get(requireContext());
         ShopSession session = repositories.sessions().getSession();
-        Shop shop = session == null
-                ? repositories.shops().findByCode(repositories.shops().getDemoCode())
-                : repositories.shops().findById(session.getShopId());
+        Shop shop = session == null ? null : repositories.shops().findById(session.getShopId());
         if (shop == null) return;
         binding.tvShopInfoName.setText(shop.getName());
         binding.tvShopInfoDescription.setText(shop.getDescription());

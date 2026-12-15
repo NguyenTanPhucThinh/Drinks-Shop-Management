@@ -95,7 +95,7 @@ public class NotificationFragment extends Fragment {
         }
         if (notification.referenceType != Notification.ReferenceType.ORDER) return;
         Order order = RepositoryProvider.get(requireContext()).orders()
-                .getOrder(notification.referenceId);
+                .getMyOrder(notification.referenceId);
         if (order == null) {
             Toast.makeText(requireContext(), R.string.thien_seller_orders_not_found,
                     Toast.LENGTH_SHORT).show();

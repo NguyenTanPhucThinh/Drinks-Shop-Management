@@ -75,7 +75,7 @@ public final class OrderManagementFragment extends Fragment {
     }
 
     private void refresh() {
-        List<Order> all = new ArrayList<>(orders.getOrders());
+        List<Order> all = new ArrayList<>(orders.getShopOrders(RepositoryProvider.get(requireContext()).sellerShopId()));
         // Repository contract returns snapshots. Sort the copies, not the persistence data.
         Collections.sort(all, Comparator.comparingLong((Order item) -> item.createdAt)
                 .reversed().thenComparing(item -> item.orderId));
@@ -110,7 +110,8 @@ public final class OrderManagementFragment extends Fragment {
     }
 
     private void confirmTransition(String id, OrderStatus target) {
-        Order fresh = orders.getOrder(id);
+        String shopId = RepositoryProvider.get(requireContext()).sellerShopId();
+        Order fresh = orders.getShopOrder(shopId, id);
         if (fresh == null || !OrderTransitions.canSellerTransition(fresh.status, target)) {
             Toast.makeText(requireContext(), R.string.thien_seller_orders_invalid, Toast.LENGTH_SHORT).show();
             refresh();
@@ -119,7 +120,7 @@ public final class OrderManagementFragment extends Fragment {
         int label = target == OrderStatus.CANCELLED
                 ? (fresh.status == OrderStatus.PENDING ? R.string.thien_seller_orders_reject
                         : R.string.thien_seller_orders_cancel)
-                : labelForTarget(target);
+                : labelForTarget(fresh.status, target);
         new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.thien_seller_orders_confirm_title)
                 .setMessage(getString(R.string.thien_seller_orders_confirm_body,
@@ -127,9 +128,9 @@ public final class OrderManagementFragment extends Fragment {
                 .setNegativeButton(R.string.thien_seller_orders_close, null)
                 .setPositiveButton(R.string.thien_seller_orders_confirm_yes, (dialog, which) -> {
                     // Re-read and enforce transition again when confirmation is pressed.
-                    Order now = orders.getOrder(id);
+                    Order now = orders.getShopOrder(shopId, id);
                     boolean valid = now != null && OrderTransitions.canSellerTransition(now.status, target);
-                    boolean changed = valid && orders.updateStatus(id, target);
+                    boolean changed = valid && orders.updateStatus(shopId, id, target);
                     if (changed) OrderSystemNotifications.sellerStatusChanged(requireContext(), id, target);
                     Toast.makeText(requireContext(), changed
                             ? R.string.thien_seller_orders_updated : R.string.thien_seller_orders_invalid,
@@ -138,10 +139,10 @@ public final class OrderManagementFragment extends Fragment {
                 }).show();
     }
 
-    private int labelForTarget(OrderStatus next) {
+    private int labelForTarget(OrderStatus current, OrderStatus next) {
         switch (next) {
-            case DELIVERING: return R.string.thien_seller_orders_accept;
-            case PREPARING: return R.string.thien_seller_orders_start_preparing;
+            case PREPARING: return current == OrderStatus.PENDING
+                    ? R.string.thien_seller_orders_accept : R.string.thien_seller_orders_start_preparing;
             case READY: return R.string.thien_seller_orders_mark_ready;
             case COMPLETED: return R.string.thien_seller_orders_finish;
             default: return R.string.thien_seller_orders_confirm_yes;
@@ -150,7 +151,7 @@ public final class OrderManagementFragment extends Fragment {
 
     /** Navigate from Seller Orders to the shared read-only detail; never cache a stale order. */
     private void openDetail(String id) {
-        if (orders.getOrder(id) == null) {
+        if (orders.getShopOrder(RepositoryProvider.get(requireContext()).sellerShopId(), id) == null) {
             Toast.makeText(requireContext(), R.string.thien_seller_orders_not_found,
                     Toast.LENGTH_SHORT).show();
             refresh();

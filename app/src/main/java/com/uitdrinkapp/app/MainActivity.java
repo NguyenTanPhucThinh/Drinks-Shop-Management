@@ -17,6 +17,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.NavGraph;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
@@ -24,14 +25,12 @@ import com.uitdrinkapp.app.databinding.HomeActivityBinding;
 import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
 
 import androidx.core.view.WindowCompat;
-import com.uitdrinkapp.app.utils.ThemeManager;
 
 public class MainActivity extends AppCompatActivity {
     private HomeActivityBinding binding;
     private Snackbar messageBar;
     private NavController nav;
     @Override protected void onCreate(Bundle savedInstanceState) {
-        ThemeManager.applyTheme(this);
         super.onCreate(savedInstanceState);
 
         // THÊM MỚI: đã đăng nhập bằng tài khoản người bán thì chuyển thẳng sang màn Seller
@@ -119,6 +118,20 @@ public class MainActivity extends AppCompatActivity {
                             .build());
         });
 
+        // Also fires when the app comes back to the front, so a table cleared meanwhile is noticed.
+        RepositoryProvider.get(this).tables().changes().observe(this, changed -> {
+            if (RepositoryProvider.get(this).sessions().endIfTableCleared()) leaveClearedTable();
+        });
+    }
+
+    private void leaveClearedTable() {
+        nav.navigate(R.id.homeFragment, null,
+                new NavOptions.Builder().setPopUpTo(R.id.homeFragment, true).build());
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.table_session_ended_title)
+                .setMessage(R.string.table_session_ended_message)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     public void openVouchers() {

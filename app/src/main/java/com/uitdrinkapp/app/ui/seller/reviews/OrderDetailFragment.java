@@ -66,7 +66,8 @@ public final class OrderDetailFragment extends Fragment {
 
     private void render() {
         Order order = orderId == null || orderId.trim().isEmpty()
-                ? null : repository.getOrder(orderId);
+                ? null : repository.getShopOrder(
+                        RepositoryProvider.get(requireContext()).sellerShopId(), orderId);
         binding.sellerDetailContent.setVisibility(order == null ? View.GONE : View.VISIBLE);
         binding.tvSellerDetailNotFound.setVisibility(order == null ? View.VISIBLE : View.GONE);
         if (order == null) return;
@@ -195,7 +196,6 @@ public final class OrderDetailFragment extends Fragment {
                 foreground = R.color.thien_seller_detail_pending_text;
                 break;
             case PREPARING:
-            case DELIVERING:
             default:
                 text = R.string.thien_seller_detail_status_preparing;
                 background = R.color.thien_seller_detail_pending_bg;

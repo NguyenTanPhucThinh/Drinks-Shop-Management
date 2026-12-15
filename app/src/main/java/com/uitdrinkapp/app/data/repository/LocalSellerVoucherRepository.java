@@ -2,6 +2,7 @@ package com.uitdrinkapp.app.data.repository;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.SellerVoucher;
 import com.uitdrinkapp.app.domain.VoucherPolicy;
 import org.json.JSONArray;
@@ -41,6 +42,7 @@ public final class LocalSellerVoucherRepository implements SellerVoucherReposito
     private JSONObject toJson(SellerVoucher v) throws JSONException {
         JSONObject o = new JSONObject();
         o.put("id", v.id);
+        o.put("shopId", v.shopId);
         o.put("code", v.code);
         o.put("type", v.type);
         o.put("value", v.value);
@@ -57,6 +59,8 @@ public final class LocalSellerVoucherRepository implements SellerVoucherReposito
     private SellerVoucher fromJson(JSONObject o) {
         return new SellerVoucher(
                 o.optString("id", UUID.randomUUID().toString()),
+                // Vouchers saved before shopId existed: this was the only shop then.
+                o.optString("shopId", ShopMockData.SHOP.getId()),
                 o.optString("code"),
                 o.optString("type"),
                 o.optString("value"),
@@ -70,7 +74,14 @@ public final class LocalSellerVoucherRepository implements SellerVoucherReposito
         );
     }
 
-    @Override public synchronized List<SellerVoucher> getAll() {
+    @Override public synchronized List<SellerVoucher> getAll(String shopId) {
+        List<SellerVoucher> list = new ArrayList<>();
+        for (SellerVoucher v : readAll()) if (v.shopId.equals(shopId)) list.add(v);
+        return list;
+    }
+
+    /** Every voucher on this device, of any shop. */
+    private List<SellerVoucher> readAll() {
         List<SellerVoucher> list = new ArrayList<>();
         JSONArray arr = load();
         for (int i = 0; i < arr.length(); i++) {
@@ -84,30 +95,30 @@ public final class LocalSellerVoucherRepository implements SellerVoucherReposito
         return list;
     }
 
-    @Override public synchronized List<SellerVoucher> getActive() {
+    @Override public synchronized List<SellerVoucher> getActive(String shopId) {
         List<SellerVoucher> list = new ArrayList<>();
-        for (SellerVoucher v : getAll()) {
+        for (SellerVoucher v : getAll(shopId)) {
             if (v.active && !v.expired) list.add(v);
         }
         return list;
     }
 
     @Override public synchronized SellerVoucher getById(String id) {
-        for (SellerVoucher voucher : getAll()) if (voucher.id.equals(id)) return voucher;
+        for (SellerVoucher voucher : readAll()) if (voucher.id.equals(id)) return voucher;
         return null;
     }
 
-    @Override public synchronized SellerVoucher save(String id, String code, String type, String value,
+    @Override public synchronized SellerVoucher save(String shopId, String id, String code, String type, String value,
             String minimumOrder, String maximumDiscount, String startDate, String expiryDate,
             String terms, boolean active) {
-        List<SellerVoucher> list = getAll();
+        List<SellerVoucher> list = readAll();
         SellerVoucher current = null;
         for (SellerVoucher v : list) {
             if (v.id.equals(id)) { current = v; break; }
         }
         boolean expired = VoucherPolicy.isExpired(expiryDate);
         if (current == null) {
-            current = new SellerVoucher(UUID.randomUUID().toString(), code, type, value,
+            current = new SellerVoucher(UUID.randomUUID().toString(), shopId, code, type, value,
                     minimumOrder, maximumDiscount, startDate, expiryDate, terms, active, expired);
             list.add(0, current);
         } else {
@@ -127,20 +138,20 @@ public final class LocalSellerVoucherRepository implements SellerVoucherReposito
     }
 
     @Override public synchronized void delete(String id) {
-        List<SellerVoucher> list = getAll();
+        List<SellerVoucher> list = readAll();
         list.removeIf(voucher -> voucher.id.equals(id));
         saveAll(list);
     }
 
     @Override public synchronized void setActive(String id, boolean active) {
-        List<SellerVoucher> list = getAll();
+        List<SellerVoucher> list = readAll();
         for (SellerVoucher v : list) {
             if (v.id.equals(id)) { v.active = active; break; }
         }
         saveAll(list);
     }
 
-    @Override public synchronized long calculateDiscount(String code, long subtotal) {
-        return VoucherPolicy.calculateDiscount(getActive(), code, subtotal);
+    @Override public synchronized long calculateDiscount(String shopId, String code, long subtotal) {
+        return VoucherPolicy.calculateDiscount(getActive(shopId), code, subtotal);
     }
 }

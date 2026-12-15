@@ -15,9 +15,11 @@ import java.util.Map;
 /** Builds seller reports from the same fake orders and reviews used by buyer history/review. */
 public final class SellerReportService {
     private final OrderRepository orders;
+    private final String shopId;
 
-    public SellerReportService(OrderRepository orders) {
+    public SellerReportService(OrderRepository orders, String shopId) {
         this.orders = orders;
+        this.shopId = shopId;
     }
 
     public Report getReport(int period) {
@@ -57,7 +59,7 @@ public final class SellerReportService {
         long revenue = 0;
         long previousRevenue = 0;
 
-        for (Order order : orders.getOrders()) {
+        for (Order order : orders.getShopOrders(shopId)) {
             if (order.status != OrderStatus.COMPLETED) continue;
             if (order.createdAt >= previousStart.getTimeInMillis()
                     && order.createdAt < start.getTimeInMillis()) {

@@ -40,8 +40,8 @@ public final class ReviewFragment extends Fragment {
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         repo = RepositoryProvider.get(requireContext()).orders();
         orderId = getArguments() == null ? null : getArguments().getString("order_id");
-        Order order = orderId == null ? null : repo.getOrder(orderId);
-        savedReview = orderId == null ? null : repo.getReview(orderId);
+        Order order = orderId == null ? null : repo.getMyOrder(orderId);
+        savedReview = order == null ? null : repo.getReview(orderId);
         boolean eligible = order != null && order.status == OrderStatus.COMPLETED;
         binding.thienReviewContent.setVisibility(eligible ? View.VISIBLE : View.GONE);
         binding.tvThienReviewUnavailable.setVisibility(eligible ? View.GONE : View.VISIBLE);
@@ -108,7 +108,7 @@ public final class ReviewFragment extends Fragment {
         String note = binding.etThienReviewNote.getText() == null ? "" :
                 binding.etThienReviewNote.getText().toString().trim();
         try {
-            Order order = repo.getOrder(orderId);
+            Order order = repo.getMyOrder(orderId);
             OrderItem item = order == null || order.items.isEmpty() ? null : order.items.get(0);
             User buyer = RepositoryProvider.get(requireContext()).auth().getCurrentUser();
             repo.submitReview(new Review(orderId,

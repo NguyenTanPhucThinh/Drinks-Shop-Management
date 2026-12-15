@@ -3,6 +3,7 @@ package com.uitdrinkapp.app.data.model;
 /** Editable seller-side voucher used by the local management preview. */
 public final class SellerVoucher {
     public final String id;
+    public final String shopId;
     public String code;
     public String type;
     public String value;
@@ -14,10 +15,11 @@ public final class SellerVoucher {
     public boolean active;
     public boolean expired;
 
-    public SellerVoucher(String id, String code, String type, String value,
+    public SellerVoucher(String id, String shopId, String code, String type, String value,
             String minimumOrder, String maximumDiscount, String startDate, String expiryDate,
             String terms, boolean active, boolean expired) {
         this.id = id;
+        this.shopId = shopId;
         this.code = code;
         this.type = type;
         this.value = value;

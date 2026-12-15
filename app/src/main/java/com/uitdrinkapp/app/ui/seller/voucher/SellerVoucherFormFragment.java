@@ -52,7 +52,6 @@ public final class SellerVoucherFormFragment extends Fragment {
                         ContextCompat.getColor(requireContext(), R.color.seller_surface_border)}));
         binding.chipVoucherTypeMoney.setOnClickListener(v -> setType("Giảm tiền"));
         binding.chipVoucherTypePercent.setOnClickListener(v -> setType("Giảm %"));
-        binding.chipVoucherTypeTopping.setOnClickListener(v -> setType("Tặng topping"));
         if (voucher == null) {
             binding.tvVoucherFormTitle.setText(R.string.seller_voucher_new_title);
             binding.btnSellerVoucherSave.setText(R.string.seller_voucher_save);
@@ -78,15 +77,15 @@ public final class SellerVoucherFormFragment extends Fragment {
 
     private void setType(String type) {
         selectedType = type;
-        TextView[] chips = {binding.chipVoucherTypeMoney, binding.chipVoucherTypePercent,
-                binding.chipVoucherTypeTopping};
-        String[] values = {"Giảm tiền", "Giảm %", "Tặng topping"};
+        TextView[] chips = {binding.chipVoucherTypeMoney, binding.chipVoucherTypePercent};
+        String[] values = {"Giảm tiền", "Giảm %"};
         for (int i = 0; i < chips.length; i++) {
             boolean selected = values[i].equals(type);
             chips[i].setSelected(selected);
             chips[i].setTextColor(ContextCompat.getColor(requireContext(), selected
                     ? android.R.color.white : R.color.seller_text_primary));
         }
+        // No longer offered for new vouchers; existing ones keep this type until another is picked.
         binding.llVoucherValueFields.setVisibility("Tặng topping".equals(type) ? View.GONE : View.VISIBLE);
         binding.etSellerVoucherValue.setHint("Giảm %".equals(type) ? "VD: 20" : "VD: 10.000đ");
         binding.etSellerVoucherMaximum.setEnabled("Giảm %".equals(type));
@@ -134,7 +133,8 @@ public final class SellerVoucherFormFragment extends Fragment {
                 return;
             }
         }
-        RepositoryProvider.get(requireContext()).sellerVouchers().save(voucherId, code, selectedType, amount,
+        RepositoryProvider repositories = RepositoryProvider.get(requireContext());
+        repositories.sellerVouchers().save(repositories.sellerShopId(), voucherId, code, selectedType, amount,
                 value(binding.etSellerVoucherMinimum), value(binding.etSellerVoucherMaximum),
                 start, end, value(binding.etSellerVoucherTerms), binding.switchSellerVoucherActive.isChecked());
         Toast.makeText(requireContext(), R.string.seller_voucher_saved, Toast.LENGTH_SHORT).show();

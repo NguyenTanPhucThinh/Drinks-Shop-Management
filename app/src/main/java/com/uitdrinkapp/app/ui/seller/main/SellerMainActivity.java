@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.main;
 
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -15,13 +16,13 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
+import com.uitdrinkapp.app.MainActivity;
 import com.uitdrinkapp.app.R;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.ActivitySellerMainBinding;
 import com.uitdrinkapp.app.databinding.ItemSellerNavBinding;
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-import com.uitdrinkapp.app.utils.ThemeManager;
 
 /** Seller shell. Feature screens keep their own layouts and stable destination IDs. */
 public final class SellerMainActivity extends AppCompatActivity {
@@ -32,8 +33,15 @@ public final class SellerMainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeManager.applyTheme(this);
         super.onCreate(savedInstanceState);
+        RepositoryProvider repositories = RepositoryProvider.get(this);
+        if (repositories.sellerShopId().isEmpty()) {
+            // Every seller screen needs a shop. Signing out stops MainActivity from coming straight back.
+            repositories.auth().logout();
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+            return;
+        }
         EdgeToEdge.enable(this);
         binding = ActivitySellerMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -164,6 +172,9 @@ public final class SellerMainActivity extends AppCompatActivity {
                 || destination == R.id.sellerVouchersFragment
                 || destination == R.id.sellerVoucherFormFragment
                 || destination == R.id.sellerBannerFragment
+                || destination == R.id.sellerTablesFragment
+                || destination == R.id.sellerTableFormFragment
+                || destination == R.id.sellerTableDetailFragment
                 || destination == R.id.sellerPaymentQrFragment) {
             return R.id.sellerOtherFeaturesFragment;
         }

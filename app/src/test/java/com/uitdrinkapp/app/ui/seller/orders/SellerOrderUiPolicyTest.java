@@ -8,7 +8,7 @@ public final class SellerOrderUiPolicyTest {
     @Test public void expectedFilterMembership() {
         assertTrue(SellerOrderUiPolicy.matches(OrderStatus.PENDING, SellerOrderUiPolicy.Filter.NEW));
         assertFalse(SellerOrderUiPolicy.matches(OrderStatus.COMPLETED, SellerOrderUiPolicy.Filter.NEW));
-        for (OrderStatus status : new OrderStatus[]{OrderStatus.DELIVERING, OrderStatus.ACCEPTED,
+        for (OrderStatus status : new OrderStatus[]{OrderStatus.ACCEPTED,
                 OrderStatus.PREPARING, OrderStatus.READY}) {
             assertTrue(SellerOrderUiPolicy.matches(status, SellerOrderUiPolicy.Filter.PREPARING));
         }
@@ -20,17 +20,17 @@ public final class SellerOrderUiPolicyTest {
             }
         }
         for (OrderStatus active : new OrderStatus[]{OrderStatus.PENDING, OrderStatus.ACCEPTED,
-                OrderStatus.PREPARING, OrderStatus.DELIVERING, OrderStatus.READY}) {
+                OrderStatus.PREPARING, OrderStatus.READY}) {
             assertTrue(SellerOrderUiPolicy.matches(active, SellerOrderUiPolicy.Filter.ALL));
         }
         assertFalse(SellerOrderUiPolicy.matches(null, SellerOrderUiPolicy.Filter.ALL));
     }
 
     @Test public void pendingAndPreparingActionsMatchTeamDecision() {
-        assertEquals(OrderStatus.DELIVERING, SellerOrderUiPolicy.primaryNext(OrderStatus.PENDING));
+        assertEquals(OrderStatus.PREPARING, SellerOrderUiPolicy.primaryNext(OrderStatus.PENDING));
         assertEquals(OrderStatus.CANCELLED, SellerOrderUiPolicy.secondaryNext(OrderStatus.PENDING));
-        assertEquals(OrderStatus.COMPLETED, SellerOrderUiPolicy.primaryNext(OrderStatus.DELIVERING));
-        assertEquals(OrderStatus.CANCELLED, SellerOrderUiPolicy.secondaryNext(OrderStatus.DELIVERING));
+        assertEquals(OrderStatus.COMPLETED, SellerOrderUiPolicy.primaryNext(OrderStatus.PREPARING));
+        assertEquals(OrderStatus.CANCELLED, SellerOrderUiPolicy.secondaryNext(OrderStatus.PREPARING));
         for (OrderStatus terminal : new OrderStatus[]{OrderStatus.COMPLETED,
                 OrderStatus.CANCELLED, OrderStatus.REJECTED}) {
             assertNull(SellerOrderUiPolicy.primaryNext(terminal));
@@ -40,7 +40,6 @@ public final class SellerOrderUiPolicyTest {
 
     @Test public void pr12IntermediateStatusesDoNotGetStuck() {
         assertEquals(OrderStatus.PREPARING, SellerOrderUiPolicy.primaryNext(OrderStatus.ACCEPTED));
-        assertEquals(OrderStatus.READY, SellerOrderUiPolicy.primaryNext(OrderStatus.PREPARING));
         assertEquals(OrderStatus.COMPLETED, SellerOrderUiPolicy.primaryNext(OrderStatus.READY));
     }
 }

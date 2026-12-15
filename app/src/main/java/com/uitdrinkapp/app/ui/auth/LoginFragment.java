@@ -24,7 +24,6 @@ import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
 
 public class LoginFragment extends Fragment {
     private FragmentLoginBinding binding;
-    private boolean isSeller = false;
 
     @Nullable
     @Override
@@ -70,8 +69,8 @@ public class LoginFragment extends Fragment {
                 return;
             }
 
-            // Route based on role
-            if (isSeller || user.role == User.Role.SELLER) {
+            // The account decides; the chosen tab only fills in a sample login.
+            if (user.role == User.Role.SELLER) {
                 startActivity(new Intent(requireContext(), SellerMainActivity.class));
                 requireActivity().finish();
                 return;
@@ -92,7 +91,6 @@ public class LoginFragment extends Fragment {
     }
 
     private void setSellerMode(boolean seller) {
-        isSeller = seller;
         int colorPrimary = seller ? Color.parseColor("#D94A00") : getResources().getColor(R.color.home_green);
 
         if (seller) {

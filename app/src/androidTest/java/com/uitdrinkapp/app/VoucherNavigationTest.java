@@ -32,6 +32,7 @@ public class VoucherNavigationTest {
                         .auth()
                         .login("demo@uit.edu.vn", "123456")
         );
+        TestTables.sitAt(context, "05");
     }
     @Test public void bannerOpensVouchersAndNavigationStaysConsistent() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
@@ -44,7 +45,7 @@ public class VoucherNavigationTest {
 //                assertEquals(4, list.getAdapter().getItemCount());
                 assertEquals(
                         RepositoryProvider.get(activity)
-                                .vouchers().getVouchers().size(),
+                                .vouchers().getVouchers("abc").size(),
                         list.getAdapter().getItemCount()
                 );
             });

@@ -87,7 +87,7 @@ public final class SellerSalesHistoryFragment extends Fragment {
         int completedCount = 0;
         int cancelledCount = 0;
         int rejectedCount = 0;
-        for (Order order : repository.getOrders()) {
+        for (Order order : repository.getShopOrders(RepositoryProvider.get(requireContext()).sellerShopId())) {
             if (order.status == OrderStatus.COMPLETED) {
                 completedCount++;
                 terminalOrders.add(order);

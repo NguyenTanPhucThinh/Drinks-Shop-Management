@@ -35,6 +35,7 @@ public class ProductDetailTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertNotNull("Buyer demo login failed", RepositoryProvider.get(context)
                 .auth().login("demo@uit.edu.vn", "123456"));
+        TestTables.sitAt(context, "05");
         cart = RepositoryProvider.get(context).orders();
     }
 

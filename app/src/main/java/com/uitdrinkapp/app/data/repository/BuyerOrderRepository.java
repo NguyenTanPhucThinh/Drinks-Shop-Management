@@ -8,9 +8,12 @@ import java.util.List;
 
 /** Giỏ hàng và đơn hàng phía người mua. */
 public interface BuyerOrderRepository extends OrderRepository {
+    /** Orders placed by the signed-in account; empty when signed out. */
+    List<Order> getMyOrders();
+    /** Null when the order does not exist or belongs to another account. */
+    Order getMyOrder(String orderId);
+    /** Each account has its own cart. */
     List<CartLine> getCart();
-    /** Chỉ các món có trạng thái hiển thị; hiện dùng catalog mock thay DB. */
-    List<CartLine> getAvailableProducts();
     void clearCart();
     void addToCart(CartLine line);
     void updateQuantity(String lineId, int quantity);
@@ -20,9 +23,6 @@ public interface BuyerOrderRepository extends OrderRepository {
     Order placeOrder(String voucherCode);
     /** Places an order with the authenticated Buyer and selected Checkout payment method. */
     Order placeOrder(String voucherCode, String customerName, PaymentMethod paymentMethod);
-    /** Optional metadata for future Buyer profile/payment integration; existing call unchanged. */
-    Order placeOrder(String voucherCode, String tableNumber, String customerName,
-                     PaymentMethod paymentMethod);
     /** Optional Task 03 metadata; legacy implementations still compile. */
     default Order placeOrderWithDetails(String voucherCode, String customerName,
                                         PaymentMethod paymentMethod, String customerPhone, String note) {

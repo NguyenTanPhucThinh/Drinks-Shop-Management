@@ -17,7 +17,6 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:orientation="horizontal">
                 <TextView android:id="@+id/chip_voucher_type_money" style="@style/Widget.Seller.FormChip" android:text="@string/seller_voucher_type_money" />
                 <TextView android:id="@+id/chip_voucher_type_percent" style="@style/Widget.Seller.FormChip" android:layout_marginStart="5dp" android:text="@string/seller_voucher_type_percent" />
-                <TextView android:id="@+id/chip_voucher_type_topping" style="@style/Widget.Seller.FormChip" android:layout_marginStart="5dp" android:text="@string/seller_voucher_type_topping" />
             </LinearLayout>
 
             <LinearLayout android:id="@+id/ll_voucher_value_fields" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">

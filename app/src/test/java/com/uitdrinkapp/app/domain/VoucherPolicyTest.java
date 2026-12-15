@@ -15,7 +15,7 @@ public final class VoucherPolicyTest {
     }
 
     @Test public void sellerVoucherStillApplies() {
-        SellerVoucher voucher = new SellerVoucher("v", "SALE", "Giảm tiền", "10000",
+        SellerVoucher voucher = new SellerVoucher("v", "abc", "SALE", "Giảm tiền", "10000",
                 "50000", "", "", "", "", true, false);
         assertEquals(10_000L,
                 VoucherPolicy.calculateDiscount(Arrays.asList(voucher), "sale", 60_000L));

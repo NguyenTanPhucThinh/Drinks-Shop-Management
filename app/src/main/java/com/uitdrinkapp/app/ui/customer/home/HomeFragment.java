@@ -21,12 +21,12 @@ import com.uitdrinkapp.app.MainActivity;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.Banner;
 import com.uitdrinkapp.app.data.model.Product;
-import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentHomeBinding;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 
 public final class HomeFragment extends Fragment {
@@ -65,10 +65,12 @@ public final class HomeFragment extends Fragment {
                 nav.navigate(R.id.action_home_to_shop_info);
             }
         });
-        binding.btnScanQr.setOnClickListener(clicked -> {
+        View.OnClickListener scan = clicked -> {
             if (NavHostFragment.findNavController(this).getCurrentDestination().getId() == R.id.homeFragment)
                 NavHostFragment.findNavController(this).navigate(R.id.action_home_to_join);
-        });
+        };
+        binding.btnScanQr.setOnClickListener(scan);
+        binding.scanInvite.btnInviteScan.setOnClickListener(scan);
         binding.btnFeaturedAll.setOnClickListener(clicked -> openMenu());
         binding.btnRecommendedAll.setOnClickListener(clicked -> openMenu());
         binding.rvFeatured.setLayoutManager(new GridLayoutManager(requireContext(), 2));
@@ -87,24 +89,21 @@ public final class HomeFragment extends Fragment {
             }
         });
     }
-    private List<Product> products(List<String> ids) {
-        List<Product> result = new ArrayList<>();
-        for (String id : ids) {
-            Product product = repositories.products().getProductById(id);
-            if (product != null) result.add(product);
-        }
-        return result;
-    }
     /** Trang chủ chỉ hiện vài món; "Xem tất cả" mở màn Menu với đầy đủ sản phẩm. */
     private void refreshProductGrids() {
         if (binding == null || repositories == null) return;
-        List<Product> featured = products(repositories.home().getFeaturedProductIds());
+        ShopSession session = repositories.sessions().getSession();
+        if (session == null) return; // The grids are hidden until a table is joined.
+        List<Product> all = repositories.products().getProducts(session.getShopId());
+        List<Product> featured = new ArrayList<>();
         List<Product> recommended = new ArrayList<>();
         List<String> featuredIds = repositories.home().getFeaturedProductIds();
-        for (Product p : repositories.products().getProducts()) {
-            if (!featuredIds.contains(p.getId())) recommended.add(p);
-        }
-        if (recommended.isEmpty()) recommended.addAll(repositories.products().getProducts());
+        for (String id : featuredIds)
+            for (Product p : all) if (p.getId().equals(id)) featured.add(p);
+        // Only the first shop has hand-picked drinks; any other shows its first ones.
+        if (featured.isEmpty()) featured.addAll(limit(all));
+        for (Product p : all) if (!featured.contains(p)) recommended.add(p);
+        if (recommended.isEmpty()) recommended.addAll(all);
         binding.rvFeatured.setAdapter(new ProductAdapter(limit(featured), this::openProduct));
         binding.rvRecommended.setAdapter(new ProductAdapter(limit(recommended), this::openProduct));
     }
@@ -120,8 +119,9 @@ public final class HomeFragment extends Fragment {
     }
     private void refreshBanners() {
         if (binding == null || repositories == null) return;
-        String shopId = currentShopId();
-        List<Banner> activeBanners = repositories.banners().getActiveBanners(shopId);
+        ShopSession session = repositories.sessions().getSession();
+        List<Banner> activeBanners = session == null ? Collections.emptyList()
+                : repositories.banners().getActiveBanners(session.getShopId());
         activeBannerCount = activeBanners.size();
         if (activeBanners.isEmpty()) {
             bannerHandler.removeCallbacks(advanceBanner);
@@ -140,14 +140,6 @@ public final class HomeFragment extends Fragment {
             bannerHandler.removeCallbacks(advanceBanner);
             binding.vpBanners.setCurrentItem(0, false);
         }
-    }
-    private String currentShopId() {
-        ShopSession session = repositories.sessions().getSession();
-        if (session != null && !session.getShopId().trim().isEmpty()) {
-            return session.getShopId();
-        }
-        Shop demo = repositories.shops().findByCode(repositories.shops().getDemoCode());
-        return demo != null ? demo.getId() : Banner.DEFAULT_SHOP_ID;
     }
     private void scheduleBannerAdvance() {
         bannerHandler.removeCallbacks(advanceBanner);
@@ -174,10 +166,13 @@ public final class HomeFragment extends Fragment {
         User user = repositories.auth().getCurrentUser();
         binding.tvUserName.setText(user == null ? "" : user.fullName);
         ShopSession session = repositories.sessions().getSession();
-        Shop shop = session == null ? repositories.shops().findByCode(repositories.shops().getDemoCode()) : repositories.shops().findById(session.getShopId());
-        binding.tvShopName.setText(shop.getName());
-        if (session == null) binding.tvShopStatus.setText(R.string.home_not_joined);
-        else if (session.getTableNumber().isEmpty()) binding.tvShopStatus.setText(R.string.home_joined);
+        // Until a table is joined there is no shop, so nothing of any shop is shown.
+        binding.scanInvite.getRoot().setVisibility(session == null ? View.VISIBLE : View.GONE);
+        binding.cardShopInfo.setVisibility(session == null ? View.GONE : View.VISIBLE);
+        binding.llHomeShopContent.setVisibility(session == null ? View.GONE : View.VISIBLE);
+        if (session == null) return;
+        binding.tvShopName.setText(repositories.shops().findById(session.getShopId()).getName());
+        if (session.getTableNumber().isEmpty()) binding.tvShopStatus.setText(R.string.home_joined);
         else binding.tvShopStatus.setText(getString(R.string.home_joined_table, session.getTableNumber()));
     }
     @Override public void onPause() {

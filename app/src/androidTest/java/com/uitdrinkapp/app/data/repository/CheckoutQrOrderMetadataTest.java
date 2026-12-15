@@ -3,6 +3,7 @@ package com.uitdrinkapp.app.data.repository;
 import android.content.Context;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import com.uitdrinkapp.app.TestTables;
 import com.uitdrinkapp.app.data.model.CartLine;
 import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
@@ -27,6 +28,9 @@ public final class CheckoutQrOrderMetadataTest {
     @Before
     public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertNotNull("Buyer demo login failed", RepositoryProvider.get(context)
+                .auth().login("demo@uit.edu.vn", "123456"));
+        TestTables.sitAt(context, "05");
         testPrefs = "khang_qr_checkout_test_" + UUID.randomUUID();
         repo = new LocalBuyerOrderRepository(context, testPrefs);
     }
@@ -34,6 +38,7 @@ public final class CheckoutQrOrderMetadataTest {
     @After
     public void tearDown() {
         context.getSharedPreferences(testPrefs, Context.MODE_PRIVATE).edit().clear().commit();
+        RepositoryProvider.get(context).auth().logout();
     }
 
     private CartLine sampleLine() {

@@ -20,6 +20,7 @@ import com.google.android.material.button.MaterialButton;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.Category;
 import com.uitdrinkapp.app.data.model.Product;
+import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentMenuBinding;
 import com.uitdrinkapp.app.databinding.ItemMenuProductBinding;
@@ -52,6 +53,8 @@ public final class MenuFragment extends Fragment {
             NavController nav = NavHostFragment.findNavController(this);
             if (!nav.popBackStack(R.id.homeFragment, false)) nav.navigate(R.id.homeFragment);
         });
+        binding.scanInvite.btnInviteScan.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.joinShopFragment));
         adapter = new MenuAdapter();
         binding.rvMenu.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvMenu.setAdapter(adapter);
@@ -75,7 +78,9 @@ public final class MenuFragment extends Fragment {
     private void buildFilters() {
         binding.llMenuFilters.removeAllViews();
         addChip(getString(R.string.menu_filter_all), null);
-        for (Category c : repositories.products().getCategories()) addChip(c.getName(), c.getId());
+        ShopSession session = repositories.sessions().getSession();
+        if (session != null) for (Category c : repositories.products().getCategories(session.getShopId()))
+            addChip(c.getName(), c.getId());
         styleChips();
     }
 
@@ -105,8 +110,12 @@ public final class MenuFragment extends Fragment {
 
     private void refresh() {
         if (binding == null) return;
+        ShopSession session = repositories.sessions().getSession();
+        boolean joined = session != null;
+        binding.scanInvite.getRoot().setVisibility(joined ? View.GONE : View.VISIBLE);
+        binding.llMenuContent.setVisibility(joined ? View.VISIBLE : View.GONE);
         shown.clear();
-        for (Product p : repositories.products().getProducts()) {
+        if (joined) for (Product p : repositories.products().getProducts(session.getShopId())) {
             if (categoryId != null && !categoryId.equals(p.getCategoryId())) continue;
             if (!query.isEmpty() && !p.getName().toLowerCase(Locale.ROOT).contains(query)) continue;
             shown.add(p);

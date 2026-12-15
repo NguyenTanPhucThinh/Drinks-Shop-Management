@@ -5,13 +5,13 @@ import java.util.List;
 
 /** Interface for seller voucher management and checkout discount evaluation. */
 public interface SellerVoucherRepository {
-    List<SellerVoucher> getAll();
-    List<SellerVoucher> getActive();
+    List<SellerVoucher> getAll(String shopId);
+    List<SellerVoucher> getActive(String shopId);
     SellerVoucher getById(String id);
-    SellerVoucher save(String id, String code, String type, String value,
+    SellerVoucher save(String shopId, String id, String code, String type, String value,
             String minimumOrder, String maximumDiscount, String startDate, String expiryDate,
             String terms, boolean active);
     void delete(String id);
     void setActive(String id, boolean active);
-    long calculateDiscount(String code, long subtotal);
+    long calculateDiscount(String shopId, String code, long subtotal);
 }

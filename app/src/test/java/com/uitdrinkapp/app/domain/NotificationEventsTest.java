@@ -24,7 +24,7 @@ public final class NotificationEventsTest {
     }
 
     private SellerVoucher voucher(String id, String start, String expiry, boolean active) {
-        return new SellerVoucher(id, id.toUpperCase(Locale.ROOT), "Giảm tiền", "5000", "", "",
+        return new SellerVoucher(id, "abc", id.toUpperCase(Locale.ROOT), "Giảm tiền", "5000", "", "",
                 start, expiry, "", active, false);
     }
 

@@ -126,8 +126,8 @@ public final class SellerOrderAdapter extends RecyclerView.Adapter<SellerOrderAd
         if (target == OrderStatus.CANCELLED) return current == OrderStatus.PENDING
                 ? R.string.thien_seller_orders_reject : R.string.thien_seller_orders_cancel;
         switch (target) {
-            case DELIVERING: return R.string.thien_seller_orders_accept;
-            case PREPARING: return R.string.thien_seller_orders_start_preparing;
+            case PREPARING: return current == OrderStatus.PENDING
+                    ? R.string.thien_seller_orders_accept : R.string.thien_seller_orders_start_preparing;
             case READY: return R.string.thien_seller_orders_mark_ready;
             case COMPLETED: return R.string.thien_seller_orders_finish;
             default: return R.string.thien_seller_orders_accept;
@@ -141,7 +141,6 @@ public final class SellerOrderAdapter extends RecyclerView.Adapter<SellerOrderAd
             case ACCEPTED: return R.string.thien_seller_orders_status_accepted;
             case PREPARING: return R.string.thien_seller_orders_status_preparing;
             case READY: return R.string.thien_seller_orders_status_ready;
-            case DELIVERING: return R.string.thien_seller_orders_status_preparing;
             case COMPLETED: return R.string.thien_seller_orders_status_completed;
             case CANCELLED: return R.string.thien_seller_orders_status_cancelled;
             case REJECTED: return R.string.thien_seller_orders_status_rejected;

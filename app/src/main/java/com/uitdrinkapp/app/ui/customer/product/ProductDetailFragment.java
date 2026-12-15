@@ -24,6 +24,7 @@ import com.uitdrinkapp.app.databinding.FragmentProductDetailBinding;
 import com.uitdrinkapp.app.databinding.ItemDetailToppingBinding;
 import com.uitdrinkapp.app.domain.DrinkSelection;
 import com.uitdrinkapp.app.ui.common.LocalImages;
+import com.uitdrinkapp.app.ui.customer.order.TableGate;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +54,7 @@ public final class ProductDetailFragment extends Fragment {
         }
         selection = new DrinkSelection(product);
         List<Topping> allowedToppings = new ArrayList<>();
-        for (Topping t : repository.getToppings()) {
+        for (Topping t : repository.getToppings(repository.getShopId(product))) {
             if (product.getToppingIds().isEmpty() || product.getToppingIds().contains(t.getId()))
                 allowedToppings.add(t);
         }
@@ -71,9 +72,8 @@ public final class ProductDetailFragment extends Fragment {
         binding.tvDetailDescription.setText(product.getDescription());
         binding.ivDetailImage.setContentDescription(getString(R.string.detail_image, product.getName()));
         LocalImages.load(Glide.with(this), product.getImageUrl()).centerCrop().into(binding.ivDetailImage);
-        for (Category category : repository.getCategories()) {
-            if (category.getId().equals(product.getCategoryId())) binding.tvDetailCategory.setText(category.getName());
-        }
+        Category category = repository.getCategory(product.getCategoryId());
+        if (category != null) binding.tvDetailCategory.setText(category.getName());
         binding.btnDescriptionMore.setOnClickListener(clicked -> {
             if (!descriptionTooLong) return;
             descriptionExpanded = !descriptionExpanded;
@@ -98,6 +98,7 @@ public final class ProductDetailFragment extends Fragment {
         updatePrice();
     }
     private void addSelectedToCart(boolean checkout) {
+        if (!TableGate.passes(this)) return;
         String id = getArguments() == null ? null : getArguments().getString(ARG_PRODUCT_ID);
         Product fresh = RepositoryProvider.get(requireContext()).products().getProductById(id);
         if (fresh == null || !fresh.isAvailable() || fresh.getTemperatures().isEmpty()

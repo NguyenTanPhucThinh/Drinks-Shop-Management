@@ -11,21 +11,20 @@ public final class SellerOrderUiPolicy {
 
     public static boolean matches(OrderStatus status, Filter filter) {
         boolean isNew = status == OrderStatus.PENDING;
-        boolean preparing = status == OrderStatus.DELIVERING || status == OrderStatus.ACCEPTED
-                || status == OrderStatus.PREPARING || status == OrderStatus.READY;
+        boolean preparing = status == OrderStatus.PREPARING || status == OrderStatus.ACCEPTED
+                || status == OrderStatus.READY;
         if (filter == null || filter == Filter.ALL) return isNew || preparing;
         return filter == Filter.NEW ? isNew : preparing;
     }
 
-    /** Maps the agreed 4-step Seller workflow while supporting PR #12's extended statuses. */
+    /** Next step of the seller flow; ACCEPTED/READY are only met on older orders. */
     public static OrderStatus primaryNext(OrderStatus current) {
         if (current == null) return null;
         OrderStatus next;
         switch (current) {
-            case PENDING: next = OrderStatus.DELIVERING; break;
-            case DELIVERING: next = OrderStatus.COMPLETED; break;
+            case PENDING:
             case ACCEPTED: next = OrderStatus.PREPARING; break;
-            case PREPARING: next = OrderStatus.READY; break;
+            case PREPARING:
             case READY: next = OrderStatus.COMPLETED; break;
             default: return null;
         }
@@ -34,7 +33,7 @@ public final class SellerOrderUiPolicy {
 
     /** Seller rejection is stored as CANCELLED per team four-state decision. */
     public static OrderStatus secondaryNext(OrderStatus current) {
-        if (current == OrderStatus.PENDING || current == OrderStatus.DELIVERING) {
+        if (current == OrderStatus.PENDING || current == OrderStatus.PREPARING) {
             return OrderTransitions.canSellerTransition(current, OrderStatus.CANCELLED)
                     ? OrderStatus.CANCELLED : null;
         }

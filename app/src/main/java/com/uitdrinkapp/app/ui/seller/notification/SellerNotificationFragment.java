@@ -20,7 +20,6 @@ import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.OrderRepository;
-import com.uitdrinkapp.app.data.repository.FakeNotificationRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerNotificationBinding;
 
@@ -49,7 +48,7 @@ public final class SellerNotificationFragment extends Fragment {
         repositories = RepositoryProvider.get(requireContext());
         orders = RepositoryProvider.get(requireContext()).orders();
         User user = repositories.auth().getCurrentUser();
-        sellerId = user == null ? FakeNotificationRepository.DEMO_SELLER_ID : user.id;
+        sellerId = user == null ? "" : user.id;
 
         adapter = new SellerNotificationAdapter(new ArrayList<>(), this::openNotification);
         binding.rvSellerNotifications.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -139,7 +138,7 @@ public final class SellerNotificationFragment extends Fragment {
         }
         if (notification.referenceType != Notification.ReferenceType.ORDER
                 || notification.referenceId.trim().isEmpty()) return;
-        if (orders.getOrder(notification.referenceId) == null) {
+        if (orders.getShopOrder(repositories.sellerShopId(), notification.referenceId) == null) {
             Toast.makeText(requireContext(), R.string.thien_seller_orders_not_found,
                     Toast.LENGTH_SHORT).show();
             return;

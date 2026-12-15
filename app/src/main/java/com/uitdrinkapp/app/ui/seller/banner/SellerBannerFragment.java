@@ -17,7 +17,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.bumptech.glide.Glide;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.local.AppImageStorage;
-import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.Banner;
 import com.uitdrinkapp.app.domain.BannerPolicy;
 import com.uitdrinkapp.app.data.repository.BannerRepository;
@@ -132,7 +131,7 @@ public final class SellerBannerFragment extends Fragment {
     }
 
     private void refreshList() {
-        List<Banner> banners = bannerRepository.getAllBanners(ShopMockData.SHOP.getId());
+        List<Banner> banners = bannerRepository.getAllBanners(RepositoryProvider.get(requireContext()).sellerShopId());
         adapter.submitList(banners);
         binding.tvSellerBannerEmpty.setVisibility(banners.isEmpty() ? View.VISIBLE : View.GONE);
     }
@@ -235,7 +234,7 @@ public final class SellerBannerFragment extends Fragment {
         }
         String subtitle = binding.etBannerSubtitle.getText() == null
                 ? "" : binding.etBannerSubtitle.getText().toString().trim();
-        String shopId = ShopMockData.SHOP.getId();
+        String shopId = RepositoryProvider.get(requireContext()).sellerShopId();
 
         int sortOrder;
         if (editingBannerId != null) {

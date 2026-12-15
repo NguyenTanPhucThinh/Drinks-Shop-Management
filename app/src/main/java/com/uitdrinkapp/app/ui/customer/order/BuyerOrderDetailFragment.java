@@ -19,11 +19,11 @@ import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
-import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.Temperature;
 import com.uitdrinkapp.app.data.repository.BuyerOrderRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentThienBuyerOrderDetailBinding;
+import com.uitdrinkapp.app.domain.OrderTransitions;
 
 /** Read-only order snapshot shared by history and tracking. */
 public final class BuyerOrderDetailFragment extends Fragment {
@@ -52,7 +52,7 @@ public final class BuyerOrderDetailFragment extends Fragment {
     private void render() {
         LinearLayout root = binding.llGd07DetailCards;
         root.removeAllViews();
-        Order order = orderId == null ? null : repo.getOrder(orderId);
+        Order order = orderId == null ? null : repo.getMyOrder(orderId);
         if (order == null) {
             card(root).addView(text(getString(R.string.thien_order_not_found), 14, R.color.text_secondary, false));
             return;
@@ -95,7 +95,7 @@ public final class BuyerOrderDetailFragment extends Fragment {
                 ? getString(R.string.task03_buyer_no_toppings) : order.voucherCode, false, R.color.text_primary);
         divider(payment);
         pair(payment, getString(R.string.gd07_total), OrderUiFormat.money(order.totalAmount()), true, R.color.primary);
-        if (isActive(order.status)) {
+        if (OrderTransitions.isUnfinished(order.status)) {
             MaterialButton track = new MaterialButton(requireContext());
             track.setId(R.id.btn_gd07_track_order);
             track.setText(R.string.gd07_track);
@@ -108,8 +108,8 @@ public final class BuyerOrderDetailFragment extends Fragment {
     }
 
     private void openTracking() {
-        Order current = repo.getOrder(orderId);
-        if (current == null || !isActive(current.status)) { render(); return; }
+        Order current = repo.getMyOrder(orderId);
+        if (current == null || !OrderTransitions.isUnfinished(current.status)) { render(); return; }
         NavController nav = NavHostFragment.findNavController(this);
         NavBackStackEntry previous = nav.getPreviousBackStackEntry();
         if (previous != null && previous.getDestination().getId() == R.id.thien_tracking
@@ -120,11 +120,6 @@ public final class BuyerOrderDetailFragment extends Fragment {
         }
         Bundle args = new Bundle(); args.putString("order_id", orderId);
         nav.navigate(R.id.action_thien_detail_to_tracking, args);
-    }
-
-    private static boolean isActive(OrderStatus status) {
-        return status == OrderStatus.PENDING || status == OrderStatus.ACCEPTED
-                || status == OrderStatus.PREPARING || status == OrderStatus.DELIVERING || status == OrderStatus.READY;
     }
 
     private String fulfillmentSummary(Order order) {

@@ -1,6 +1,10 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
     <string name="thien_cart_title">Giỏ hàng của bạn</string>
+    <string name="thien_login_required">Vui lòng đăng nhập để đặt món</string>
+    <string name="thien_table_required_title">Bạn chưa chọn bàn</string>
+    <string name="thien_table_required_message">Quét mã QR tại bàn hoặc nhập mã quán và mã bàn để đặt món.</string>
+    <string name="thien_table_required_scan">Quét QR bàn</string>
     <string name="thien_cart_empty">Giỏ hàng đang trống. Hãy chọn món yêu thích nhé!</string>
     <string name="thien_cart_options">Size %1$s · Đường %2$d%% · Đá %3$d%%</string>
     <string name="thien_topping_label">Topping: %1$s</string>
@@ -21,9 +25,8 @@
     <string name="thien_order_label">Đơn hàng #%1$s</string>
     <string name="thien_status_pending">Đang chờ xử lý</string>
     <string name="thien_status_accepted">Đã nhận đơn</string>
-    <string name="thien_status_preparing">Đang chuẩn bị</string>
+    <string name="thien_status_preparing">Đang pha chế</string>
     <string name="thien_status_ready">Sẵn sàng</string>
-    <string name="thien_status_delivering">Đang pha chế</string>
     <string name="thien_status_completed">Hoàn thành</string>
     <string name="thien_status_rejected">Đã từ chối</string>
     <string name="thien_status_cancelled">Đã hủy</string>

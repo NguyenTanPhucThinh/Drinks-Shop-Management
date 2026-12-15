@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="table_manage_title">Quản lý bàn</string>
+    <string name="table_manage_subtitle">Xem trạng thái và tạo bàn mới</string>
+    <string name="table_list_title">Danh sách bàn</string>
+    <string name="table_count">%1$d bàn</string>
+    <string name="table_name">Bàn %1$s</string>
+    <string name="table_add">+ Tạo bàn</string>
+    <string name="table_empty_title">Quán chưa có bàn nào</string>
+    <string name="table_empty_message">Tạo bàn đầu tiên để quản lý chỗ ngồi và lấy mã QR cho khách.</string>
+    <string name="table_add_first">+ Tạo bàn đầu tiên</string>
+    <string name="table_status_available">Trống</string>
+    <string name="table_status_occupied">Đang phục vụ</string>
+    <string name="table_status_paused">Tạm ngưng</string>
+
+    <string name="table_create_title">Tạo bàn</string>
+    <string name="table_create_subtitle">Thêm bàn mới vào danh sách của quán.</string>
+    <string name="table_edit_title">Sửa bàn</string>
+    <string name="table_edit_subtitle">Cập nhật thông tin của Bàn %1$s.</string>
+    <string name="table_info">Thông tin bàn</string>
+    <string name="table_number_label">Số bàn *</string>
+    <string name="table_number_hint">VD: 05</string>
+    <string name="table_area_label">Khu vực</string>
+    <string name="table_area_hint">VD: Trong nhà</string>
+    <string name="table_new_is_available">Bàn mới có trạng thái Trống.</string>
+    <string name="table_number_used">Số bàn %1$s đã được sử dụng. Vui lòng nhập số khác.</string>
+    <string name="table_in_use">Bàn vừa có khách vào. Hãy dọn bàn trước khi sửa thông tin.</string>
+    <string name="table_cancel">Hủy</string>
+    <string name="table_create_save">Lưu bàn</string>
+    <string name="table_edit_save">Lưu thay đổi</string>
+    <string name="table_created">Đã tạo Bàn %1$s thành công</string>
+    <string name="table_updated">Đã lưu Bàn %1$s.</string>
+    <string name="table_number_changed">Đã đổi thành Bàn %1$s. Mã QR cũng đổi, hãy thay mã đang dán tại bàn.</string>
+
+    <string name="table_detail_title">Chi tiết bàn</string>
+    <string name="table_qr_title">Mã QR của bàn</string>
+    <string name="table_qr_description">Mã QR của Bàn %1$s</string>
+    <string name="table_qr_codes">Mã quán %1$s · Mã bàn %2$s</string>
+    <string name="table_qr_hint">Khách quét mã tại bàn để mở menu.</string>
+    <string name="table_qr_save">Lưu mã QR</string>
+    <string name="table_qr_share">Chia sẻ</string>
+    <string name="table_qr_saved">Đã lưu mã QR</string>
+    <string name="table_qr_failed">Không tạo được ảnh mã QR. Vui lòng thử lại.</string>
+    <string name="table_actions">Thao tác với bàn</string>
+    <string name="table_action_edit">Sửa thông tin bàn</string>
+    <string name="table_action_pause">Tạm ngưng bàn</string>
+    <string name="table_action_resume">Mở lại bàn</string>
+    <string name="table_action_clear">Dọn bàn</string>
+    <string name="table_clear_hint">Bàn đang có khách nên chưa sửa được thông tin. Dọn bàn sẽ kết thúc lượt ngồi: khách phải quét lại mã QR để đặt món tiếp.</string>
+    <string name="table_clear_warning_title">Còn đơn chưa xong</string>
+    <string name="table_clear_warning_message">Bàn %1$s còn %2$d đơn chưa xong. Nếu dọn bàn, khách phải quét lại mã QR để đặt tiếp. Các đơn này vẫn được giữ, bạn cần xử lý tiếp trong danh sách đơn hàng.</string>
+    <string name="table_clear_warning_back">Quay lại</string>
+    <string name="table_clear_warning_confirm">Vẫn dọn bàn</string>
+    <string name="table_paused">Đã tạm ngưng Bàn %1$s.</string>
+    <string name="table_resumed">Đã mở lại Bàn %1$s.</string>
+    <string name="table_cleared">Đã dọn Bàn %1$s.</string>
+</resources>

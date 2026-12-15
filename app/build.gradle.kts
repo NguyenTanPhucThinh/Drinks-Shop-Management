@@ -41,6 +41,7 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
     implementation(libs.mlkit.barcode)
+    implementation(libs.zxing.core)
     implementation(libs.navigation.fragment)
     implementation(libs.recyclerview)
     implementation(libs.viewpager2)

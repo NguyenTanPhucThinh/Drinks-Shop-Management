@@ -27,49 +27,62 @@
             android:textSize="@dimen/home_header_text"/>
     </LinearLayout>
 
-    <EditText
-        android:id="@+id/et_menu_search"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_8"
-        android:background="@drawable/bg_menu_search"
-        android:drawableStart="@drawable/ic_search"
-        android:drawablePadding="@dimen/spacing_8"
-        android:hint="@string/menu_search_hint"
-        android:inputType="text"
-        android:maxLines="1"
-        android:paddingHorizontal="@dimen/spacing_12"
-        android:paddingVertical="@dimen/spacing_12"
-        android:textColorHint="@color/home_muted"
-        android:textAppearance="@style/TextAppearance.Drink.Body"/>
-
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_8"
-        android:scrollbars="none">
-        <LinearLayout
-            android:id="@+id/ll_menu_filters"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"/>
-    </HorizontalScrollView>
-
-    <TextView
-        android:id="@+id/tv_menu_empty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_12"
-        android:gravity="center"
-        android:text="@string/menu_empty"
-        android:textAppearance="@style/TextAppearance.Drink.Muted"
+    <include
+        android:id="@+id/scan_invite"
+        layout="@layout/view_scan_invite"
         android:visibility="gone"/>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_menu"
+    <LinearLayout
+        android:id="@+id/ll_menu_content"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="@dimen/spacing_8"
-        android:clipToPadding="false"/>
+        android:orientation="vertical">
+
+        <EditText
+            android:id="@+id/et_menu_search"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:background="@drawable/bg_menu_search"
+            android:drawableStart="@drawable/ic_search"
+            android:drawablePadding="@dimen/spacing_8"
+            android:hint="@string/menu_search_hint"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/spacing_12"
+            android:paddingVertical="@dimen/spacing_12"
+            android:textColorHint="@color/home_muted"
+            android:textAppearance="@style/TextAppearance.Drink.Body"/>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:scrollbars="none">
+            <LinearLayout
+                android:id="@+id/ll_menu_filters"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"/>
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/tv_menu_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:gravity="center"
+            android:text="@string/menu_empty"
+            android:textAppearance="@style/TextAppearance.Drink.Muted"
+            android:visibility="gone"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_menu"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:clipToPadding="false"/>
+    </LinearLayout>
 </LinearLayout>
