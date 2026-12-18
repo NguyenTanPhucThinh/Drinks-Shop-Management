@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-/** The two shops this app knows until there is a backend. */
+/** The shops built into the app; sellers who register open their own. */
 public final class ShopMockData {
     private ShopMockData() { }
     public static final String DEMO_SHOP_CODE = "TS-0123";

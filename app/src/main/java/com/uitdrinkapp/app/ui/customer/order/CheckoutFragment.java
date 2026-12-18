@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.local.AppImageStorage;
+import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
 import com.uitdrinkapp.app.data.model.PaymentQrProvider;
@@ -117,6 +118,8 @@ public final class CheckoutFragment extends Fragment {
             String note = binding.etTask03OrderNote.getText() == null ? ""
                     : binding.etTask03OrderNote.getText().toString().trim();
             Order newOrder = repo.placeOrderWithDetails(voucher, customerName, paymentMethod,
+                    binding.rbCheckoutTakeaway.isChecked()
+                            ? FulfillmentMethod.TAKEAWAY : FulfillmentMethod.AT_COUNTER,
                     customerPhone, note);
             OrderSystemNotifications.orderCreated(requireContext(), newOrder.orderId);
             Bundle args = new Bundle(); args.putString("order_id", newOrder.orderId);

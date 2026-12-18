@@ -43,5 +43,9 @@
     <string name="thien_review_title">Đánh giá trải nghiệm</string>
     <string name="thien_review_selected_image">Ảnh được chọn để đánh giá</string>
     <string name="thien_review_unavailable">Chỉ có thể đánh giá đơn đã hoàn thành và chưa được đánh giá.</string>
+    <string name="thien_review_photo">Ảnh món trong đánh giá</string>
+    <string name="thien_review_photo_close">Đóng</string>
+    <string name="thien_review_photo_remove">Xoá ảnh</string>
+    <string name="thien_review_photo_failed">Không thêm được ảnh này</string>
     <string name="thien_review_saved">Đã lưu đánh giá mẫu.</string>
 </resources>

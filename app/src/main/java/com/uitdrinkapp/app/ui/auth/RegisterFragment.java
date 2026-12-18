@@ -1,5 +1,7 @@
 package com.uitdrinkapp.app.ui.auth;
 
+import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,12 +16,15 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.uitdrinkapp.app.R;
+import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.AuthRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentRegisterBinding;
+import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
 
 public class RegisterFragment extends Fragment {
     private FragmentRegisterBinding binding;
+    private User.Role selectedRole = User.Role.BUYER;
 
     @Nullable
     @Override
@@ -33,6 +38,10 @@ public class RegisterFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         AuthRepository auth = RepositoryProvider.get(requireContext()).auth();
+
+        binding.btnRegisterRoleBuyer.setOnClickListener(v -> setRegisterRole(User.Role.BUYER));
+        binding.btnRegisterRoleSeller.setOnClickListener(v -> setRegisterRole(User.Role.SELLER));
+        setRegisterRole(selectedRole);
 
         binding.btnRegister.setOnClickListener(clicked -> {
             String email = read(binding.etRegisterEmail);
@@ -70,8 +79,15 @@ public class RegisterFragment extends Fragment {
 
             String fullName = username.isEmpty() ? email : username;
 
-            if (!auth.register(fullName, email, phone, password)) {
-                binding.tilRegisterEmail.setError(getString(R.string.vy_error_email_exists));
+            if (!auth.register(fullName, email, phone, password, selectedRole)) {
+                binding.tilRegisterEmail.setError(getString(selectedRole == User.Role.SELLER
+                        ? R.string.vy_error_email_exists_seller : R.string.vy_error_email_exists_buyer));
+                return;
+            }
+
+            if (selectedRole == User.Role.SELLER) {
+                startActivity(new Intent(requireContext(), SellerMainActivity.class));
+                requireActivity().finish();
                 return;
             }
 
@@ -88,6 +104,24 @@ public class RegisterFragment extends Fragment {
 
         binding.tvRegisterGoLogin.setOnClickListener(clicked ->
                 NavHostFragment.findNavController(this).popBackStack());
+    }
+
+    private void setRegisterRole(User.Role role) {
+        selectedRole = role;
+        boolean seller = role == User.Role.SELLER;
+        if (seller) {
+            binding.btnRegisterRoleBuyer.setBackgroundResource(android.R.color.transparent);
+            binding.btnRegisterRoleBuyer.setTextColor(getResources().getColor(R.color.text_secondary));
+            binding.btnRegisterRoleSeller.setBackgroundResource(R.drawable.bg_role_selected_orange);
+            binding.btnRegisterRoleSeller.setTextColor(Color.WHITE);
+            binding.btnRegister.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#D94A00")));
+        } else {
+            binding.btnRegisterRoleBuyer.setBackgroundResource(R.drawable.bg_role_selected_green);
+            binding.btnRegisterRoleBuyer.setTextColor(Color.WHITE);
+            binding.btnRegisterRoleSeller.setBackgroundResource(android.R.color.transparent);
+            binding.btnRegisterRoleSeller.setTextColor(getResources().getColor(R.color.text_secondary));
+            binding.btnRegister.setBackgroundTintList(android.content.res.ColorStateList.valueOf(getResources().getColor(R.color.home_green)));
+        }
     }
 
     private static String read(TextInputEditText field) {

@@ -19,6 +19,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
 import static org.junit.Assert.*;
@@ -44,7 +45,8 @@ public final class SharedOrderRepositoryTest {
     }
 
     private String signIn(String email) {
-        User user = RepositoryProvider.get(context).auth().login(email, "123456");
+        User user = RepositoryProvider.get(context).auth().login(email, "123456",
+                email.startsWith("seller") ? User.Role.SELLER : User.Role.BUYER);
         assertNotNull("Demo login failed: " + email, user);
         return user.id;
     }
@@ -53,6 +55,16 @@ public final class SharedOrderRepositoryTest {
         return new CartLine("coffee-03", "Cà phê muối", 39_000L,
                 CartLine.Size.S, CartLine.Level.P50, CartLine.Level.P50,
                 Collections.emptyList(), 1);
+    }
+
+    @Test public void aCartLineStopsAt99EvenWhenTheSameDrinkIsAddedAgain() {
+        CartLine many = new CartLine("coffee-03", "Cà phê muối", 39_000L,
+                CartLine.Size.S, CartLine.Level.P50, CartLine.Level.P50,
+                Collections.emptyList(), 60);
+        buyer.addToCart(many);
+        buyer.addToCart(many);
+        assertEquals(1, buyer.getCart().size());
+        assertEquals(99, buyer.getCart().get(0).quantity);
     }
 
     @Test public void providerReturnsSameInstance() {
@@ -89,17 +101,20 @@ public final class SharedOrderRepositoryTest {
         Order order = buyer.placeOrder("");
         assertTrue(buyer.updateStatus(order.shopId, order.orderId, OrderStatus.PREPARING));
         assertTrue(buyer.updateStatus(order.shopId, order.orderId, OrderStatus.COMPLETED));
-        Review review = new Review(order.orderId, "coffee-03", "Cà phê muối", "Khách",
-                5, Collections.singletonList("Ngon"), "Ổn", Collections.emptyList());
+        Review review = new Review(order.orderId, "Khách",
+                5, Collections.singletonList("Ngon"), "Ổn",
+                Arrays.asList("file:///reviews/a.jpg", "file:///reviews/b.jpg"));
         buyer.submitReview(review);
         assertTrue(((OrderRepository) buyer).hasReview(order.orderId));
-        assertEquals(5, ((OrderRepository) buyer).getReview(order.orderId).rating);
+        Review seen = ((OrderRepository) buyer).getReview(order.orderId);
+        assertEquals(5, seen.rating);
+        assertEquals("The seller reads every photo of the review", review.imageUris, seen.imageUris);
         OrderStatistics stats = ((OrderRepository) buyer).getStatistics(order.shopId);
         assertTrue(stats.completedRevenue >= 39_000L);
         assertTrue(stats.completedCount >= 1);
     }
 
-    @Test public void legacyWithoutMetadataIsReadableButNotResettable() throws Exception {
+    @Test public void legacyWithoutMetadataIsReadable() throws Exception {
         Order order = new Order("LEGACY", System.currentTimeMillis(), "07",
                 Collections.emptyList(), 0L, 0L, "", OrderStatus.COMPLETED);
         JSONObject object = order.toJson();
@@ -111,7 +126,7 @@ public final class SharedOrderRepositoryTest {
         assertNotNull(restored);
         assertFalse(restored.isDemo);
         assertEquals(PaymentMethod.UNSPECIFIED, restored.paymentMethod);
-        assertFalse(buyer.resetDemoOrder("LEGACY"));
+        assertFalse(buyer.hasReview(null));
     }
 
     @Test public void signedOutUserCannotPlaceAnOrder() {
@@ -163,7 +178,7 @@ public final class SharedOrderRepositoryTest {
         Order order = buyer.placeOrder("");
         assertTrue(buyer.updateStatus(order.shopId, order.orderId, OrderStatus.PREPARING));
         assertTrue(buyer.updateStatus(order.shopId, order.orderId, OrderStatus.COMPLETED));
-        Review review = new Review(order.orderId, "coffee-03", "Cà phê muối", "Khách",
+        Review review = new Review(order.orderId, "Khách",
                 5, Collections.emptyList(), "", Collections.emptyList());
         signIn("seller@uit.edu.vn");
         assertThrows(IllegalStateException.class, () -> buyer.submitReview(review));

@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.uitdrinkapp.app.data.model.DiningTable;
 import com.uitdrinkapp.app.data.model.ShopSession;
+import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.FakeShopRepository;
 import com.uitdrinkapp.app.data.repository.PreferencesShopSessionRepository;
 import org.junit.Before;
@@ -28,7 +29,7 @@ public class HomeJoinFlowTest {
     @Before public void resetSession() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertNotNull("Demo Buyer login required", RepositoryProvider.get(context).auth()
-                .login("demo@uit.edu.vn", "123456"));
+                .login("demo@uit.edu.vn", "123456", User.Role.BUYER));
         context.getSharedPreferences("shop_session", Context.MODE_PRIVATE).edit().clear().commit();
         TestTables.setStatus(context, "05", DiningTable.Status.AVAILABLE);
         InstrumentationRegistry.getInstrumentation().getUiAutomation().grantRuntimePermission(
@@ -116,7 +117,7 @@ public class HomeJoinFlowTest {
         TestTables.sitAt(context, "05");
         assertNotNull(repositories.sessions().getSession());
         repositories.auth().logout();
-        assertNotNull(repositories.auth().login("demo@uit.edu.vn", "123456"));
+        assertNotNull(repositories.auth().login("demo@uit.edu.vn", "123456", User.Role.BUYER));
         assertNull(repositories.sessions().getSession());
     }
     @Test public void clearingTheTableSendsTheCustomerHomeAtOnce() {

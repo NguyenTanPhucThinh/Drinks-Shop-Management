@@ -11,7 +11,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import com.uitdrinkapp.app.R;
-import com.uitdrinkapp.app.data.model.FulfillmentMethod;
+import com.uitdrinkapp.app.ui.common.ReviewPhotos;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
@@ -22,6 +22,7 @@ import com.uitdrinkapp.app.data.repository.OrderRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerOrderDetailBinding;
 import com.uitdrinkapp.app.databinding.ItemSellerOrderDetailProductBinding;
+import com.uitdrinkapp.app.ui.customer.order.OrderUiFormat;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -83,6 +84,7 @@ public final class OrderDetailFragment extends Fragment {
                 ? getString(R.string.thien_seller_detail_no_table)
                 : getString(R.string.thien_seller_detail_table_number, order.tableNumber));
         binding.tvSellerDetailPayment.setText(paymentLabel(order.paymentMethod));
+        binding.tvSellerDetailFulfillment.setText(OrderUiFormat.fulfillment(requireContext(), order));
         showStatus(order.status);
 
         binding.llSellerDetailItems.removeAllViews();
@@ -96,12 +98,15 @@ public final class OrderDetailFragment extends Fragment {
             row.tvSellerDetailItemTitle.setText(getString(
                     R.string.thien_seller_detail_item_title, item.quantity, item.productName));
             row.tvSellerDetailItemPrice.setText(money(item.totalPrice()));
-            row.tvSellerDetailItemOptions.setText(item.temperature == Temperature.HOT
-                    ? getString(R.string.task03_seller_hot_options, item.size, item.sugarPercent)
-                    : getString(R.string.thien_seller_detail_item_options, item.size,
-                            item.sugarPercent, item.icePercent));
-            row.tvSellerDetailItemMetadata.setText(getString(R.string.task03_seller_item_metadata,
-                    temperatureLabel(item.temperature), fulfillmentLabel(item.fulfillmentMethod)));
+            row.tvSellerDetailItemOptions.setText(item.temperature == Temperature.ICED
+                    ? getString(R.string.thien_seller_detail_item_options, item.size,
+                            item.sugarPercent, item.icePercent)
+                    : getString(R.string.task03_seller_no_ice_options, item.size, item.sugarPercent));
+            String temperature = temperatureLabel(item.temperature);
+            row.tvSellerDetailItemMetadata.setText(item.fulfillmentMethod == null
+                    ? getString(R.string.task03_seller_item_temperature, temperature)
+                    : getString(R.string.task03_seller_item_metadata, temperature, // Old orders only.
+                            OrderUiFormat.fulfillment(requireContext(), item.fulfillmentMethod)));
             row.tvSellerDetailItemToppings.setVisibility(View.VISIBLE);
             row.tvSellerDetailItemToppings.setText(getString(
                     R.string.thien_seller_detail_item_toppings, item.toppings.isEmpty()
@@ -152,12 +157,6 @@ public final class OrderDetailFragment extends Fragment {
     private String temperatureLabel(@Nullable Temperature temperature) {
         if (temperature == Temperature.HOT) return getString(R.string.task03_seller_hot);
         if (temperature == Temperature.ICED) return getString(R.string.task03_seller_iced);
-        return getString(R.string.task03_seller_unspecified);
-    }
-
-    private String fulfillmentLabel(@Nullable FulfillmentMethod method) {
-        if (method == FulfillmentMethod.AT_COUNTER) return getString(R.string.task03_seller_counter);
-        if (method == FulfillmentMethod.TAKEAWAY) return getString(R.string.task03_seller_takeaway);
         return getString(R.string.task03_seller_unspecified);
     }
 
@@ -234,8 +233,8 @@ public final class OrderDetailFragment extends Fragment {
         boolean hasComment = review.comment != null && !review.comment.trim().isEmpty();
         binding.tvSellerDetailReviewComment.setVisibility(hasComment ? View.VISIBLE : View.GONE);
         if (hasComment) binding.tvSellerDetailReviewComment.setText(review.comment);
-        // imageUris are intentionally not rendered: GD03 is a read-only, text-first
-        // layout; image loading requires agreed URI/storage access and a later task.
+        ReviewPhotos.show(binding.hsvSellerDetailReviewImages, binding.llSellerDetailReviewImages,
+                review.imageUris, null);
     }
 
     private String paymentLabel(@Nullable PaymentMethod payment) {

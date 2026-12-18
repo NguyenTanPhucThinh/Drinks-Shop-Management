@@ -45,7 +45,7 @@ public class CameraQrTest {
     @Test public void cameraPreviewStreamsAndRestartsAfterRecreation() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         // Start with an explicit Buyer session regardless of previous tests.
-        User buyer = RepositoryProvider.get(context).auth().login("demo@uit.edu.vn", "123456");
+        User buyer = RepositoryProvider.get(context).auth().login("demo@uit.edu.vn", "123456", User.Role.BUYER);
         assertNotNull("Demo Buyer login must succeed", buyer);
         assertEquals(User.Role.BUYER, buyer.role);
         RepositoryProvider.get(context).sessions().clearSession();

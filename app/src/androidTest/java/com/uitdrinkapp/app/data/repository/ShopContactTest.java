@@ -47,6 +47,15 @@ public final class ShopContactTest {
         assertEquals("hello@shop.test", shop.getEmail());
     }
 
+    @Test public void aRegisteredSellerGetsOneEmptyShopWithItsOwnCode() {
+        Shop shop = repository().createShop("seller-new", "Quán của Lan");
+        assertEquals(shop.getId(), repository().createShop("seller-new", "Tên khác").getId());
+        assertEquals(shop.getId(), repository().findByCode(shop.getCode()).getId());
+        assertEquals("Quán của Lan", repository().findByOwner("seller-new").getName());
+        assertNotEquals(shop.getCode(), repository().createShop("seller-other", "Quán khác").getCode());
+        assertEquals("abc", repository().createShop(OWNER.id, "Tên khác").getId());
+    }
+
     @Test public void eachShopKeepsItsOwnDetails() {
         FakeShopRepository shops = repository();
         shops.updateShopInfo("xyz", "Quán hai", "Địa chỉ hai", "08:00 - 20:00", "0900000002", "");

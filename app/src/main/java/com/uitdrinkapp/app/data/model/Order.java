@@ -19,6 +19,8 @@ public final class Order {
     public final String customerPhone;
     public final String note;
     public final PaymentMethod paymentMethod;
+    /** How the whole order is picked up; null for old orders, which kept it on each item. */
+    public final FulfillmentMethod fulfillmentMethod;
     /** True only for newly created local demo orders and explicit demo seeds. */
     public final boolean isDemo;
     public final List<OrderItem> items;
@@ -52,13 +54,14 @@ public final class Order {
                  String customerName, PaymentMethod paymentMethod, boolean isDemo,
                  String customerPhone, String note) {
         this(orderId, createdAt, tableNumber, items, subtotal, discount, voucherCode, status,
-                customerName, paymentMethod, isDemo, customerPhone, note, "", "");
+                customerName, paymentMethod, isDemo, customerPhone, note, "", "", null);
     }
 
     public Order(String orderId, long createdAt, String tableNumber, List<OrderItem> items,
                  long subtotal, long discount, String voucherCode, OrderStatus status,
                  String customerName, PaymentMethod paymentMethod, boolean isDemo,
-                 String customerPhone, String note, String customerId, String shopId) {
+                 String customerPhone, String note, String customerId, String shopId,
+                 FulfillmentMethod fulfillmentMethod) {
         this.orderId = orderId == null ? "" : orderId;
         this.createdAt = createdAt;
         this.tableNumber = tableNumber == null ? "" : tableNumber;
@@ -69,6 +72,7 @@ public final class Order {
         this.customerPhone = customerPhone == null ? "" : customerPhone.trim();
         this.note = note == null ? "" : note.trim();
         this.paymentMethod = paymentMethod == null ? PaymentMethod.UNSPECIFIED : paymentMethod;
+        this.fulfillmentMethod = fulfillmentMethod;
         this.isDemo = isDemo;
         List<OrderItem> safeItems = new ArrayList<>();
         if (items != null) for (OrderItem item : items) if (item != null) safeItems.add(item.copy());
@@ -92,6 +96,7 @@ public final class Order {
         value.put("customerPhone", customerPhone);
         value.put("note", note);
         value.put("paymentMethod", paymentMethod.name());
+        if (fulfillmentMethod != null) value.put("fulfillmentMethod", fulfillmentMethod.name());
         value.put("isDemo", isDemo);
         value.put("subtotal", subtotal);
         value.put("discount", discount);
@@ -125,31 +130,38 @@ public final class Order {
                 PaymentMethod.fromStorage(value.optString("paymentMethod", "UNSPECIFIED")),
                 value.optBoolean("isDemo", false), value.optString("customerPhone", ""),
                 value.optString("note", ""), value.optString("customerId", ""),
-                value.optString("shopId", ""));
+                value.optString("shopId", ""),
+                OrderItem.readEnum(FulfillmentMethod.class, value.optString("fulfillmentMethod")));
     }
+
 
     public Order withCustomerName(String name) {
         return new Order(orderId, createdAt, tableNumber, items, subtotal, discount,
-                voucherCode, status, name, paymentMethod, isDemo, customerPhone, note, customerId, shopId);
+                voucherCode, status, name, paymentMethod, isDemo, customerPhone, note, customerId, shopId,
+                fulfillmentMethod);
     }
 
     public Order withCustomerId(String id) {
         return new Order(orderId, createdAt, tableNumber, items, subtotal, discount,
-                voucherCode, status, customerName, paymentMethod, isDemo, customerPhone, note, id, shopId);
+                voucherCode, status, customerName, paymentMethod, isDemo, customerPhone, note, id, shopId,
+                fulfillmentMethod);
     }
 
     public Order withShopId(String id) {
         return new Order(orderId, createdAt, tableNumber, items, subtotal, discount,
-                voucherCode, status, customerName, paymentMethod, isDemo, customerPhone, note, customerId, id);
+                voucherCode, status, customerName, paymentMethod, isDemo, customerPhone, note, customerId, id,
+                fulfillmentMethod);
     }
 
     public Order withCreatedAt(long timestamp) {
         return new Order(orderId, timestamp, tableNumber, items, subtotal, discount,
-                voucherCode, status, customerName, paymentMethod, isDemo, customerPhone, note, customerId, shopId);
+                voucherCode, status, customerName, paymentMethod, isDemo, customerPhone, note, customerId, shopId,
+                fulfillmentMethod);
     }
 
     public Order withDemo(boolean demo) {
         return new Order(orderId, createdAt, tableNumber, items, subtotal, discount,
-                voucherCode, status, customerName, paymentMethod, demo, customerPhone, note, customerId, shopId);
+                voucherCode, status, customerName, paymentMethod, demo, customerPhone, note, customerId, shopId,
+                fulfillmentMethod);
     }
 }

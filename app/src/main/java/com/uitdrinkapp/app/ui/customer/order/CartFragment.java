@@ -128,10 +128,6 @@ public final class CartFragment extends Fragment {
                     : getString(R.string.task03_cart_options, item.size.name(), item.sugar.percent,
                             getString(item.temperature == com.uitdrinkapp.app.data.model.Temperature.HOT
                                     ? R.string.detail_hot : R.string.detail_iced));
-            if (item.fulfillmentMethod != null) {
-                options += " · " + getString(item.fulfillmentMethod == com.uitdrinkapp.app.data.model.FulfillmentMethod.TAKEAWAY
-                        ? R.string.detail_takeaway : R.string.detail_counter);
-            }
             row.tvThienCartItemOptions.setText(options);
             row.tvThienCartItemTopping.setVisibility(item.toppings.isEmpty() ? View.GONE : View.VISIBLE);
             row.tvThienCartItemTopping.setText(item.toppings.isEmpty() ? "" :

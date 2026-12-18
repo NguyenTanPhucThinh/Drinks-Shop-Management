@@ -2,8 +2,6 @@
 <resources>
     <string name="task03_buyer_hot">Nóng</string>
     <string name="task03_buyer_iced">Đá</string>
-    <string name="task03_buyer_counter">Tại quầy</string>
-    <string name="task03_buyer_takeaway">Mang về</string>
     <string name="task03_buyer_unknown">Chưa có dữ liệu</string>
     <string name="task03_buyer_no_toppings">Không có</string>
     <string name="task03_buyer_no_note">Không có ghi chú</string>

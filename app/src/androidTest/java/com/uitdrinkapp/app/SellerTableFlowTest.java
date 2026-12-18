@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import com.uitdrinkapp.app.data.model.DiningTable;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
 import java.util.Collections;
@@ -23,6 +24,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.*;
 import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(AndroidJUnit4.class)
 public final class SellerTableFlowTest {
@@ -35,7 +37,7 @@ public final class SellerTableFlowTest {
     @Before public void startWithoutTables() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertNotNull("Demo Seller login required", RepositoryProvider.get(context).auth()
-                .login("seller@uit.edu.vn", "123456"));
+                .login("seller@uit.edu.vn", "123456", User.Role.SELLER));
         store = context.getSharedPreferences("dining_table_store_v1", Context.MODE_PRIVATE);
         tablesOnDevice = store.getString("tables", null);
         store.edit().clear().commit();
@@ -71,11 +73,11 @@ public final class SellerTableFlowTest {
         assertEquals(DiningTable.Status.OCCUPIED, table.status);
     }
 
-    @Test public void clearingATableWithUnfinishedOrdersAsksFirst() throws Exception {
+    @Test public void waitingOrdersBlockClearingAndOnesBeingMadeAskFirst() throws Exception {
         TestTables.setStatus(context, "05", DiningTable.Status.OCCUPIED);
         // Only the first counts: the others are finished, at another table or at another shop.
         orderStore.edit().putString("orders", new JSONArray()
-                .put(order("DH1", "05", OrderStatus.PREPARING).toJson())
+                .put(order("DH1", "05", OrderStatus.PENDING).toJson())
                 .put(order("DH2", "05", OrderStatus.COMPLETED).toJson())
                 .put(order("DH3", "06", OrderStatus.PENDING).toJson())
                 .put(order("DH4", "05", OrderStatus.PENDING).withShopId("other-shop").toJson()).toString()).commit();
@@ -83,6 +85,24 @@ public final class SellerTableFlowTest {
             onView(withId(R.id.ll_seller_nav_other_features)).perform(click());
             onView(withId(R.id.card_seller_tables)).perform(scrollTo(), click());
             onView(withText(context.getString(R.string.table_name, "05"))).perform(scrollTo(), click());
+            onView(withId(R.id.btn_table_status)).perform(scrollTo(), click());
+            String blocked = context.getString(R.string.table_clear_blocked_message, "05", 1);
+            onView(withText(blocked)).check(matches(isDisplayed()));
+            onView(withText(R.string.table_clear_warning_back)).perform(click());
+            onView(withId(R.id.tv_table_detail_status)).check(matches(withText(R.string.table_status_occupied)));
+
+            // Accepted: now it only asks, unless another order comes in meanwhile.
+            String waiting = orderStore.getString("orders", null);
+            assertTrue(RepositoryProvider.get(context).orders()
+                    .updateStatus("abc", "DH1", OrderStatus.PREPARING));
+            String accepted = orderStore.getString("orders", null);
+            onView(withId(R.id.btn_table_status)).perform(scrollTo(), click());
+            orderStore.edit().putString("orders", waiting).commit();
+            onView(withText(R.string.table_clear_warning_confirm)).perform(click());
+            onView(withText(blocked)).check(matches(isDisplayed()));
+            onView(withText(R.string.table_clear_warning_back)).perform(click());
+            orderStore.edit().putString("orders", accepted).commit();
+
             onView(withId(R.id.btn_table_status)).perform(scrollTo(), click());
             onView(withText(context.getString(R.string.table_clear_warning_message, "05", 1)))
                     .check(matches(isDisplayed()));

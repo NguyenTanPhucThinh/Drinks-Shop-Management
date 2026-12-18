@@ -37,6 +37,13 @@
         <com.google.android.material.button.MaterialButton android:id="@+id/btn_thien_choose_voucher" android:layout_width="match_parent" android:layout_height="@dimen/thien_chip_height" android:text="@string/thien_figma_035" android:textSize="@dimen/thien_body_size" android:textAllCaps="false" android:textColor="@color/primary" app:backgroundTint="@color/thien_white" app:cornerRadius="@dimen/radius_8" android:insetTop="0dp" android:insetBottom="0dp" app:strokeColor="@color/primary" app:strokeWidth="1dp" android:layout_marginTop="@dimen/spacing_8"/>
       </LinearLayout>
       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_thien_card" android:padding="@dimen/thien_card_pad" android:layout_marginBottom="@dimen/thien_card_gap">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="@dimen/thien_body_size" android:text="@string/gd07_fulfillment" android:textStyle="bold"/>
+        <RadioGroup android:layout_width="match_parent" android:layout_height="wrap_content">
+          <RadioButton android:id="@+id/rb_checkout_counter" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/detail_counter" android:checked="true" android:textSize="@dimen/thien_small_size" android:buttonTint="@color/primary"/>
+          <RadioButton android:id="@+id/rb_checkout_takeaway" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/detail_takeaway" android:textSize="@dimen/thien_small_size" android:buttonTint="@color/primary"/>
+        </RadioGroup>
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_thien_card" android:padding="@dimen/thien_card_pad" android:layout_marginBottom="@dimen/thien_card_gap">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="@dimen/thien_body_size" android:text="@string/thien_figma_036" android:textStyle="bold"/>
         <RadioGroup android:id="@+id/rg_thien_payment" android:layout_width="match_parent" android:layout_height="wrap_content">
           <RadioButton android:id="@+id/rb_thien_cash" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/thien_figma_037" android:checked="true" android:textSize="@dimen/thien_small_size" android:buttonTint="@color/primary"/>

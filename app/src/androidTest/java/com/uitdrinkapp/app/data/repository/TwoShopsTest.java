@@ -8,7 +8,6 @@ import com.uitdrinkapp.app.TestTables;
 import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.CartLine;
 import com.uitdrinkapp.app.data.model.Category;
-import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
@@ -16,6 +15,7 @@ import com.uitdrinkapp.app.data.model.Product;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.Temperature;
+import com.uitdrinkapp.app.data.model.User;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -71,14 +71,15 @@ public final class TwoShopsTest {
     }
 
     private void signIn(String email) {
-        assertNotNull("Demo login failed: " + email, repositories.auth().login(email, "123456"));
+        assertNotNull("Demo login failed: " + email, repositories.auth().login(email, "123456",
+                email.startsWith("seller") ? User.Role.SELLER : User.Role.BUYER));
     }
 
     /** Built like the product screen does, with the size price the repository checks against the menu. */
     private static CartLine drink(String productId) {
         return new CartLine(productId, "Trà", 20_000L, CartLine.Size.S, CartLine.Level.P50,
                 CartLine.Level.P50, Collections.emptyList(), 1, 20_000L,
-                Temperature.ICED, FulfillmentMethod.AT_COUNTER);
+                Temperature.ICED);
     }
 
     private Order orderAtSecondShop() {
@@ -127,7 +128,7 @@ public final class TwoShopsTest {
         Order done = orderAtSecondShop();
         assertTrue(orders.updateStatus(SECOND.getId(), done.orderId, OrderStatus.PREPARING));
         assertTrue(orders.updateStatus(SECOND.getId(), done.orderId, OrderStatus.COMPLETED));
-        orders.submitReview(new Review(done.orderId, "second_drink", "Trà quán hai", "Khách", 5,
+        orders.submitReview(new Review(done.orderId, "Khách", 5,
                 Collections.emptyList(), "", Collections.emptyList()));
         // Two orders, one cancellation and one review.
         assertEquals(4, orders.notifications.getNotifications(

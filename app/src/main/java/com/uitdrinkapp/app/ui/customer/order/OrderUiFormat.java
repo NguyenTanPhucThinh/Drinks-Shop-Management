@@ -2,6 +2,9 @@ package com.uitdrinkapp.app.ui.customer.order;
 
 import android.content.Context;
 import com.uitdrinkapp.app.R;
+import com.uitdrinkapp.app.data.model.FulfillmentMethod;
+import com.uitdrinkapp.app.data.model.Order;
+import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.ShopSession;
@@ -35,6 +38,24 @@ public final class OrderUiFormat {
         String table = context.getString(R.string.thien_table, tableNumber.trim());
         if (other.isEmpty()) return table;
         return tableFirst ? table + " · " + other : other + " · " + table;
+    }
+    /** Orders placed before the method moved to the order are summed up from their items. */
+    public static String fulfillment(Context context, Order order) {
+        if (order.fulfillmentMethod != null) return fulfillment(context, order.fulfillmentMethod);
+        boolean counter = false, takeaway = false, unknown = false;
+        for (OrderItem item : order.items) {
+            if (item.fulfillmentMethod == FulfillmentMethod.AT_COUNTER) counter = true;
+            else if (item.fulfillmentMethod == FulfillmentMethod.TAKEAWAY) takeaway = true;
+            else unknown = true;
+        }
+        if (counter && takeaway) return context.getString(R.string.gd07_mixed);
+        if (unknown && (counter || takeaway)) return context.getString(R.string.gd07_partial_unknown);
+        return fulfillment(context, counter ? FulfillmentMethod.AT_COUNTER
+                : takeaway ? FulfillmentMethod.TAKEAWAY : null);
+    }
+    public static String fulfillment(Context context, FulfillmentMethod method) {
+        return context.getString(method == FulfillmentMethod.AT_COUNTER ? R.string.detail_counter
+                : method == FulfillmentMethod.TAKEAWAY ? R.string.detail_takeaway : R.string.task03_buyer_unknown);
     }
     public static String status(Context context, OrderStatus status) {
         switch (status) {

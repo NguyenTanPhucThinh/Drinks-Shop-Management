@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.CartLine;
+import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
@@ -88,14 +89,15 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
             }
             items.add(new OrderItem(line.lineId, line.productId, line.productName, line.basePrice,
                     line.size.name(), line.sugar.percent, line.ice.percent, toppings,
-                    line.quantity, line.unitPrice(), line.temperature, line.fulfillmentMethod));
+                    line.quantity, line.unitPrice(), line.temperature));
         }
         return items;
     }
 
+    /** Empty unless a buyer is signed in: a seller account has no cart and places no orders. */
     private String currentUserId() {
         User user = RepositoryProvider.get(applicationContext).auth().getCurrentUser();
-        return user == null ? "" : user.id;
+        return user == null || user.role != User.Role.BUYER ? "" : user.id;
     }
     private String cartKey() { return KEY_CART_PREFIX + currentUserId(); }
 
@@ -132,11 +134,13 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         List<CartLine> cart = getCart();
         for (CartLine existing : cart) {
             if (existing.sameConfiguration(line)) {
-                existing.quantity += line.quantity;
+                existing.quantity = Math.min(99, existing.quantity + line.quantity);
                 saveCart(cart); return;
             }
         }
-        cart.add(line.copy()); saveCart(cart);
+        CartLine added = line.copy();
+        added.quantity = Math.min(99, added.quantity);
+        cart.add(added); saveCart(cart);
     }
     /** A new cart snapshot must still be sellable; legacy imported/demo lines remain readable. */
     private void validateCurrentProduct(CartLine line) {
@@ -180,11 +184,12 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
 
     @Override public synchronized Order placeOrder(String voucherCode, String customerName,
             PaymentMethod paymentMethod) {
-        return placeOrderWithDetails(voucherCode, customerName, paymentMethod, "", "");
+        return placeOrderWithDetails(voucherCode, customerName, paymentMethod, null, "", "");
     }
 
     @Override public synchronized Order placeOrderWithDetails(String voucherCode, String customerName,
-            PaymentMethod paymentMethod, String customerPhone, String note) {
+            PaymentMethod paymentMethod, FulfillmentMethod fulfillmentMethod,
+            String customerPhone, String note) {
         String customerId = currentUserId();
         if (customerId.isEmpty()) throw new IllegalStateException("Vui lòng đăng nhập để đặt món");
         ShopSession session = sessions.getSession();
@@ -199,8 +204,8 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         Order order = new Order(id, System.currentTimeMillis(), session.getTableNumber(),
                 snapshotOrderItems(cart), subtotal, discount,
                 voucherCode == null ? "" : voucherCode, OrderStatus.PENDING,
-                customerName, paymentMethod, true, customerPhone, note, customerId,
-                session.getShopId());
+                customerName, paymentMethod, false, customerPhone, note, customerId,
+                session.getShopId(), fulfillmentMethod);
         List<Order> orders = getOrders();
         orders.add(0, order);
         saveOrders(orders);
@@ -262,43 +267,13 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         }
         return false;
     }
-    @Override public synchronized boolean simulateComplete(String orderId) {
-        List<Order> orders = getOrders();
-        for (Order order : orders) if (order.orderId.equals(orderId)) {
-            if (order.status == OrderStatus.CANCELLED || order.status == OrderStatus.REJECTED
-                    || order.status == OrderStatus.COMPLETED) return false;
-            order.status = OrderStatus.COMPLETED; saveOrders(orders); return true;
-        }
-        return false;
-    }
-    /** Thao tác demo độc lập: không ghi vào đơn của người bán hoặc backend. */
-    @Override public synchronized boolean resetDemoOrder(String orderId) {
-        if (orderId == null) return false;
-        List<Order> orders = getOrders();
-        for (Order order : orders) {
-            if (!order.orderId.equals(orderId)) continue;
-            if (!order.isDemo || order.status == OrderStatus.PENDING) return false;
-            order.status = OrderStatus.PENDING;
-            saveOrders(orders);
-            return true;
-        }
-        return false;
-    }
     @Override public synchronized Review getReview(String orderId) {
         if (orderId == null) return null;
         JSONArray all = load(KEY_REVIEWS);
         for (int i = 0; i < all.length(); i++) {
             JSONObject value = all.optJSONObject(i);
             if (value != null && orderId.equals(value.optString("orderId"))) {
-                Review review = Review.fromJson(value);
-                if (review.productName.isEmpty()) {
-                    Order order = getOrder(orderId);
-                    if (order != null && !order.items.isEmpty()) {
-                        OrderItem item = order.items.get(0);
-                        return review.withProduct(item.productId, item.productName);
-                    }
-                }
-                return review;
+                return Review.fromJson(value);
             }
         }
         return null;
@@ -321,6 +296,7 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         return false;
     }
     @Override public synchronized boolean hasReview(String orderId) {
+        if (orderId == null) return false;
         JSONArray all = load(KEY_REVIEWS);
         for (int i = 0; i < all.length(); i++) {
             JSONObject obj = all.optJSONObject(i);
@@ -339,15 +315,5 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         catch (JSONException e) { throw new IllegalStateException("Không thể lưu đánh giá", e); }
         save(KEY_REVIEWS, data);
         notifyOwner(order, ownerId -> NotificationEvents.reviewReceived(review, ownerId));
-        if (order.customerName.isEmpty() && !review.customerName.isEmpty()) {
-            List<Order> orders = getOrders();
-            for (int i = 0; i < orders.size(); i++) {
-                if (orders.get(i).orderId.equals(order.orderId)) {
-                    orders.set(i, order.withCustomerName(review.customerName));
-                    saveOrders(orders);
-                    break;
-                }
-            }
-        }
     }
 }

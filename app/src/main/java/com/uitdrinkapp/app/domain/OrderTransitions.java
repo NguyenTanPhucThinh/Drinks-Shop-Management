@@ -10,9 +10,13 @@ public final class OrderTransitions {
         return current == OrderStatus.PENDING;
     }
 
+    /** Nobody has started making it yet. */
+    public static boolean isWaiting(OrderStatus status) {
+        return status == OrderStatus.PENDING || status == OrderStatus.ACCEPTED;
+    }
+
     public static boolean isUnfinished(OrderStatus status) {
-        return status == OrderStatus.PENDING || status == OrderStatus.ACCEPTED
-                || status == OrderStatus.PREPARING || status == OrderStatus.READY;
+        return isWaiting(status) || status == OrderStatus.PREPARING || status == OrderStatus.READY;
     }
 
     public static boolean canSellerTransition(OrderStatus current, OrderStatus next) {

@@ -9,6 +9,7 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
+import com.uitdrinkapp.app.data.model.User;
 import org.junit.Test;
 import org.junit.Before;
 import org.junit.After;
@@ -52,7 +53,7 @@ public final class SellerNavigationTest {
     @Before public void loginSeller() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertNotNull("Demo Seller login required", RepositoryProvider.get(context).auth()
-                .login("seller@uit.edu.vn", "123456"));
+                .login("seller@uit.edu.vn", "123456", User.Role.SELLER));
         if (Build.VERSION.SDK_INT >= 33) {
             InstrumentationRegistry.getInstrumentation().getUiAutomation().grantRuntimePermission(
                     context.getPackageName(), android.Manifest.permission.POST_NOTIFICATIONS);

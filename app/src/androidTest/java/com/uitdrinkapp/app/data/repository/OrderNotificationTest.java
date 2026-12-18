@@ -31,7 +31,7 @@ public final class OrderNotificationTest {
 
     @Before public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        User buyer = RepositoryProvider.get(context).auth().login("demo@uit.edu.vn", "123456");
+        User buyer = RepositoryProvider.get(context).auth().login("demo@uit.edu.vn", "123456", User.Role.BUYER);
         assertNotNull("Buyer demo login failed", buyer);
         buyerId = buyer.id;
         TestTables.sitAt(context, "05");
@@ -60,7 +60,7 @@ public final class OrderNotificationTest {
         assertEquals(2, orders.notifications.getNotifications(BUYER, buyerId).size());
         assertEquals(1, orders.notifications.getNotifications(SELLER, SELLER_ID).size());
 
-        orders.submitReview(new Review(order.orderId, "coffee-03", "Cà phê muối", "Khách", 5,
+        orders.submitReview(new Review(order.orderId, "Khách", 5,
                 Collections.emptyList(), "Ngon", Collections.emptyList()));
         assertEquals(2, orders.notifications.getNotifications(SELLER, SELLER_ID).size());
 

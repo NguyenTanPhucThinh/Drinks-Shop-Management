@@ -1,6 +1,7 @@
 package com.uitdrinkapp.app.data.repository;
 
 import com.uitdrinkapp.app.data.model.CartLine;
+import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
 import com.uitdrinkapp.app.data.model.Review;
@@ -23,18 +24,9 @@ public interface BuyerOrderRepository extends OrderRepository {
     Order placeOrder(String voucherCode);
     /** Places an order with the authenticated Buyer and selected Checkout payment method. */
     Order placeOrder(String voucherCode, String customerName, PaymentMethod paymentMethod);
-    /** Optional Task 03 metadata; legacy implementations still compile. */
-    default Order placeOrderWithDetails(String voucherCode, String customerName,
-                                        PaymentMethod paymentMethod, String customerPhone, String note) {
-        if ((customerPhone != null && !customerPhone.trim().isEmpty())
-                || (note != null && !note.trim().isEmpty())) {
-            throw new IllegalStateException("Order metadata is not supported by this repository");
-        }
-        return placeOrder(voucherCode, customerName, paymentMethod);
-    }
+    /** The whole order has one pickup method. */
+    Order placeOrderWithDetails(String voucherCode, String customerName, PaymentMethod paymentMethod,
+                                FulfillmentMethod fulfillmentMethod, String customerPhone, String note);
     boolean cancelOrder(String orderId);
-    boolean simulateComplete(String orderId);
-    /** Chỉ repository demo được phép đặt lại trạng thái; remote mặc định không hỗ trợ. */
-    default boolean resetDemoOrder(String orderId) { return false; }
     void submitReview(Review review);
 }

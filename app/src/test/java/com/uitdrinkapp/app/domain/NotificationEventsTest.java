@@ -48,7 +48,7 @@ public final class NotificationEventsTest {
     }
 
     @Test public void reviewGoesToSellerSystemTabAndOpensTheOrder() {
-        Review review = new Review("DH1", "p", "Trà", "An", 4, Collections.emptyList(), "Ngon",
+        Review review = new Review("DH1", "An", 4, Collections.emptyList(), "Ngon",
                 Collections.emptyList());
         Notification n = NotificationEvents.reviewReceived(review, "seller");
         assertEquals(Notification.Category.SYSTEM, n.category);

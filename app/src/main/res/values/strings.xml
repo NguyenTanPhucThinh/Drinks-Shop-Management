@@ -99,6 +99,9 @@
     <string name="seller_title_other_features">Chức năng khác</string>
     <string name="seller_tab_other_features">Khác</string>
     <string name="seller_title_profile">Cá nhân</string>
+    <string name="seller_shop_code">Mã quán: %1$s</string>
+    <string name="seller_shop_code_copy">Sao chép</string>
+    <string name="seller_shop_code_copied">Đã sao chép mã quán</string>
     <string name="detail_added_to_cart">Đã thêm vào giỏ hàng</string>
     <string name="seller_feature_statistic">Thống kê</string>
     <string name="seller_feature_statistic_subtitle">Doanh thu và khách hàng thân thiết</string>
@@ -115,7 +118,7 @@
     <string name="seller_stat_revenue_year">Doanh thu năm nay</string>
     <string name="seller_stat_no_data">Chưa có dữ liệu</string>
     <string name="seller_stat_top_selling">Đồ uống mua nhiều nhất</string>
-    <string name="seller_stat_top_rated">Đồ uống đánh giá cao nhất</string>
+    <string name="seller_stat_top_rated">Đồ uống trong đơn được đánh giá cao</string>
     <string name="seller_stat_top_customers">Khách hàng mua nhiều nhất</string>
     <string name="seller_stat_see_all">Xem tất cả</string>
     <string name="seller_stat_orders_count">%1$d lượt</string>

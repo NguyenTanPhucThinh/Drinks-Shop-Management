@@ -1,7 +1,10 @@
 package com.uitdrinkapp.app.ui.seller.profile;
 
 import android.app.TimePickerDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Patterns;
 import android.view.LayoutInflater;
@@ -14,6 +17,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.uitdrinkapp.app.MainActivity;
+import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.repository.AuthRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
@@ -51,6 +55,8 @@ public final class SellerProfileFragment extends Fragment {
         if (shop != null) {
             binding.etSellerShopName.setText(shop.getName());
             binding.tvSellerHeaderShopName.setText(shop.getName());
+            binding.tvSellerShopCode.setText(getString(R.string.seller_shop_code, shop.getCode()));
+            binding.btnSellerCopyShopCode.setOnClickListener(v -> copyShopCode(shop.getCode()));
             binding.etSellerPhone.setText(shop.getPhone());
             binding.etSellerEmail.setText(shop.getEmail());
             binding.etSellerAddress.setText(shop.getAddress());
@@ -102,6 +108,15 @@ public final class SellerProfileFragment extends Fragment {
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });
+    }
+
+    private void copyShopCode(String code) {
+        ClipboardManager clipboard = requireContext().getSystemService(ClipboardManager.class);
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.seller_shop_code_copy), code));
+        // Android 13 and later already confirm a copy on screen.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(requireContext(), R.string.seller_shop_code_copied, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void updateThemeValueText() {

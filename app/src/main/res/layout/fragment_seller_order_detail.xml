@@ -137,6 +137,10 @@
                         <TextView android:id="@+id/tv_seller_detail_table" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/seller_text_primary" android:textSize="@dimen/text_12" />
                     </LinearLayout>
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8" android:orientation="horizontal">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/gd07_fulfillment" android:textColor="@color/text_secondary" android:textSize="@dimen/text_12" />
+                        <TextView android:id="@+id/tv_seller_detail_fulfillment" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/seller_text_primary" android:textSize="@dimen/text_12" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8" android:orientation="horizontal">
                         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/thien_seller_detail_payment" android:textColor="@color/text_secondary" android:textSize="@dimen/text_12" />
                         <TextView android:id="@+id/tv_seller_detail_payment" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/spacing_8" android:maxWidth="@dimen/thien_seller_detail_value_max_width" android:gravity="end" android:textColor="@color/seller_text_primary" android:textSize="@dimen/text_12" />
                     </LinearLayout>
@@ -208,6 +212,9 @@
                     <TextView android:id="@+id/tv_seller_detail_review_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_4" android:textColor="@color/text_secondary" android:textSize="@dimen/text_12" />
                     <TextView android:id="@+id/tv_seller_detail_review_tags" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8" android:textColor="@color/text_secondary" android:textSize="@dimen/text_12" />
                     <TextView android:id="@+id/tv_seller_detail_review_comment" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8" android:textColor="@color/seller_text_primary" android:textSize="@dimen/text_14" />
+                    <HorizontalScrollView android:id="@+id/hsv_seller_detail_review_images" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8" android:scrollbars="none" android:visibility="gone">
+                        <LinearLayout android:id="@+id/ll_seller_detail_review_images" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+                    </HorizontalScrollView>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
             <TextView

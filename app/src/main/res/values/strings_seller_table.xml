@@ -47,6 +47,9 @@
     <string name="table_action_resume">Mở lại bàn</string>
     <string name="table_action_clear">Dọn bàn</string>
     <string name="table_clear_hint">Bàn đang có khách nên chưa sửa được thông tin. Dọn bàn sẽ kết thúc lượt ngồi: khách phải quét lại mã QR để đặt món tiếp.</string>
+    <string name="table_clear_blocked_title">Chưa dọn bàn được</string>
+    <string name="table_clear_blocked_message">Bàn %1$s còn %2$d đơn đang chờ. Hãy nhận hoặc từ chối các đơn này trong danh sách đơn hàng, rồi dọn bàn.</string>
+    <string name="table_clear_blocked_orders">Xem đơn hàng</string>
     <string name="table_clear_warning_title">Còn đơn chưa xong</string>
     <string name="table_clear_warning_message">Bàn %1$s còn %2$d đơn chưa xong. Nếu dọn bàn, khách phải quét lại mã QR để đặt tiếp. Các đơn này vẫn được giữ, bạn cần xử lý tiếp trong danh sách đơn hàng.</string>
     <string name="table_clear_warning_back">Quay lại</string>

@@ -18,6 +18,7 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import com.uitdrinkapp.app.MainActivity;
 import com.uitdrinkapp.app.R;
+import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.ActivitySellerMainBinding;
 import com.uitdrinkapp.app.databinding.ItemSellerNavBinding;
@@ -35,13 +36,14 @@ public final class SellerMainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         RepositoryProvider repositories = RepositoryProvider.get(this);
-        if (repositories.sellerShopId().isEmpty()) {
-            // Every seller screen needs a shop. Signing out stops MainActivity from coming straight back.
-            repositories.auth().logout();
+        User currentUser = repositories.auth().getCurrentUser();
+        if (currentUser == null || currentUser.role != User.Role.SELLER) {
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
         }
+        // Every seller screen needs a shop, so a seller who has just registered gets one here.
+        repositories.shops().createShop(currentUser.id, getString(R.string.seller_new_shop_name, currentUser.fullName));
         EdgeToEdge.enable(this);
         binding = ActivitySellerMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());

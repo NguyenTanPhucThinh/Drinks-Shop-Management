@@ -5,7 +5,15 @@ import android.content.SharedPreferences;
 import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.User;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public final class FakeShopRepository implements ShopRepository {
     private static final String PREFS = "vy_shop_store";
@@ -15,6 +23,7 @@ public final class FakeShopRepository implements ShopRepository {
     private static final String KEY_DESCRIPTION = "shop_description";
     private static final String KEY_PHONE = "shop_phone";
     private static final String KEY_EMAIL = "shop_email";
+    private static final String KEY_CREATED = "created_shops";
     private final SharedPreferences prefs;
 
     /** Finds the owner, whose phone and email stand in until the shop saves its own. */
@@ -57,20 +66,56 @@ public final class FakeShopRepository implements ShopRepository {
 
     @Override
     public Shop findByCode(String code) {
-        for (Shop shop : ShopMockData.SHOPS) if (shop.getCode().equals(code)) return withSavedInfo(shop);
+        for (Shop shop : shops()) if (shop.getCode().equals(code)) return withSavedInfo(shop);
         return null;
     }
 
     @Override
     public Shop findById(String id) {
-        for (Shop shop : ShopMockData.SHOPS) if (shop.getId().equals(id)) return withSavedInfo(shop);
+        for (Shop shop : shops()) if (shop.getId().equals(id)) return withSavedInfo(shop);
         return null;
     }
 
     @Override
     public Shop findByOwner(String ownerId) {
-        for (Shop shop : ShopMockData.SHOPS) if (shop.getOwnerId().equals(ownerId)) return withSavedInfo(shop);
+        for (Shop shop : shops()) if (shop.getOwnerId().equals(ownerId)) return withSavedInfo(shop);
         return null;
+    }
+
+    /** The shops built into the app and those opened by registered sellers. */
+    private List<Shop> shops() {
+        List<Shop> result = new ArrayList<>(ShopMockData.SHOPS);
+        JSONArray created = created();
+        for (int i = 0; i < created.length(); i++) {
+            JSONObject value = created.optJSONObject(i);
+            if (value != null) result.add(new Shop(value.optString("id"), value.optString("ownerId"),
+                    value.optString("code"), value.optString("name"), "", "07:00 - 22:00"));
+        }
+        return result;
+    }
+
+    private JSONArray created() {
+        if (prefs == null) return new JSONArray();
+        try { return new JSONArray(prefs.getString(KEY_CREATED, "[]")); }
+        catch (JSONException exception) { return new JSONArray(); }
+    }
+
+    @Override
+    public synchronized Shop createShop(String ownerId, String name) {
+        Shop existing = findByOwner(ownerId);
+        if (existing != null) return existing;
+        String code;
+        do code = String.format(Locale.ROOT, "TS-%04d", ThreadLocalRandom.current().nextInt(10_000));
+        while (findByCode(code) != null);
+        JSONObject value = new JSONObject();
+        try {
+            value.put("id", "shop-" + UUID.randomUUID());
+            value.put("ownerId", ownerId);
+            value.put("code", code);
+            value.put("name", name);
+        } catch (JSONException exception) { throw new IllegalStateException(exception); }
+        prefs.edit().putString(KEY_CREATED, created().put(value).toString()).apply();
+        return findByOwner(ownerId);
     }
 
     @Override

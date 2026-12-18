@@ -98,7 +98,7 @@ public final class LocalSellerVoucherRepository implements SellerVoucherReposito
     @Override public synchronized List<SellerVoucher> getActive(String shopId) {
         List<SellerVoucher> list = new ArrayList<>();
         for (SellerVoucher v : getAll(shopId)) {
-            if (v.active && !v.expired) list.add(v);
+            if (v.active && !v.expired && VoucherPolicy.hasStarted(v.startDate)) list.add(v);
         }
         return list;
     }

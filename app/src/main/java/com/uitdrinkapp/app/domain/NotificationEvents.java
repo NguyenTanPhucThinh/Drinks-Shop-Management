@@ -42,8 +42,7 @@ public final class NotificationEvents {
     }
 
     public static Notification reviewReceived(Review review, String sellerId) {
-        String body = !review.comment.trim().isEmpty() ? review.comment.trim()
-                : !review.productName.isEmpty() ? review.productName : "Đơn #" + review.orderId;
+        String body = !review.comment.trim().isEmpty() ? review.comment.trim() : "Đơn #" + review.orderId;
         // Opens the order, which is where the seller reads the full review.
         return toSeller("review-" + review.orderId, sellerId, Notification.Category.SYSTEM,
                 Notification.Type.REVIEW_RECEIVED, "Khách đánh giá " + review.rating + " sao", body,

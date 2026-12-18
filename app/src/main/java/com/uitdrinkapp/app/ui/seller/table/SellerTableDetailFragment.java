@@ -20,13 +20,16 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.DiningTable;
 import com.uitdrinkapp.app.data.model.Order;
+import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerTableDetailBinding;
 import com.uitdrinkapp.app.domain.OrderTransitions;
+import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.function.Predicate;
 
 /** One table: its QR code to print or send, and its status. */
 public final class SellerTableDetailFragment extends Fragment {
@@ -95,19 +98,36 @@ public final class SellerTableDetailFragment extends Fragment {
         binding.tvTableStatusAction.setText(label);
         binding.ivTableStatusAction.setImageResource(icon);
         binding.btnTableStatus.setOnClickListener(v -> {
-            int unfinished = table.status == DiningTable.Status.OCCUPIED ? unfinishedOrders() : 0;
-            if (unfinished == 0) {
-                changeStatus(next, doneMessage);
-                return;
-            }
+            if (table.status == DiningTable.Status.OCCUPIED) clearTable(false);
+            else changeStatus(next, doneMessage);
+        });
+    }
+
+    /** Waiting orders must be accepted or cancelled first; ones being made only need a confirmation. */
+    private void clearTable(boolean confirmed) {
+        int waiting = countOrders(OrderTransitions::isWaiting);
+        if (waiting > 0) {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.table_clear_blocked_title)
+                    .setMessage(getString(R.string.table_clear_blocked_message, table.number, waiting))
+                    .setNegativeButton(R.string.table_clear_warning_back, null)
+                    .setPositiveButton(R.string.table_clear_blocked_orders, (dialog, which) ->
+                            ((SellerMainActivity) requireActivity()).openTab(R.id.sellerOrdersFragment))
+                    .show();
+            return;
+        }
+        int unfinished = countOrders(OrderTransitions::isUnfinished);
+        if (unfinished > 0 && !confirmed) {
             new AlertDialog.Builder(requireContext())
                     .setTitle(R.string.table_clear_warning_title)
                     .setMessage(getString(R.string.table_clear_warning_message, table.number, unfinished))
                     .setNegativeButton(R.string.table_clear_warning_back, null)
-                    .setPositiveButton(R.string.table_clear_warning_confirm,
-                            (dialog, which) -> changeStatus(next, doneMessage))
+                    // Checks again: an order may have come in while this was open.
+                    .setPositiveButton(R.string.table_clear_warning_confirm, (dialog, which) -> clearTable(true))
                     .show();
-        });
+            return;
+        }
+        changeStatus(DiningTable.Status.AVAILABLE, R.string.table_cleared);
     }
 
     private void changeStatus(DiningTable.Status next, int doneMessage) {
@@ -115,10 +135,10 @@ public final class SellerTableDetailFragment extends Fragment {
         showStatus(getString(doneMessage, table.number));
     }
 
-    private int unfinishedOrders() {
+    private int countOrders(Predicate<OrderStatus> wanted) {
         int count = 0;
         for (Order order : repositories.orders().getShopOrders(table.shopId))
-            if (table.hasNumber(order.tableNumber) && OrderTransitions.isUnfinished(order.status)) count++;
+            if (table.hasNumber(order.tableNumber) && wanted.test(order.status)) count++;
         return count;
     }
 

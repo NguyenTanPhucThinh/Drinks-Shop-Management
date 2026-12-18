@@ -1,17 +1,23 @@
 package com.uitdrinkapp.app.ui.customer.review;
 
+import android.net.Uri;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.chip.Chip;
 import com.uitdrinkapp.app.R;
+import com.uitdrinkapp.app.data.local.AppImageStorage;
+import com.uitdrinkapp.app.ui.common.ReviewPhotos;
 import com.uitdrinkapp.app.databinding.FragmentThienReviewBinding;
 import com.uitdrinkapp.app.ui.customer.order.BuyerNavBars;
 import com.uitdrinkapp.app.data.repository.BuyerOrderRepository;
@@ -21,15 +27,34 @@ import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.User;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Màn 11: đánh giá 0..5 sao vàng, đa chọn tag, ảnh mock và xem lại đánh giá đã lưu. */
+/** Màn 11: đánh giá 0..5 sao vàng, đa chọn tag, 0 hoặc nhiều ảnh món và xem lại đánh giá đã lưu. */
 public final class ReviewFragment extends Fragment {
+    private static final String KEY_PHOTOS = "review_photos";
     private FragmentThienReviewBinding binding;
     private BuyerOrderRepository repo;
     private String orderId;
     private Review savedReview;
+    /** Photos copied into app storage for the review being written; kept across rotation. */
+    private ArrayList<String> photos = new ArrayList<>();
+    private boolean submitted;
+    private final ActivityResultLauncher<String> photoPicker = registerForActivityResult(
+            new ActivityResultContracts.GetMultipleContents(), this::addPhotos);
+
+    @Override public void onCreate(@Nullable Bundle state) {
+        super.onCreate(state);
+        if (state != null) {
+            ArrayList<String> kept = state.getStringArrayList(KEY_PHOTOS);
+            if (kept != null) photos = kept;
+        }
+    }
+    @Override public void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putStringArrayList(KEY_PHOTOS, photos);
+    }
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater,
                                                    @Nullable ViewGroup container,
@@ -48,7 +73,9 @@ public final class ReviewFragment extends Fragment {
         if (order != null) {
             binding.tvThienReviewOrder.setText(getString(R.string.thien_order_label, order.orderId)
                     + " · " + com.uitdrinkapp.app.ui.customer.order.OrderUiFormat.date(order.createdAt));
-            if (!order.items.isEmpty()) binding.tvThienReviewProduct.setText(order.items.get(0).productName);
+            List<String> names = new ArrayList<>();
+            for (OrderItem item : order.items) names.add(item.productName);
+            binding.tvThienReviewProduct.setText(TextUtils.join(", ", names));
         }
         // Đúng phiếu xác nhận: bắt đầu 0 sao, không chọn sẵn nhận xét.
         binding.ratingThienStars.setRating(0f);
@@ -62,10 +89,12 @@ public final class ReviewFragment extends Fragment {
             }
         }
         binding.btnThienReviewBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
-        binding.btnThienReviewImage.setOnClickListener(v ->
-                Toast.makeText(requireContext(), R.string.thien_review_mock_image, Toast.LENGTH_SHORT).show());
+        binding.btnThienReviewImage.setOnClickListener(v -> photoPicker.launch("image/*"));
         if (savedReview != null) renderSavedReview(savedReview);
-        else binding.btnThienSendReview.setOnClickListener(v -> submit());
+        else {
+            renderPhotos();
+            binding.btnThienSendReview.setOnClickListener(v -> submit());
+        }
     }
     @Override public void onResume() {
         super.onResume(); BuyerNavBars.setVisible(requireActivity(), false);
@@ -84,8 +113,30 @@ public final class ReviewFragment extends Fragment {
             chip.setEnabled(false);
         }
         binding.btnThienReviewImage.setVisibility(View.GONE);
+        ReviewPhotos.show(binding.hsvThienReviewImages, binding.llThienReviewImages, review.imageUris, null);
         binding.btnThienSendReview.setText(R.string.thien_review_already_sent);
         binding.btnThienSendReview.setEnabled(false);
+    }
+    private void addPhotos(List<Uri> picked) {
+        if (picked == null || getContext() == null) return;
+        for (Uri uri : picked) {
+            try {
+                photos.add(AppImageStorage.copyToInternalStorage(requireContext(), uri,
+                        AppImageStorage.FOLDER_REVIEWS, "review"));
+            } catch (IOException e) {
+                Toast.makeText(requireContext(), R.string.thien_review_photo_failed, Toast.LENGTH_SHORT).show();
+            }
+        }
+        renderPhotos();
+    }
+    private void removePhoto(String uri) {
+        photos.remove(uri);
+        AppImageStorage.deleteInternalFileIfManaged(requireContext(), uri);
+        renderPhotos();
+    }
+    private void renderPhotos() {
+        if (binding == null) return;
+        ReviewPhotos.show(binding.hsvThienReviewImages, binding.llThienReviewImages, photos, this::removePhoto);
     }
     private void styleTag(Chip chip) {
         int color = requireContext().getColor(chip.isChecked() ? R.color.primary : R.color.thien_white);
@@ -108,13 +159,9 @@ public final class ReviewFragment extends Fragment {
         String note = binding.etThienReviewNote.getText() == null ? "" :
                 binding.etThienReviewNote.getText().toString().trim();
         try {
-            Order order = repo.getMyOrder(orderId);
-            OrderItem item = order == null || order.items.isEmpty() ? null : order.items.get(0);
             User buyer = RepositoryProvider.get(requireContext()).auth().getCurrentUser();
-            repo.submitReview(new Review(orderId,
-                    item == null ? "" : item.productId,
-                    item == null ? "" : item.productName,
-                    buyer == null ? "" : buyer.fullName, stars, tags, note, new ArrayList<>()));
+            repo.submitReview(new Review(orderId, buyer == null ? "" : buyer.fullName, stars, tags, note, photos));
+            submitted = true;
             Toast.makeText(requireContext(), R.string.thien_review_saved, Toast.LENGTH_SHORT).show();
             NavHostFragment.findNavController(this).navigate(R.id.action_thien_review_to_history);
         } catch (IllegalStateException | IllegalArgumentException e) {
@@ -122,4 +169,12 @@ public final class ReviewFragment extends Fragment {
         }
     }
     @Override public void onDestroyView() { super.onDestroyView(); binding = null; }
+    @Override public void onDestroy() {
+        // A review left without sending must not leave its copied photos behind.
+        boolean rotating = getActivity() != null && getActivity().isChangingConfigurations();
+        if (!submitted && !rotating) {
+            for (String uri : photos) AppImageStorage.deleteInternalFileIfManaged(requireContext(), uri);
+        }
+        super.onDestroy();
+    }
 }
