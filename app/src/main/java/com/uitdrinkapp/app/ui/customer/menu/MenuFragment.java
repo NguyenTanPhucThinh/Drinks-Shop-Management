@@ -148,15 +148,12 @@ public final class MenuFragment extends Fragment {
             ItemMenuProductBinding b = h.binding;
             b.tvMenuName.setText(p.getName());
             b.tvMenuDesc.setText(p.getDescription());
-            String price = getString(R.string.home_price,
-                    NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN")).format(p.getPrice()));
-            b.tvMenuPrice.setText(p.isAvailable() ? price
-                    : price + " · " + getString(R.string.thien_buyer_out_of_stock));
-            b.btnMenuAdd.setEnabled(p.isAvailable());
+            b.tvMenuPrice.setText(getString(R.string.home_price,
+                    NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN")).format(p.getPrice())));
             b.btnMenuAdd.setContentDescription(getString(R.string.home_add_product, p.getName()));
             LocalImages.load(Glide.with(b.ivMenuImage), p.getImageUrl()).centerCrop().into(b.ivMenuImage);
             b.getRoot().setOnClickListener(v -> openProduct(p.getId()));
-            b.btnMenuAdd.setOnClickListener(v -> { if (p.isAvailable()) openProduct(p.getId()); });
+            b.btnMenuAdd.setOnClickListener(v -> openProduct(p.getId()));
         }
         @Override public int getItemCount() { return shown.size(); }
         final class Holder extends RecyclerView.ViewHolder {

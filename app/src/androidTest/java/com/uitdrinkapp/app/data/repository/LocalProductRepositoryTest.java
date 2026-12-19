@@ -9,7 +9,6 @@ import com.uitdrinkapp.app.data.model.Product;
 import com.uitdrinkapp.app.data.model.Topping;
 import com.uitdrinkapp.app.data.model.Size;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
@@ -66,7 +65,7 @@ public class LocalProductRepositoryTest {
         assertThrows(IllegalArgumentException.class,
                 () -> products.saveCategory(new Category("b_blank", "  ", "shop-b")));
         products.saveProduct(new Product("b1", "Trà B", 30_000L, "", "", "b_tea",
-                null, null, null, null, true, false)); // A hidden drink still needs its category.
+                null, null, null, false)); // A hidden drink still needs its category.
         products.saveCategory(new Category("b_tea", "Trà", "shop-b"));
         assertEquals(1, products.getCategories("shop-b").size());
         assertEquals("Trà", products.getCategory("b_tea").getName());
@@ -75,6 +74,16 @@ public class LocalProductRepositoryTest {
         assertTrue(products.deleteCategory("b_tea"));
         assertTrue(products.getCategories("shop-b").isEmpty());
         assertEquals(MockData.PRODUCTS.size(), products.getAllProducts("abc").size());
+    }
+    @Test public void drinkSavedAsSoldOutIsNowHiddenUntilTheSellerShowsIt() {
+        context.getSharedPreferences(testPrefs, Context.MODE_PRIVATE).edit().putString("products",
+                "[{\"id\":\"old\",\"name\":\"Trà cũ\",\"price\":30000,\"categoryId\":\"milk_tea\","
+                        + "\"available\":false,\"visible\":true}]").commit();
+        LocalProductRepository products = demoShop();
+        assertNull(products.getProductById("old"));
+        assertFalse(products.getProductForSeller("old").isVisible());
+        products.saveProduct(new Product("old", "Trà cũ", 30_000L, "", "", "milk_tea"));
+        assertNotNull(demoShop().getProductById("old"));
     }
     @Test public void toppingsBelongToOneShop() {
         // Saved before toppings carried their shop.
@@ -93,7 +102,7 @@ public class LocalProductRepositoryTest {
         Map<Size, Long> prices = new EnumMap<>(Size.class);
         prices.put(Size.S, 39_000L); prices.put(Size.M, 45_000L); prices.put(Size.L, 50_000L);
         Product item = new Product("new_tea", "New Tea", 39_000L, "", "", "tea",
-                prices, null, null, Collections.singletonList("black_pearl"), true, false);
+                prices, null, null, false);
         first.saveProduct(item);
         LocalProductRepository second = demoShop();
         assertNotNull(second.getProductForSeller("new_tea"));

@@ -53,12 +53,8 @@ public final class ProductDetailFragment extends Fragment {
             return;
         }
         selection = new DrinkSelection(product);
-        List<Topping> allowedToppings = new ArrayList<>();
-        for (Topping t : repository.getToppings(repository.getShopId(product))) {
-            if (product.getToppingIds().isEmpty() || product.getToppingIds().contains(t.getId()))
-                allowedToppings.add(t);
-        }
-        restoreSelection(state, allowedToppings);
+        List<Topping> toppings = repository.getToppings(repository.getShopId(product));
+        restoreSelection(state, toppings);
         if (!product.getTemperatures().isEmpty() &&
                 !product.getTemperatures().contains(selection.getTemperature()))
             selection.setTemperature(product.getTemperatures().get(0));
@@ -66,8 +62,6 @@ public final class ProductDetailFragment extends Fragment {
                 !product.getSugarLevels().contains(selection.getSugar()))
             selection.setSugar(product.getSugarLevels().get(0));
         binding.btnDetailBack.setOnClickListener(clicked -> NavHostFragment.findNavController(this).popBackStack());
-        binding.tvDetailStockStatus.setText(product.isAvailable() ?
-                R.string.detail_available : R.string.thien_buyer_out_of_stock);
         binding.tvDetailName.setText(product.getName());
         binding.tvDetailDescription.setText(product.getDescription());
         binding.ivDetailImage.setContentDescription(getString(R.string.detail_image, product.getName()));
@@ -91,7 +85,7 @@ public final class ProductDetailFragment extends Fragment {
         bindChoice(binding.cgSize, new int[]{R.id.chip_size_s, R.id.chip_size_m, R.id.chip_size_l}, Size.values(), selection.getSize(), selection::setSize);
         bindChoice(binding.cgSugar, new int[]{R.id.chip_sugar_0, R.id.chip_sugar_30, R.id.chip_sugar_50, R.id.chip_sugar_70, R.id.chip_sugar_100}, SugarLevel.values(), selection.getSugar(), selection::setSugar);
         restrictOptions(new int[]{R.id.chip_sugar_0, R.id.chip_sugar_30, R.id.chip_sugar_50, R.id.chip_sugar_70, R.id.chip_sugar_100}, SugarLevel.values(), product.getSugarLevels());
-        for (Topping topping : allowedToppings) addTopping(topping);
+        for (Topping topping : toppings) addTopping(topping);
         binding.btnDetailAddCart.setOnClickListener(clicked -> addSelectedToCart(false));
         binding.btnDetailBuy.setOnClickListener(clicked -> addSelectedToCart(true));
         updatePrice();
@@ -100,7 +94,7 @@ public final class ProductDetailFragment extends Fragment {
         if (!TableGate.passes(this)) return;
         String id = getArguments() == null ? null : getArguments().getString(ARG_PRODUCT_ID);
         Product fresh = RepositoryProvider.get(requireContext()).products().getProductById(id);
-        if (fresh == null || !fresh.isAvailable() || fresh.getTemperatures().isEmpty()
+        if (fresh == null || fresh.getTemperatures().isEmpty()
                 || fresh.getSugarLevels().isEmpty()
                 || !fresh.getTemperatures().contains(selection.getTemperature())
                 || !fresh.getSugarLevels().contains(selection.getSugar())) {
@@ -198,13 +192,13 @@ public final class ProductDetailFragment extends Fragment {
         binding.btnQuantityPlus.setEnabled(selection.getQuantity() < 99);
         String id = getArguments() == null ? null : getArguments().getString(ARG_PRODUCT_ID);
         Product fresh = RepositoryProvider.get(requireContext()).products().getProductById(id);
-        boolean canBuy = fresh != null && fresh.isAvailable()
+        boolean canBuy = fresh != null
                 && !fresh.getTemperatures().isEmpty() && !fresh.getSugarLevels().isEmpty();
         binding.btnDetailAddCart.setEnabled(canBuy);
         binding.btnDetailBuy.setEnabled(canBuy);
         binding.btnDetailBuy.setText(canBuy
                 ? getString(R.string.detail_buy_price, money(selection.getTotalPrice()))
-                : getString(R.string.thien_buyer_out_of_stock));
+                : getString(R.string.thien_buyer_not_selling));
     }
     private String money(long value) {
         return getString(R.string.home_price, NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN")).format(value));

@@ -19,31 +19,28 @@ public final class Product {
     private final Map<Size, Long> sizePrices;
     private final List<Temperature> temperatures;
     private final List<SugarLevel> sugarLevels;
-    /** Empty means that all available toppings are allowed (legacy behavior). */
-    private final List<String> toppingIds;
-    /** Inventory availability; separate from seller visibility. */
-    private final boolean inStock;
+    /** The only selling state: a hidden drink cannot be seen or ordered by buyers. */
     private final boolean visible;
 
     /** Legacy constructor: default size surcharges, both temperatures and all sugar levels. */
     public Product(String id, String name, long price, String imageUrl,
                    String description, String categoryId) {
         this(id, name, price, imageUrl, description, categoryId,
-                Collections.emptyMap(), null, null, null, true, true);
+                Collections.emptyMap(), null, null, true);
     }
 
     /** PR #12 constructor retained exactly; explicit prices for all sizes. */
     public Product(String id, String name, long price, String imageUrl, String description,
-                   String categoryId, long priceS, long priceM, long priceL, boolean inStock) {
+                   String categoryId, long priceS, long priceM, long priceL, boolean visible) {
         this(id, name, priceS, imageUrl, description, categoryId,
-                prices(priceS, priceM, priceL), null, null, null, inStock, true);
+                prices(priceS, priceM, priceL), null, null, visible);
     }
 
     /** New seller-editable constructor; missing sizes fall back to legacy surcharges. */
     public Product(String id, String name, long price, String imageUrl, String description,
                    String categoryId, Map<Size, Long> sizePrices,
                    List<Temperature> temperatures, List<SugarLevel> sugarLevels,
-                   List<String> toppingIds, boolean available, boolean visible) {
+                   boolean visible) {
         this.id = id == null ? "" : id;
         this.name = name == null ? "" : name;
         this.imageUrl = imageUrl == null ? "" : imageUrl;
@@ -61,9 +58,6 @@ public final class Product {
         this.price = safePrices.containsKey(Size.S) ? safePrices.get(Size.S) : Math.max(0L, price);
         this.temperatures = copyOrDefault(temperatures, Arrays.asList(Temperature.values()));
         this.sugarLevels = copyOrDefault(sugarLevels, Arrays.asList(SugarLevel.values()));
-        this.toppingIds = toppingIds == null
-                ? Collections.emptyList() : Collections.unmodifiableList(new ArrayList<>(toppingIds));
-        this.inStock = available;
         this.visible = visible;
     }
 
@@ -92,9 +86,6 @@ public final class Product {
     public Map<Size, Long> getSizePrices() { return sizePrices; }
     public List<Temperature> getTemperatures() { return temperatures; }
     public List<SugarLevel> getSugarLevels() { return sugarLevels; }
-    public List<String> getToppingIds() { return toppingIds; }
-    public boolean isInStock() { return inStock; }
-    public boolean isAvailable() { return inStock; }
     public boolean isVisible() { return visible; }
     public String getImageUrl() { return imageUrl; }
     public String getDescription() { return description; }

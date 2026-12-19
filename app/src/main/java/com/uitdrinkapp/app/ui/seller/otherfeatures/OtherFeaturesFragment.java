@@ -36,6 +36,9 @@ public final class OtherFeaturesFragment extends Fragment {
         bindFeature(binding.cardSellerTables.getRoot(), R.string.table_manage_title,
                 R.string.table_manage_subtitle, R.drawable.ic_seller_table,
                 R.id.sellerTablesFragment);
+        bindFeature(binding.cardSellerToppings.getRoot(), R.string.topping_manage_title,
+                R.string.topping_manage_subtitle, R.drawable.ic_seller_topping,
+                R.id.sellerToppingsFragment);
         bindFeature(binding.cardSellerPaymentQr.getRoot(), R.string.khang_seller_feature_qr,
                 R.string.khang_seller_feature_qr_subtitle, R.drawable.ic_seller_qr,
                 R.id.sellerPaymentQrFragment);

@@ -72,6 +72,12 @@
                 android:layout_height="@dimen/khang_feature_card_height"
                 android:layout_marginBottom="@dimen/khang_feature_card_gap" />
             <include
+                android:id="@+id/card_seller_toppings"
+                layout="@layout/item_seller_feature"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/khang_feature_card_height"
+                android:layout_marginBottom="@dimen/khang_feature_card_gap" />
+            <include
                 android:id="@+id/card_seller_payment_qr"
                 layout="@layout/item_seller_feature"
                 android:layout_width="match_parent"

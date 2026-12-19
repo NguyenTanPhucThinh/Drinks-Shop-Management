@@ -235,7 +235,7 @@ public final class LocalProductRepository implements ProductRepository {
         row.put("id", item.getId()); row.put("name", item.getName());
         row.put("price", item.getPrice()); row.put("imageUrl", item.getImageUrl());
         row.put("description", item.getDescription()); row.put("categoryId", item.getCategoryId());
-        row.put("available", item.isAvailable()); row.put("visible", item.isVisible());
+        row.put("visible", item.isVisible());
         JSONObject sizes = new JSONObject();
         for (Map.Entry<Size, Long> entry : item.getSizePrices().entrySet())
             sizes.put(entry.getKey().name(), entry.getValue());
@@ -246,7 +246,6 @@ public final class LocalProductRepository implements ProductRepository {
         JSONArray sugarLevels = new JSONArray();
         for (SugarLevel s : item.getSugarLevels()) sugarLevels.put(s.name());
         row.put("sugarLevels", sugarLevels);
-        row.put("toppingIds", new JSONArray(item.getToppingIds()));
         return row;
     }
     private static Product productFromJson(JSONObject row) {
@@ -260,15 +259,12 @@ public final class LocalProductRepository implements ProductRepository {
         }
         List<Temperature> temperatures = enumList(row.optJSONArray("temperatures"), Temperature.class);
         List<SugarLevel> sugars = enumList(row.optJSONArray("sugarLevels"), SugarLevel.class);
-        List<String> toppingIds = new ArrayList<>();
-        JSONArray ids = row.optJSONArray("toppingIds");
-        if (ids != null) for (int i = 0; i < ids.length(); i++) toppingIds.add(ids.optString(i));
         return new Product(row.optString("id"), row.optString("name"), row.optLong("price"),
                 row.optString("imageUrl"), row.optString("description"),
                 migrateCategory(row.optString("categoryId"), row.optString("name")),
-                prices, temperatures, sugars, toppingIds,
-                row.optBoolean("available", row.optBoolean("inStock", true)),
-                row.optBoolean("visible", true));
+                prices, temperatures, sugars,
+                // Drinks used to have a separate stock switch; one saved as sold out is now hidden.
+                row.optBoolean("visible", true) && row.optBoolean("available", row.optBoolean("inStock", true)));
     }
     /** Danh mục cũ "tea" (Trà & trà sữa) đã tách thành Trà sữa / Trà trái cây. */
     private static String migrateCategory(String categoryId, String name) {

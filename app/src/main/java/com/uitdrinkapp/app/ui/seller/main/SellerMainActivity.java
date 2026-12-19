@@ -177,6 +177,8 @@ public final class SellerMainActivity extends AppCompatActivity {
                 || destination == R.id.sellerTablesFragment
                 || destination == R.id.sellerTableFormFragment
                 || destination == R.id.sellerTableDetailFragment
+                || destination == R.id.sellerToppingsFragment
+                || destination == R.id.sellerToppingFormFragment
                 || destination == R.id.sellerPaymentQrFragment) {
             return R.id.sellerOtherFeaturesFragment;
         }

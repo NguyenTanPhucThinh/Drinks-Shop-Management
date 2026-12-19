@@ -15,6 +15,7 @@ import com.uitdrinkapp.app.data.model.Product;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.Temperature;
+import com.uitdrinkapp.app.data.model.Topping;
 import com.uitdrinkapp.app.data.model.User;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -110,6 +111,25 @@ public final class TwoShopsTest {
         Order placed = orders.placeOrder("");
         assertEquals(SECOND.getId(), placed.shopId);
         assertEquals("second_drink", placed.items.get(0).productId);
+    }
+
+    @Test public void toppingSwitchedOffCannotBeAddedOrOrdered() {
+        TestTables.sitAt(context, SECOND.getCode(), "05");
+        CartLine withJelly = new CartLine("second_drink", "Trà", 20_000L, CartLine.Size.S, CartLine.Level.P50,
+                CartLine.Level.P50, Collections.singletonList(new CartLine.Topping("Thạch", 5_000L)), 1, 20_000L,
+                Temperature.ICED);
+        repositories.products().saveTopping(new Topping("first_jelly", "Thạch", 5_000L, false, FIRST.getId()));
+        repositories.products().saveTopping(new Topping("jelly", "Thạch", 5_000L, true, SECOND.getId()));
+        orders.addToCart(withJelly); // Only the other shop has run out.
+
+        repositories.products().saveTopping(new Topping("jelly", "Thạch", 5_000L, false, SECOND.getId()));
+        assertTrue(repositories.products().getToppings(SECOND.getId()).isEmpty());
+        assertThrows(IllegalStateException.class, () -> orders.addToCart(withJelly));
+        assertThrows(IllegalStateException.class, () -> orders.placeOrder(""));
+        assertEquals("A refused order keeps the cart", 1, orders.getCart().size());
+
+        repositories.products().saveTopping(new Topping("jelly", "Thạch", 5_000L, true, SECOND.getId()));
+        assertNotNull(orders.placeOrder(""));
     }
 
     @Test public void onlyTheShopThatGotTheOrderCanOpenAndChangeIt() {

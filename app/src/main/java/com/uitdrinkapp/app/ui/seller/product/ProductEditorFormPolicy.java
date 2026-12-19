@@ -6,7 +6,7 @@ import java.util.List;
 
 /** Pure Java form validator. Does not update catalog or mutate existing products. */
 public final class ProductEditorFormPolicy {
-    public enum Issue { NONE, NAME, CATEGORY, PRICE, TEMPERATURE, SUGAR, TOPPING }
+    public enum Issue { NONE, NAME, CATEGORY, PRICE, TEMPERATURE, SUGAR }
     public static final long MAX_PRICE_VND = 999_999_999L;
 
     public static final class Result {
@@ -21,7 +21,7 @@ public final class ProductEditorFormPolicy {
     private ProductEditorFormPolicy() { }
     public static Result validate(String name, String category, String priceS,
             String priceM, String priceL, List<Temperature> temperatures,
-            List<SugarLevel> sugars, boolean allToppings, List<String> toppingIds) {
+            List<SugarLevel> sugars) {
         String normalized = name == null ? "" : name.trim();
         if (normalized.isEmpty()) return invalid(Issue.NAME);
         if (category == null || category.trim().isEmpty()) return invalid(Issue.CATEGORY);
@@ -29,11 +29,14 @@ public final class ProductEditorFormPolicy {
         if (s <= 0L || m <= 0L || l <= 0L) return invalid(Issue.PRICE);
         if (temperatures == null || temperatures.isEmpty()) return invalid(Issue.TEMPERATURE);
         if (sugars == null || sugars.isEmpty()) return invalid(Issue.SUGAR);
-        // An empty persisted topping list means ALL. "None" cannot be represented.
-        if (!allToppings && (toppingIds == null || toppingIds.isEmpty())) return invalid(Issue.TOPPING);
         return new Result(Issue.NONE, normalized, s, m, l);
     }
     private static Result invalid(Issue issue) { return new Result(issue, "", 0L, 0L, 0L); }
+    /** Also accepts dots between thousands, such as "5.000". */
+    public static long parseGroupedAmount(String text) {
+        String amount = text == null ? "" : text.trim();
+        return parseAmount(amount.matches("[0-9]{1,3}(\\.[0-9]{3})+") ? amount.replace(".", "") : amount);
+    }
     public static long parseAmount(String text) {
         if (text == null || !text.trim().matches("[0-9]{1,12}")) return -1L;
         try {

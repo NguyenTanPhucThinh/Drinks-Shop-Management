@@ -7,7 +7,7 @@ import java.util.List;
 
 /** Shared catalog contract. Default CRUD methods protect existing read-only fakes. */
 public interface ProductRepository {
-    /** The shop's visible products; out-of-stock items may still be shown as disabled. */
+    /** The shop's visible products. */
     List<Product> getProducts(String shopId);
     /** Buyer-facing lookup; hidden products are not directly purchasable. */
     Product getProductById(String id);
@@ -26,7 +26,7 @@ public interface ProductRepository {
     /** The shop's toppings in stock, for buyers. */
     List<Topping> getToppings(String shopId);
 
-    /** Seller-facing queries include hidden and out-of-stock entries. */
+    /** Seller-facing queries include hidden products and out-of-stock toppings. */
     default List<Product> getAllProducts(String shopId) { return getProducts(shopId); }
     default List<Topping> getAllToppings(String shopId) { return getToppings(shopId); }
     default Product getProductForSeller(String id) { return getProductById(id); }

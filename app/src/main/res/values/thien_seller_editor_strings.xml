@@ -22,17 +22,7 @@
     <string name="thien_editor_iced">Lạnh</string>
     <string name="thien_editor_sugar">Mức đường *</string>
     <string name="thien_editor_availability">Trạng thái đồ uống</string>
-    <string name="thien_editor_in_stock">Còn hàng (tắt = hết hàng)</string>
     <string name="thien_editor_visible">Hiển thị cho người mua (tắt = ẩn món)</string>
-    <string name="thien_editor_toppings">Topping đi kèm</string>
-    <string name="thien_editor_all_toppings">Cho phép tất cả topping đang bán</string>
-    <string name="thien_editor_topping_option">%1$s · +%2$sđ %3$s</string>
-    <string name="thien_editor_topping_unavailable">(hết hàng)</string>
-    <string name="thien_editor_add_topping">+ Tạo topping mới</string>
-    <string name="thien_editor_topping_name_hint">Tên topping</string>
-    <string name="thien_editor_topping_price_hint">Giá topping (đ)</string>
-    <string name="thien_editor_create_topping">Tạo</string>
-    <string name="thien_editor_topping_invalid">Nhập tên và giá topping từ 0 đến 999.999.999đ.</string>
     <string name="thien_editor_delete">Xóa</string>
     <string name="thien_editor_cancel">Hủy</string>
     <string name="thien_editor_save">Lưu thay đổi</string>
@@ -41,7 +31,6 @@
     <string name="thien_editor_error_price">Nhập đủ giá S, M, L bằng số nguyên từ 1 đến 999.999.999đ.</string>
     <string name="thien_editor_error_temperature">Chọn ít nhất một loại nhiệt độ.</string>
     <string name="thien_editor_error_sugar">Chọn ít nhất một mức đường.</string>
-    <string name="thien_editor_error_topping">Chọn ít nhất một topping hoặc bật “Cho phép tất cả”.</string>
     <string name="thien_editor_save_failed">Không thể lưu. Vui lòng kiểm tra dữ liệu và thử lại.</string>
     <string name="thien_editor_missing">Sản phẩm đã bị xóa hoặc không còn tồn tại.</string>
 </resources>

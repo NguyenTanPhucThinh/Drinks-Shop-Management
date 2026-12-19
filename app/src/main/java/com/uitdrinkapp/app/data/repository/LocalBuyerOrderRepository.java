@@ -14,6 +14,7 @@ import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.model.Product;
 import com.uitdrinkapp.app.data.model.Notification;
+import com.uitdrinkapp.app.data.model.Topping;
 import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.domain.NotificationEvents;
 import com.uitdrinkapp.app.domain.OrderTransitions;
@@ -148,13 +149,27 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         if (!line.hasSizePriceSnapshot()) return;
         ProductRepository products = RepositoryProvider.get(applicationContext).products();
         Product product = products.getProductForSeller(line.productId);
-        if (product == null || !product.isVisible() || !product.isAvailable()
+        if (product == null || !product.isVisible()
                 || product.getTemperatures().isEmpty() || product.getSugarLevels().isEmpty())
-            throw new IllegalStateException("Có món đã hết hàng hoặc bị ẩn. Vui lòng xóa món đó khỏi giỏ.");
+            throw new IllegalStateException("Có món quán đã ngừng bán. Vui lòng xóa món đó khỏi giỏ.");
         // The cart follows the account, so it can still hold drinks of the shop visited before.
         ShopSession session = sessions.getSession();
         if (session != null && !session.getShopId().equals(products.getShopId(product)))
             throw new IllegalStateException("Giỏ có món của quán khác. Vui lòng xóa món đó khỏi giỏ.");
+        List<Topping> shopToppings = products.getAllToppings(products.getShopId(product));
+        for (CartLine.Topping topping : line.toppings)
+            if (isSoldOut(topping.name, shopToppings))
+                throw new IllegalStateException("Topping " + topping.name
+                        + " đã hết hàng. Vui lòng xóa món có topping này khỏi giỏ.");
+    }
+    /** Cart lines keep only a topping's name; one renamed since then is let through. */
+    private static boolean isSoldOut(String name, List<Topping> shopToppings) {
+        boolean soldOut = false;
+        for (Topping item : shopToppings) if (item.getName().equals(name)) {
+            if (item.isAvailable()) return false;
+            soldOut = true;
+        }
+        return soldOut;
     }
     @Override public synchronized void updateQuantity(String lineId, int quantity) {
         List<CartLine> cart = getCart();

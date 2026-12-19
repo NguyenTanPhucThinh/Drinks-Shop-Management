@@ -14,7 +14,6 @@ public class ProductCatalogModelTest {
         assertEquals(40_000L, item.getPriceFor(Size.M));
         assertEquals(45_000L, item.getPriceFor(Size.L));
         assertEquals(35_000L, item.getPrice());
-        assertTrue(item.isAvailable());
         assertTrue(item.isVisible());
     }
     @Test public void explicitSellerPriceOverridesOnlyConfiguredSize() {
@@ -23,8 +22,7 @@ public class ProductCatalogModelTest {
         prices.put(Size.M, 45_000L);
         Product item = new Product("tea", "Tea", 39_000L, "", "", "tea",
                 prices, Arrays.asList(Temperature.ICED),
-                Collections.singletonList(SugarLevel.P50),
-                Collections.singletonList("black_pearl"), true, false);
+                Collections.singletonList(SugarLevel.P50), false);
         assertEquals(39_000L, item.getPrice());
         assertEquals(45_000L, item.getPriceForSize(Size.M));
         assertEquals(49_000L, item.getPriceFor(Size.L));
@@ -37,7 +35,7 @@ public class ProductCatalogModelTest {
         assertEquals(31_000L, item.getPrice());
         assertEquals(37_000L, item.getPriceM());
         assertEquals(44_000L, item.getPriceL());
-        assertFalse(item.isAvailable());
+        assertFalse(item.isVisible());
     }
     @Test public void toppingIsSeparateAndLegacyAvailable() {
         assertTrue(new Topping("a", "A", 5_000L).isAvailable());
