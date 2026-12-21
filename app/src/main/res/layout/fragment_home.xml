@@ -21,16 +21,19 @@
                 <com.google.android.material.button.MaterialButton android:id="@+id/btn_scan_qr" style="@style/Widget.Drink.Button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/home_qr_button_width" android:text="@string/home_scan_qr" android:textSize="@dimen/home_small_text" android:paddingHorizontal="@dimen/spacing_12"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-        <androidx.viewpager2.widget.ViewPager2 android:id="@+id/vp_banners" android:layout_width="match_parent" android:layout_height="@dimen/home_banner_height" android:layout_marginTop="@dimen/spacing_12"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8" android:gravity="center_vertical" android:orientation="horizontal" android:baselineAligned="false">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_featured" android:textAppearance="@style/TextAppearance.Drink.Section"/>
-            <TextView android:id="@+id/btn_featured_all" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/home_touch_target" android:minWidth="@dimen/home_touch_target" android:gravity="center" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground" android:text="@string/home_see_all" android:textAppearance="@style/TextAppearance.Drink.Body" android:textColor="@color/home_green"/>
+        <include android:id="@+id/scan_invite" layout="@layout/view_scan_invite" android:visibility="gone"/>
+        <LinearLayout android:id="@+id/ll_home_shop_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <androidx.viewpager2.widget.ViewPager2 android:id="@+id/vp_banners" android:layout_width="match_parent" android:layout_height="@dimen/home_banner_height" android:layout_marginTop="@dimen/spacing_12"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8" android:gravity="center_vertical" android:orientation="horizontal" android:baselineAligned="false">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_featured" android:textAppearance="@style/TextAppearance.Drink.Section"/>
+                <TextView android:id="@+id/btn_featured_all" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/home_touch_target" android:minWidth="@dimen/home_touch_target" android:gravity="center" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground" android:text="@string/home_see_all" android:textAppearance="@style/TextAppearance.Drink.Body" android:textColor="@color/home_green"/>
+            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_featured" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:baselineAligned="false">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_recommended" android:textAppearance="@style/TextAppearance.Drink.Section"/>
+                <TextView android:id="@+id/btn_recommended_all" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/home_touch_target" android:minWidth="@dimen/home_touch_target" android:gravity="center" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground" android:text="@string/home_see_all" android:textAppearance="@style/TextAppearance.Drink.Body" android:textColor="@color/home_green"/>
+            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_recommended" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false"/>
         </LinearLayout>
-        <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_featured" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:baselineAligned="false">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_recommended" android:textAppearance="@style/TextAppearance.Drink.Section"/>
-            <TextView android:id="@+id/btn_recommended_all" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/home_touch_target" android:minWidth="@dimen/home_touch_target" android:gravity="center" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground" android:text="@string/home_see_all" android:textAppearance="@style/TextAppearance.Drink.Body" android:textColor="@color/home_green"/>
-        </LinearLayout>
-        <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_recommended" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false"/>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

@@ -12,9 +12,11 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import com.uitdrinkapp.app.R;
+import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.model.Voucher;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentVouchersBinding;
+import java.util.Collections;
 import java.util.List;
 
 public final class VouchersFragment extends Fragment {
@@ -34,7 +36,11 @@ public final class VouchersFragment extends Fragment {
                     }
                 });
         binding.rvVouchers.setLayoutManager(new LinearLayoutManager(requireContext()));
-        List<Voucher> vouchers = RepositoryProvider.get(requireContext()).vouchers().getVouchers();
+        RepositoryProvider repositories = RepositoryProvider.get(requireContext());
+        ShopSession session = repositories.sessions().getSession();
+        List<Voucher> vouchers = session == null ? Collections.emptyList()
+                : repositories.vouchers().getVouchers(session.getShopId());
+        if (session == null) binding.tvVoucherEmpty.setText(R.string.voucher_scan_first);
         binding.rvVouchers.setAdapter(new VoucherAdapter(vouchers));
         binding.tvVoucherEmpty.setVisibility(vouchers.isEmpty() ? View.VISIBLE : View.GONE);
     }

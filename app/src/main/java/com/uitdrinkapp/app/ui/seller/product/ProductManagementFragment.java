@@ -7,6 +7,9 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -21,6 +24,7 @@ import com.uitdrinkapp.app.data.repository.ProductRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerProductBinding;
 import java.util.List;
+import java.util.UUID;
 
 /** GD06: Standalone Seller product catalog. GD07 supplies the add/edit form. */
 public final class ProductManagementFragment extends Fragment {
@@ -54,6 +58,7 @@ public final class ProductManagementFragment extends Fragment {
                 requireActivity().getOnBackPressedDispatcher().onBackPressed());
         // Form is shown full-screen without changing the shared Seller navigation graph.
         binding.btnThienSellerProductAdd.setOnClickListener(clicked -> openEditor(null));
+        binding.btnSellerCategories.setOnClickListener(clicked -> showCategories());
         buildCategoryChips();
         binding.etThienSellerProductSearch.setText(query);
         binding.etThienSellerProductSearch.addTextChangedListener(new TextWatcher() {
@@ -66,10 +71,12 @@ public final class ProductManagementFragment extends Fragment {
         refresh();
     }
 
+    private String shopId() { return RepositoryProvider.get(requireContext()).sellerShopId(); }
+
     private void buildCategoryChips() {
         binding.cgThienSellerProductCategories.removeAllViews();
         addCategoryChip(SellerProductUiPolicy.ALL, getString(R.string.thien_seller_product_all));
-        for (Category item : catalog.getCategories()) addCategoryChip(item.getId(), item.getName());
+        for (Category item : catalog.getCategories(shopId())) addCategoryChip(item.getId(), item.getName());
     }
 
     private void addCategoryChip(String id, String title) {
@@ -112,9 +119,10 @@ public final class ProductManagementFragment extends Fragment {
     }
 
     private void refresh() {
-        List<Product> all = catalog.getAllProducts();
-        List<Product> displayed = SellerProductUiPolicy.filter(all, catalog.getCategories(), query, category);
-        adapter.submit(displayed, catalog.getCategories());
+        List<Product> all = catalog.getAllProducts(shopId());
+        List<Category> categories = catalog.getCategories(shopId());
+        List<Product> displayed = SellerProductUiPolicy.filter(all, categories, query, category);
+        adapter.submit(displayed, categories);
         binding.tvThienSellerProductCount.setText(getString(R.string.thien_seller_product_count, displayed.size(), all.size()));
         binding.tvThienSellerProductEmpty.setVisibility(displayed.isEmpty() ? View.VISIBLE : View.GONE);
         binding.rvThienSellerProducts.setVisibility(displayed.isEmpty() ? View.GONE : View.VISIBLE);
@@ -138,7 +146,69 @@ public final class ProductManagementFragment extends Fragment {
                 }).show();
     }
 
+    private void showCategories() {
+        List<Category> categories = catalog.getCategories(shopId());
+        String[] names = new String[categories.size()];
+        for (int i = 0; i < names.length; i++) names[i] = categories.get(i).getName();
+        AlertDialog.Builder dialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.seller_categories_title)
+                .setNegativeButton(R.string.seller_categories_close, null)
+                .setPositiveButton(R.string.seller_category_add, (d, which) -> editCategory(null));
+        if (names.length == 0) dialog.setMessage(R.string.seller_categories_empty);
+        else dialog.setItems(names, (d, which) -> editCategory(categories.get(which)));
+        dialog.show();
+    }
+
+    private void editCategory(@Nullable Category editing) {
+        EditText name = new EditText(requireContext());
+        name.setSingleLine(true);
+        name.setHint(R.string.seller_category_name);
+        if (editing != null) name.setText(editing.getName());
+        FrameLayout field = new FrameLayout(requireContext());
+        int inset = getResources().getDimensionPixelSize(R.dimen.screen_padding);
+        field.setPadding(inset, 0, inset, 0);
+        field.addView(name);
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+                .setTitle(editing == null ? R.string.seller_category_add : R.string.seller_category_edit)
+                .setView(field)
+                .setNegativeButton(R.string.thien_seller_product_cancel, null)
+                .setPositiveButton(R.string.seller_category_save, null);
+        if (editing != null) builder.setNeutralButton(R.string.seller_category_delete, null);
+        AlertDialog dialog = builder.create();
+        // Set here so that a refused name or delete keeps the dialog open.
+        dialog.setOnShowListener(shown -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                try {
+                    catalog.saveCategory(new Category(editing == null ? "category_" + UUID.randomUUID()
+                            : editing.getId(), name.getText().toString(), shopId()));
+                    dialog.dismiss();
+                    buildCategoryChips();
+                    refresh();
+                } catch (IllegalArgumentException invalidName) {
+                    name.setError(getString(R.string.seller_category_invalid));
+                }
+            });
+            if (editing != null) dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                if (!catalog.deleteCategory(editing.getId())) {
+                    name.setError(getString(R.string.seller_category_in_use));
+                    name.requestFocus();
+                    return;
+                }
+                if (editing.getId().equals(category)) category = SellerProductUiPolicy.ALL;
+                dialog.dismiss();
+                buildCategoryChips();
+                refresh();
+            });
+        });
+        dialog.show();
+    }
+
     private void openEditor(@Nullable String productId) {
+        if (productId == null && catalog.getCategories(shopId()).isEmpty()) {
+            Toast.makeText(requireContext(), R.string.seller_category_first, Toast.LENGTH_SHORT).show();
+            editCategory(null);
+            return;
+        }
         String tag = ProductEditorDialogFragment.TAG;
         if (getChildFragmentManager().findFragmentByTag(tag) != null) return;
         ProductEditorDialogFragment.create(productId).show(getChildFragmentManager(), tag);

@@ -19,6 +19,7 @@ import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.domain.OrderTransitions;
 
 /** Buyer order tracking: read order status and allow only legitimate buyer actions. */
 public final class OrderTrackingFragment extends Fragment {
@@ -39,9 +40,9 @@ public final class OrderTrackingFragment extends Fragment {
         binding.btnThienTrackingBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         binding.btnThienOpenHistory.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_thien_tracking_to_history));
-        binding.btnThienCancelOrder.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
+        binding.btnThienCancelOrder.setOnClickListener(v -> ViewDialogs.show(this, new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.thien_cancel_confirm_title)
-                .setMessage(R.string.thien_cancel_confirm_body)
+                .setMessage(cancelMessage())
                 .setNegativeButton(R.string.thien_close, null)
                 .setPositiveButton(R.string.thien_cancel_order, (dialog, which) -> {
                     if (!repo.cancelOrder(orderId)) {
@@ -50,7 +51,7 @@ public final class OrderTrackingFragment extends Fragment {
                         OrderSystemNotifications.buyerCancelled(requireContext(), orderId);
                     }
                     render();
-                }).show());
+                }).create()));
         binding.btnThienTrackingDetail.setOnClickListener(v -> openOrderDetails());
         binding.btnThienTrackingReview.setOnClickListener(v -> {
             Bundle args = new Bundle(); args.putString("order_id", orderId);
@@ -63,16 +64,15 @@ public final class OrderTrackingFragment extends Fragment {
         if (repo != null && binding != null) render();
     }
     private void render() {
-        Order order = orderId == null ? null : repo.getOrder(orderId);
+        Order order = orderId == null ? null : repo.getMyOrder(orderId);
         boolean found = order != null;
         binding.thienTrackingContent.setVisibility(found ? View.VISIBLE : View.GONE);
         binding.tvThienTrackingNotFound.setVisibility(found ? View.GONE : View.VISIBLE);
         if (!found) return;
         binding.tvThienTrackingId.setText(getString(R.string.thien_order_label, order.orderId));
         binding.tvThienTrackingTime.setText(OrderUiFormat.date(order.createdAt));
-        // shortcut: orders carry no shop id, so this is the joined shop; store it per order for multi-shop.
         binding.tvThienTrackingShop.setText(OrderUiFormat.withTable(requireContext(), order.tableNumber,
-                OrderUiFormat.shopName(requireContext()), false));
+                OrderUiFormat.shopName(requireContext(), order.shopId), false));
         binding.tvThienTrackingStatus.setText(OrderUiFormat.status(requireContext(), order.status));
         int bg, fg;
         switch (order.status) {
@@ -84,6 +84,7 @@ public final class OrderTrackingFragment extends Fragment {
         binding.tvThienTrackingStatus.setBackgroundResource(bg);
         binding.tvThienTrackingStatus.setTextColor(requireContext().getColor(fg));
         binding.tvThienTrackingTotal.setText(OrderUiFormat.money(order.totalAmount()));
+        binding.tvThienTrackingPayment.setText(OrderUiFormat.payment(requireContext(), order));
         boolean waiting=order.status==OrderStatus.PENDING;
         boolean finished=order.status==OrderStatus.COMPLETED;
         boolean cancelled=order.status==OrderStatus.CANCELLED || order.status==OrderStatus.REJECTED;
@@ -111,8 +112,14 @@ public final class OrderTrackingFragment extends Fragment {
         binding.btnThienTrackingReview.setText(repo.hasReview(order.orderId)
                 ? R.string.thien_review_view : R.string.thien_review_action);
     }
+    private String cancelMessage() {
+        Order order = orderId == null ? null : repo.getMyOrder(orderId);
+        String message = getString(R.string.thien_cancel_confirm_body);
+        return order != null && OrderTransitions.mayHavePaid(order)
+                ? message + "\n\n" + getString(R.string.payment_buyer_cancel_hint) : message;
+    }
     private void openOrderDetails() {
-        if (orderId == null || repo.getOrder(orderId) == null) return;
+        if (orderId == null || repo.getMyOrder(orderId) == null) return;
         androidx.navigation.NavController nav = NavHostFragment.findNavController(this);
         androidx.navigation.NavBackStackEntry previous = nav.getPreviousBackStackEntry();
         if (previous != null && previous.getDestination().getId() == R.id.thien_order_detail

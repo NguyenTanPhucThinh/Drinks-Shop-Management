@@ -2,6 +2,7 @@ package com.uitdrinkapp.app.domain;
 
 import java.net.URI;
 import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
@@ -12,6 +13,15 @@ public final class ShopQrCode {
     private ShopQrCode(String shopCode, String tableNumber) { this.shopCode = shopCode; this.tableNumber = tableNumber; }
     public String getShopCode() { return shopCode; }
     public String getTableNumber() { return tableNumber; }
+    /** The text of a table's QR code; {@link #parse} reads it back. */
+    public static String format(String shopCode, String tableNumber) {
+        try {
+            return "trasua://join?code=" + URLEncoder.encode(shopCode, StandardCharsets.UTF_8.name())
+                    + "&table=" + URLEncoder.encode(tableNumber, StandardCharsets.UTF_8.name());
+        } catch (java.io.UnsupportedEncodingException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
     public static ShopQrCode parse(String raw) {
         if (raw == null || raw.trim().isEmpty()) return null;
         String value = raw.trim();

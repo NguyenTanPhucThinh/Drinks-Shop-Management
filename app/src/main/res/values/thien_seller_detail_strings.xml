@@ -17,10 +17,9 @@
     <string name="thien_seller_detail_payment">Thanh toán</string>
     <string name="thien_seller_detail_no_table">Chưa có số bàn</string>
     <string name="thien_seller_detail_table_number">Bàn %1$s</string>
-    <string name="thien_seller_detail_payment_unknown">Chưa xác định</string>
-    <string name="thien_seller_detail_payment_cash">Tiền mặt (chưa xác nhận thanh toán)</string>
-    <string name="thien_seller_detail_payment_transfer">Chuyển khoản (chưa xác nhận thanh toán)</string>
-    <string name="thien_seller_detail_payment_wallet">Ví điện tử (chưa xác nhận thanh toán)</string>
+    <string name="thien_seller_detail_payment_cash">Tiền mặt</string>
+    <string name="thien_seller_detail_payment_transfer">Chuyển khoản</string>
+    <string name="thien_seller_detail_payment_wallet">Ví điện tử</string>
     <string name="thien_seller_detail_unknown">Chưa có thông tin</string>
     <string name="thien_seller_detail_items_title">Món đã đặt</string>
     <string name="thien_seller_detail_item_count">(%1$d)</string>

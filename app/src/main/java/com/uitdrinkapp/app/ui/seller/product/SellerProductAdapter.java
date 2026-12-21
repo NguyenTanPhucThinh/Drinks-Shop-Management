@@ -51,10 +51,9 @@ public final class SellerProductAdapter extends RecyclerView.Adapter<SellerProdu
                 R.string.thien_seller_product_price,
                 NumberFormat.getIntegerInstance(VI).format(product.getPriceS())));
         b.tvThienSellerProductStatus.setText(product.isVisible()
-                ? product.isAvailable() ? R.string.thien_seller_product_available : R.string.thien_seller_product_out_of_stock
-                : R.string.thien_seller_product_hidden);
+                ? R.string.thien_seller_product_visible : R.string.thien_seller_product_hidden);
         b.tvThienSellerProductStatus.setTextColor(b.getRoot().getContext().getColor(
-                product.isVisible() && product.isAvailable()
+                product.isVisible()
                         ? R.color.thien_seller_product_success : R.color.thien_seller_product_warning));
         LocalImages.load(Glide.with(b.ivThienSellerProductImage), product.getImageUrl())
                 .centerCrop().into(b.ivThienSellerProductImage);

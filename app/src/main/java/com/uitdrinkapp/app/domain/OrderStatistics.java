@@ -46,7 +46,6 @@ public final class OrderStatistics {
             OrderStatus status = order.status;
             switch (status) {
                 case PENDING: pending++; break;
-                case DELIVERING:
                 case PREPARING: preparing++; break;
                 case COMPLETED:
                     completed++;

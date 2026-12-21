@@ -51,11 +51,11 @@ public final class CartFragment extends Fragment {
                     }
                 });
         binding.btnThienCheckout.setOnClickListener(v -> {
-            if (repo.getCart().isEmpty()) return;
+            if (repo.getCart().isEmpty() || !TableGate.passes(this)) return;
             Bundle args = new Bundle(); args.putString("voucher_code", voucher);
             NavHostFragment.findNavController(this).navigate(R.id.action_thien_cart_to_checkout, args);
         });
-        binding.btnThienCartVoucher.setOnClickListener(v -> chooseVoucher());
+        binding.btnThienCartVoucher.setOnClickListener(v -> { if (TableGate.passes(this)) chooseVoucher(); });
         binding.btnThienFilterAll.setOnClickListener(v -> { category = 0; render(); });
         binding.btnThienFilterMilk.setOnClickListener(v -> { category = 1; render(); });
         binding.btnThienFilterPeach.setOnClickListener(v -> { category = 2; render(); });
@@ -74,7 +74,7 @@ public final class CartFragment extends Fragment {
         if (binding != null && repo != null) render();
     }
     private void chooseVoucher() {
-        VoucherChooser.show(requireContext(), voucher, code -> { voucher = code; render(); });
+        VoucherChooser.show(this, voucher, code -> { voucher = code; render(); });
     }
     private boolean matches(CartLine line) {
         if (category == 0) return true;
@@ -104,8 +104,9 @@ public final class CartFragment extends Fragment {
         long discount = repo.calculateDiscount(voucher, subtotal);
         long finalTotal = Math.max(0L, subtotal - discount);
         ShopSession session = RepositoryProvider.get(requireContext()).sessions().getSession();
-        binding.tvThienCartShop.setText(getString(R.string.thien_cart_shop,
-                OrderUiFormat.withTable(requireContext(), session == null ? "" : session.getTableNumber(),
+        binding.tvThienCartShop.setText(getString(R.string.thien_cart_shop, session == null
+                ? getString(R.string.shop_not_joined)
+                : OrderUiFormat.withTable(requireContext(), session.getTableNumber(),
                         OrderUiFormat.shopName(requireContext()), false)));
         binding.tvThienCartCount.setText(getString(R.string.thien_cart_count_quantity, count));
         binding.tvThienCartVoucher.setText(voucher.isEmpty() ? getString(R.string.thien_no_voucher) :
@@ -127,10 +128,6 @@ public final class CartFragment extends Fragment {
                     : getString(R.string.task03_cart_options, item.size.name(), item.sugar.percent,
                             getString(item.temperature == com.uitdrinkapp.app.data.model.Temperature.HOT
                                     ? R.string.detail_hot : R.string.detail_iced));
-            if (item.fulfillmentMethod != null) {
-                options += " · " + getString(item.fulfillmentMethod == com.uitdrinkapp.app.data.model.FulfillmentMethod.TAKEAWAY
-                        ? R.string.detail_takeaway : R.string.detail_counter);
-            }
             row.tvThienCartItemOptions.setText(options);
             row.tvThienCartItemTopping.setVisibility(item.toppings.isEmpty() ? View.GONE : View.VISIBLE);
             row.tvThienCartItemTopping.setText(item.toppings.isEmpty() ? "" :

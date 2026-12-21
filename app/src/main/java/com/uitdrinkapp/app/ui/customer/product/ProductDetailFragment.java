@@ -24,6 +24,7 @@ import com.uitdrinkapp.app.databinding.FragmentProductDetailBinding;
 import com.uitdrinkapp.app.databinding.ItemDetailToppingBinding;
 import com.uitdrinkapp.app.domain.DrinkSelection;
 import com.uitdrinkapp.app.ui.common.LocalImages;
+import com.uitdrinkapp.app.ui.customer.order.TableGate;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,12 +53,8 @@ public final class ProductDetailFragment extends Fragment {
             return;
         }
         selection = new DrinkSelection(product);
-        List<Topping> allowedToppings = new ArrayList<>();
-        for (Topping t : repository.getToppings()) {
-            if (product.getToppingIds().isEmpty() || product.getToppingIds().contains(t.getId()))
-                allowedToppings.add(t);
-        }
-        restoreSelection(state, allowedToppings);
+        List<Topping> toppings = repository.getToppings(repository.getShopId(product));
+        restoreSelection(state, toppings);
         if (!product.getTemperatures().isEmpty() &&
                 !product.getTemperatures().contains(selection.getTemperature()))
             selection.setTemperature(product.getTemperatures().get(0));
@@ -65,15 +62,12 @@ public final class ProductDetailFragment extends Fragment {
                 !product.getSugarLevels().contains(selection.getSugar()))
             selection.setSugar(product.getSugarLevels().get(0));
         binding.btnDetailBack.setOnClickListener(clicked -> NavHostFragment.findNavController(this).popBackStack());
-        binding.tvDetailStockStatus.setText(product.isAvailable() ?
-                R.string.detail_available : R.string.thien_buyer_out_of_stock);
         binding.tvDetailName.setText(product.getName());
         binding.tvDetailDescription.setText(product.getDescription());
         binding.ivDetailImage.setContentDescription(getString(R.string.detail_image, product.getName()));
         LocalImages.load(Glide.with(this), product.getImageUrl()).centerCrop().into(binding.ivDetailImage);
-        for (Category category : repository.getCategories()) {
-            if (category.getId().equals(product.getCategoryId())) binding.tvDetailCategory.setText(category.getName());
-        }
+        Category category = repository.getCategory(product.getCategoryId());
+        if (category != null) binding.tvDetailCategory.setText(category.getName());
         binding.btnDescriptionMore.setOnClickListener(clicked -> {
             if (!descriptionTooLong) return;
             descriptionExpanded = !descriptionExpanded;
@@ -91,16 +85,16 @@ public final class ProductDetailFragment extends Fragment {
         bindChoice(binding.cgSize, new int[]{R.id.chip_size_s, R.id.chip_size_m, R.id.chip_size_l}, Size.values(), selection.getSize(), selection::setSize);
         bindChoice(binding.cgSugar, new int[]{R.id.chip_sugar_0, R.id.chip_sugar_30, R.id.chip_sugar_50, R.id.chip_sugar_70, R.id.chip_sugar_100}, SugarLevel.values(), selection.getSugar(), selection::setSugar);
         restrictOptions(new int[]{R.id.chip_sugar_0, R.id.chip_sugar_30, R.id.chip_sugar_50, R.id.chip_sugar_70, R.id.chip_sugar_100}, SugarLevel.values(), product.getSugarLevels());
-        bindChoice(binding.cgFulfillment, new int[]{R.id.chip_counter, R.id.chip_takeaway}, FulfillmentMethod.values(), selection.getFulfillment(), selection::setFulfillment);
-        for (Topping topping : allowedToppings) addTopping(topping);
+        for (Topping topping : toppings) addTopping(topping);
         binding.btnDetailAddCart.setOnClickListener(clicked -> addSelectedToCart(false));
         binding.btnDetailBuy.setOnClickListener(clicked -> addSelectedToCart(true));
         updatePrice();
     }
     private void addSelectedToCart(boolean checkout) {
+        if (!TableGate.passes(this)) return;
         String id = getArguments() == null ? null : getArguments().getString(ARG_PRODUCT_ID);
         Product fresh = RepositoryProvider.get(requireContext()).products().getProductById(id);
-        if (fresh == null || !fresh.isAvailable() || fresh.getTemperatures().isEmpty()
+        if (fresh == null || fresh.getTemperatures().isEmpty()
                 || fresh.getSugarLevels().isEmpty()
                 || !fresh.getTemperatures().contains(selection.getTemperature())
                 || !fresh.getSugarLevels().contains(selection.getSugar())) {
@@ -148,7 +142,7 @@ public final class ProductDetailFragment extends Fragment {
         }
         return new CartLine(productId, productName, basePrice, cartSize, cartSugar, cartIce,
                 cartToppings, selection.getQuantity(), product.getPriceFor(selection.getSize()),
-                selection.getTemperature(), selection.getFulfillment());
+                selection.getTemperature());
     }
     private <T extends Enum<T>> void bindChoice(ChipGroup group, int[] ids, T[] values, T selected, Consumer<T> setter) {
         group.check(ids[selected.ordinal()]);
@@ -198,13 +192,13 @@ public final class ProductDetailFragment extends Fragment {
         binding.btnQuantityPlus.setEnabled(selection.getQuantity() < 99);
         String id = getArguments() == null ? null : getArguments().getString(ARG_PRODUCT_ID);
         Product fresh = RepositoryProvider.get(requireContext()).products().getProductById(id);
-        boolean canBuy = fresh != null && fresh.isAvailable()
+        boolean canBuy = fresh != null
                 && !fresh.getTemperatures().isEmpty() && !fresh.getSugarLevels().isEmpty();
         binding.btnDetailAddCart.setEnabled(canBuy);
         binding.btnDetailBuy.setEnabled(canBuy);
         binding.btnDetailBuy.setText(canBuy
                 ? getString(R.string.detail_buy_price, money(selection.getTotalPrice()))
-                : getString(R.string.thien_buyer_out_of_stock));
+                : getString(R.string.thien_buyer_not_selling));
     }
     private String money(long value) {
         return getString(R.string.home_price, NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN")).format(value));
@@ -245,7 +239,6 @@ public final class ProductDetailFragment extends Fragment {
         selection.setSize(Size.valueOf(state.getString("size", Size.S.name())));
         selection.setSugar(SugarLevel.valueOf(state.getString("sugar", SugarLevel.P50.name())));
         selection.setTemperature(Temperature.valueOf(state.getString("temperature", Temperature.ICED.name())));
-        selection.setFulfillment(FulfillmentMethod.valueOf(state.getString("fulfillment", FulfillmentMethod.AT_COUNTER.name())));
         descriptionExpanded = state.getBoolean("description_expanded");
         ArrayList<String> ids = state.getStringArrayList("toppings");
         if (ids != null) for (Topping topping : toppings) if (ids.contains(topping.getId())) selection.setTopping(topping, true);
@@ -257,7 +250,6 @@ public final class ProductDetailFragment extends Fragment {
         out.putString("size", selection.getSize().name());
         out.putString("sugar", selection.getSugar().name());
         out.putString("temperature", selection.getTemperature().name());
-        out.putString("fulfillment", selection.getFulfillment().name());
         out.putBoolean("description_expanded", descriptionExpanded);
         ArrayList<String> ids = new ArrayList<>();
         for (Topping topping : selection.getToppings()) ids.add(topping.getId());

@@ -2,19 +2,26 @@ package com.uitdrinkapp.app.data.repository;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.CartLine;
+import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
-import com.uitdrinkapp.app.data.model.Temperature;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.model.Review;
+import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.ShopSession;
+import com.uitdrinkapp.app.data.model.Size;
+import com.uitdrinkapp.app.data.model.SugarLevel;
 import com.uitdrinkapp.app.data.model.Product;
 import com.uitdrinkapp.app.data.model.Notification;
+import com.uitdrinkapp.app.data.model.Topping;
 import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.domain.NotificationEvents;
 import com.uitdrinkapp.app.domain.OrderTransitions;
+import com.uitdrinkapp.app.domain.VoucherPolicy;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -23,13 +30,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.Function;
 
 /** Fake Repository có lưu SharedPreferences để cả 5 màn hình nhìn cùng dữ liệu sau khi điều hướng. */
 public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
     private static final String PREFS = "thien_demo_order_store_v1";
-    private static final String KEY_CART = "cart";
+    private static final String KEY_CART_PREFIX = "cart_";
     private static final String KEY_ORDERS = "orders";
     private static final String KEY_REVIEWS = "reviews";
+    /** Read only: buyers of orders saved before Order.customerId existed. */
     private static final String KEY_BUYERS = "order_buyers";
     private static LocalBuyerOrderRepository instance;
     private final SharedPreferences prefs;
@@ -45,7 +54,8 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
     LocalBuyerOrderRepository(Context context, String prefsName) {
         // Tests keep their notifications in their own store too.
         this(context, prefsName,
-                new FakeNotificationRepository(context, prefsName, Collections::emptyList));
+                new FakeNotificationRepository(context, prefsName,
+                        (recipientType, recipientId) -> Collections.emptyList()));
     }
     private LocalBuyerOrderRepository(Context context, String prefsName,
             NotificationRepository notifications) {
@@ -60,14 +70,29 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
     }
 
     private JSONArray load(String key) {
-        try { return new JSONArray(prefs.getString(key, "[]")); }
-        catch (JSONException e) { return new JSONArray(); }
+        String raw = prefs.getString(key, "[]");
+        try { return new JSONArray(raw); }
+        catch (JSONException e) {
+            backUpUnreadable(key, raw);
+            return new JSONArray();
+        }
+    }
+    /** The next save replaces the unreadable text, so it is kept apart; earlier copies are never replaced. */
+    private void backUpUnreadable(String key, String raw) {
+        String backup = key + "_corrupt";
+        for (int i = 2; prefs.contains(backup); i++) {
+            if (raw.equals(prefs.getString(backup, null))) return;
+            backup = key + "_corrupt_" + i;
+        }
+        // Without a copy on disk, opening empty would lose the data at the next save.
+        if (!prefs.edit().putString(backup, raw).commit())
+            throw new IllegalStateException("Không thể sao lưu dữ liệu bị hỏng");
     }
     private void save(String key, JSONArray value) { prefs.edit().putString(key, value.toString()).apply(); }
     private void saveCart(List<CartLine> items) {
         JSONArray a = new JSONArray();
         for (CartLine line : items) try { a.put(line.toJson()); } catch (JSONException ignored) { }
-        save(KEY_CART, a);
+        save(cartKey(), a);
     }
     private void saveOrders(List<Order> orders) {
         JSONArray a = new JSONArray();
@@ -84,62 +109,43 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
             }
             items.add(new OrderItem(line.lineId, line.productId, line.productName, line.basePrice,
                     line.size.name(), line.sugar.percent, line.ice.percent, toppings,
-                    line.quantity, line.unitPrice(), line.temperature, line.fulfillmentMethod));
+                    line.quantity, line.unitPrice(), line.temperature));
         }
         return items;
     }
 
-    private String currentTableNumber() {
-        ShopSession session = sessions.getSession();
-        return session == null ? "" : session.getTableNumber();
+    /** Empty unless a buyer is signed in: a seller account has no cart and places no orders. */
+    private String currentUserId() {
+        User user = RepositoryProvider.get(applicationContext).auth().getCurrentUser();
+        return user == null || user.role != User.Role.BUYER ? "" : user.id;
     }
+    private String cartKey() { return KEY_CART_PREFIX + currentUserId(); }
 
     private JSONObject buyers() {
         try { return new JSONObject(prefs.getString(KEY_BUYERS, "{}")); }
         catch (JSONException e) { return new JSONObject(); }
     }
-    // shortcut: kept beside the orders; move to Order.buyerId when orders move to Firebase.
-    private void rememberBuyer(String orderId) {
-        User buyer = RepositoryProvider.get(applicationContext).auth().getCurrentUser();
-        if (buyer == null) return;
-        try {
-            prefs.edit().putString(KEY_BUYERS, buyers().put(orderId, buyer.id).toString()).apply();
-        } catch (JSONException ignored) { }
+    /** Tells the owner of the shop that received the order. */
+    private void notifyOwner(Order order, Function<String, Notification> notice) {
+        Shop shop = RepositoryProvider.get(applicationContext).shops().findById(order.shopId);
+        if (shop != null) notifications.add(notice.apply(shop.getOwnerId()));
     }
     /** Orders placed before buyers were recorded have nobody to tell. */
-    private void notifyBuyer(String orderId, OrderStatus status) {
-        String buyerId = buyers().optString(orderId);
-        if (buyerId.isEmpty()) return;
-        Notification notice = NotificationEvents.orderStatusChanged(orderId, status, buyerId,
-                System.currentTimeMillis());
+    private void notifyBuyer(Order order) {
+        if (order.customerId.isEmpty()) return;
+        Notification notice = NotificationEvents.orderStatusChanged(order.orderId, order.status,
+                order.customerId, System.currentTimeMillis());
         if (notice != null) notifications.add(notice);
     }
 
     @Override public synchronized List<CartLine> getCart() {
         List<CartLine> lines = new ArrayList<>();
-        JSONArray data = load(KEY_CART);
+        JSONArray data = load(cartKey());
         for (int i = 0; i < data.length(); i++) {
             JSONObject o = data.optJSONObject(i);
             if (o != null) lines.add(CartLine.fromJson(o));
         }
         return lines;
-    }
-    @Override public List<CartLine> getAvailableProducts() {
-        List<CartLine> result = new ArrayList<>();
-        for (Product p : RepositoryProvider.get(applicationContext).products().getProducts()) {
-            if (!p.isAvailable() || p.getTemperatures().isEmpty()
-                    || p.getSugarLevels().isEmpty()) continue;
-            CartLine.Level sugar = CartLine.Level.valueOf(p.getSugarLevels().get(0).name());
-            CartLine.Level ice = (p.getTemperatures().size() == 1
-                    && p.getTemperatures().get(0) == com.uitdrinkapp.app.data.model.Temperature.HOT)
-                    ? CartLine.Level.P0 : CartLine.Level.P50;
-            result.add(new CartLine(p.getId(), p.getName(), p.getPrice(),
-                    CartLine.Size.S, sugar, ice,
-                    Collections.emptyList(), 1, p.getPriceS(),
-                    ice == CartLine.Level.P0 ? Temperature.HOT : Temperature.ICED,
-                    null));
-        }
-        return result;
     }
     @Override public synchronized void clearCart() { saveCart(Collections.emptyList()); }
 
@@ -148,21 +154,49 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         List<CartLine> cart = getCart();
         for (CartLine existing : cart) {
             if (existing.sameConfiguration(line)) {
-                existing.quantity += line.quantity;
+                existing.quantity = Math.min(99, existing.quantity + line.quantity);
                 saveCart(cart); return;
             }
         }
-        cart.add(line.copy()); saveCart(cart);
+        CartLine added = line.copy();
+        added.quantity = Math.min(99, added.quantity);
+        cart.add(added); saveCart(cart);
     }
     /** A new cart snapshot must still be sellable; legacy imported/demo lines remain readable. */
     private void validateCurrentProduct(CartLine line) {
         if (line == null) throw new IllegalArgumentException("Thiếu sản phẩm");
         if (!line.hasSizePriceSnapshot()) return;
-        Product product = RepositoryProvider.get(applicationContext).products()
-                .getProductForSeller(line.productId);
-        if (product == null || !product.isVisible() || !product.isAvailable()
+        ProductRepository products = RepositoryProvider.get(applicationContext).products();
+        Product product = products.getProductForSeller(line.productId);
+        if (product == null || !product.isVisible()
                 || product.getTemperatures().isEmpty() || product.getSugarLevels().isEmpty())
-            throw new IllegalStateException("Có món đã hết hàng hoặc bị ẩn. Vui lòng xóa món đó khỏi giỏ.");
+            throw new IllegalStateException("Có món quán đã ngừng bán. Vui lòng xóa món đó khỏi giỏ.");
+        // The cart follows the account, so it can still hold drinks of the shop visited before.
+        ShopSession session = sessions.getSession();
+        if (session != null && !session.getShopId().equals(products.getShopId(product)))
+            throw new IllegalStateException("Giỏ có món của quán khác. Vui lòng xóa món đó khỏi giỏ.");
+        if (!product.getTemperatures().contains(line.temperature)
+                || !product.getSugarLevels().contains(SugarLevel.valueOf(line.sugar.name())))
+            throw new IllegalStateException("Quán không còn bán " + line.productName
+                    + " với lựa chọn này. Vui lòng xóa món đó khỏi giỏ rồi thêm lại.");
+        // Every drink is sold in all sizes, so the size is checked through its price.
+        boolean samePrice = line.sizePrice == product.getPriceFor(Size.valueOf(line.size.name()));
+        List<Topping> inStock = products.getToppings(products.getShopId(product));
+        for (CartLine.Topping topping : line.toppings) samePrice &= hasSamePrice(topping, inStock);
+        if (!samePrice)
+            throw new IllegalStateException("Giá món " + line.productName
+                    + " đã thay đổi. Vui lòng xóa món đó khỏi giỏ rồi thêm lại.");
+    }
+    /** Cart lines keep only a topping's name, so it is looked up by name; refused when not in stock. */
+    private static boolean hasSamePrice(CartLine.Topping topping, List<Topping> inStock) {
+        boolean found = false;
+        for (Topping item : inStock) if (item.getName().equals(topping.name)) {
+            if (item.getPrice() == topping.price) return true;
+            found = true;
+        }
+        if (!found) throw new IllegalStateException("Quán không còn topping " + topping.name
+                + ". Vui lòng xóa món có topping này khỏi giỏ.");
+        return false;
     }
     @Override public synchronized void updateQuantity(String lineId, int quantity) {
         List<CartLine> cart = getCart();
@@ -182,92 +216,123 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         return amount;
     }
     @Override public long calculateDiscount(String code, long subtotal) {
-        return RepositoryProvider.get(applicationContext).sellerVouchers().calculateDiscount(code, subtotal);
+        ShopSession session = sessions.getSession();
+        return session == null ? 0L : RepositoryProvider.get(applicationContext).sellerVouchers()
+                .calculateDiscount(session.getShopId(), code, subtotal);
     }
-    @Override public synchronized Order placeOrder(String voucherCode) {
-        return placeOrder(voucherCode, currentTableNumber(), "Khách",
-                PaymentMethod.UNSPECIFIED);
-    }
-
-    @Override public synchronized Order placeOrder(String voucherCode, String customerName,
-            PaymentMethod paymentMethod) {
-        return placeOrder(voucherCode, currentTableNumber(), customerName, paymentMethod);
-    }
-
-    @Override public synchronized Order placeOrder(String voucherCode, String tableNumber,
-            String customerName, PaymentMethod paymentMethod) {
-        return placeOrderInternal(voucherCode, tableNumber, customerName, paymentMethod, "", "");
-    }
-
-    @Override public synchronized Order placeOrderWithDetails(String voucherCode, String customerName,
-            PaymentMethod paymentMethod, String customerPhone, String note) {
-        return placeOrderInternal(voucherCode, currentTableNumber(), customerName, paymentMethod,
-                customerPhone, note);
-    }
-
-    private Order placeOrderInternal(String voucherCode, String tableNumber, String customerName,
-            PaymentMethod paymentMethod, String customerPhone, String note) {
+    @Override public synchronized long checkOrder(String voucherCode) {
+        if (currentUserId().isEmpty()) throw new IllegalStateException("Vui lòng đăng nhập để đặt món");
+        if (sessions.getSession() == null)
+            throw new IllegalStateException("Vui lòng quét QR bàn trước khi đặt món");
         List<CartLine> cart = getCart();
         if (cart.isEmpty()) throw new IllegalStateException("Giỏ hàng đang trống");
         for (CartLine line : cart) validateCurrentProduct(line);
         long subtotal = getSubtotal();
-        long discount = calculateDiscount(voucherCode, subtotal);
+        String refusal = VoucherPolicy.refusalReason(RepositoryProvider.get(applicationContext)
+                .sellerVouchers().getAll(sessions.getSession().getShopId()), voucherCode, subtotal);
+        if (refusal != null)
+            throw new IllegalStateException(refusal + ". Vui lòng bỏ voucher hoặc chọn voucher khác.");
+        return subtotal - calculateDiscount(voucherCode, subtotal);
+    }
+    @Override public synchronized Order placeOrder(String voucherCode) {
+        return placeOrder(voucherCode, "Khách", PaymentMethod.UNSPECIFIED);
+    }
+
+    @Override public synchronized Order placeOrder(String voucherCode, String customerName,
+            PaymentMethod paymentMethod) {
+        return placeOrderWithDetails(voucherCode, customerName, paymentMethod, null, "", "");
+    }
+
+    @Override public synchronized Order placeOrderWithDetails(String voucherCode, String customerName,
+            PaymentMethod paymentMethod, FulfillmentMethod fulfillmentMethod,
+            String customerPhone, String note) {
+        return placeOrderWithDetails(voucherCode, customerName, paymentMethod, fulfillmentMethod,
+                customerPhone, note, null);
+    }
+
+    @Override public synchronized Order placeOrderWithDetails(String voucherCode, String customerName,
+            PaymentMethod paymentMethod, FulfillmentMethod fulfillmentMethod,
+            String customerPhone, String note, Long shownTotal) {
+        long total;
+        try {
+            total = checkOrder(voucherCode);
+            if (shownTotal != null && shownTotal != total)
+                throw new IllegalStateException(String.format(new Locale("vi", "VN"),
+                        "Tổng tiền đã đổi từ %,dđ thành %,dđ nên đơn chưa được gửi.", shownTotal, total));
+        } catch (IllegalStateException ex) {
+            if (shownTotal == null) throw ex;
+            // Any refusal after the QR was shown may come after the transfer.
+            throw new IllegalStateException(ex.getMessage()
+                    + " Nếu bạn đã chuyển tiền, vui lòng liên hệ quán.", ex);
+        }
+        String customerId = currentUserId();
+        ShopSession session = sessions.getSession();
+        List<CartLine> cart = getCart();
+        long subtotal = getSubtotal();
+        long discount = subtotal - total;
         String id = "DH" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase(Locale.ROOT);
-        Order order = new Order(id, System.currentTimeMillis(), tableNumber,
+        Order order = new Order(id, System.currentTimeMillis(), session.getTableNumber(),
                 snapshotOrderItems(cart), subtotal, discount,
-                voucherCode == null ? "" : voucherCode, OrderStatus.PENDING,
-                customerName, paymentMethod, true, customerPhone, note);
+                discount == 0L ? "" : voucherCode, OrderStatus.PENDING,
+                customerName, paymentMethod, false, customerPhone, note, customerId,
+                session.getShopId(), fulfillmentMethod, OrderTransitions.initialPayment(paymentMethod));
         List<Order> orders = getOrders();
         orders.add(0, order);
         saveOrders(orders);
         saveCart(Collections.emptyList());
-        rememberBuyer(order.orderId);
-        notifications.add(NotificationEvents.orderPlaced(order,
-                FakeNotificationRepository.DEMO_SELLER_ID, order.createdAt));
+        notifyOwner(order, ownerId -> NotificationEvents.orderPlaced(order, ownerId, order.createdAt));
         return order;
     }
-    @Override public synchronized List<Order> getOrders() {
+    @Override public synchronized List<Order> getShopOrders(String shopId) {
+        List<Order> result = new ArrayList<>();
+        for (Order order : getOrders()) if (order.shopId.equals(shopId)) result.add(order);
+        return result;
+    }
+    /** Every order on this device, of any shop and buyer. */
+    synchronized List<Order> getOrders() {
         List<Order> orders = new ArrayList<>();
         JSONArray data = load(KEY_ORDERS);
+        JSONObject oldBuyers = buyers();
         for (int i = 0; i < data.length(); i++) {
             JSONObject o = data.optJSONObject(i);
-            if (o != null) orders.add(Order.fromJson(o));
+            if (o == null) continue;
+            Order order = Order.fromJson(o);
+            if (order.customerId.isEmpty())
+                order = order.withCustomerId(oldBuyers.optString(order.orderId));
+            // Orders saved before shopId existed: this was the only shop then.
+            if (order.shopId.isEmpty()) order = order.withShopId(ShopMockData.SHOP.getId());
+            orders.add(order);
         }
         return orders;
     }
-    @Override public synchronized Order getOrder(String orderId) {
+    @Override public synchronized List<Order> getMyOrders() {
+        String userId = currentUserId();
+        List<Order> mine = new ArrayList<>();
+        if (userId.isEmpty()) return mine;
+        for (Order order : getOrders()) if (order.customerId.equals(userId)) mine.add(order);
+        return mine;
+    }
+    @Override public synchronized Order getMyOrder(String orderId) {
+        for (Order order : getMyOrders()) if (order.orderId.equals(orderId)) return order;
+        return null;
+    }
+    @Override public synchronized Order getShopOrder(String shopId, String orderId) {
+        for (Order order : getShopOrders(shopId)) if (order.orderId.equals(orderId)) return order;
+        return null;
+    }
+    /** Any order on this device, whichever shop and buyer it has. */
+    synchronized Order getOrder(String orderId) {
         for (Order order : getOrders()) if (order.orderId.equals(orderId)) return order;
         return null;
     }
     @Override public synchronized boolean cancelOrder(String orderId) {
+        if (getMyOrder(orderId) == null) return false;
         List<Order> orders = getOrders();
         for (Order order : orders) if (order.orderId.equals(orderId)) {
             if (!OrderTransitions.canBuyerCancel(order.status)) return false;
             order.status = OrderStatus.CANCELLED; saveOrders(orders);
-            notifications.add(NotificationEvents.orderCancelledByBuyer(order,
-                    FakeNotificationRepository.DEMO_SELLER_ID, System.currentTimeMillis()));
-            return true;
-        }
-        return false;
-    }
-    @Override public synchronized boolean simulateComplete(String orderId) {
-        List<Order> orders = getOrders();
-        for (Order order : orders) if (order.orderId.equals(orderId)) {
-            if (order.status == OrderStatus.CANCELLED || order.status == OrderStatus.REJECTED
-                    || order.status == OrderStatus.COMPLETED) return false;
-            order.status = OrderStatus.COMPLETED; saveOrders(orders); return true;
-        }
-        return false;
-    }
-    /** Thao tác demo độc lập: không ghi vào đơn của người bán hoặc backend. */
-    @Override public synchronized boolean resetDemoOrder(String orderId) {
-        if (orderId == null) return false;
-        List<Order> orders = getOrders();
-        for (Order order : orders) {
-            if (!order.orderId.equals(orderId)) continue;
-            if (!order.isDemo || order.status == OrderStatus.PENDING) return false;
-            order.status = OrderStatus.PENDING;
-            saveOrders(orders);
+            notifyOwner(order, ownerId -> NotificationEvents.orderCancelledByBuyer(order,
+                    ownerId, System.currentTimeMillis()));
             return true;
         }
         return false;
@@ -278,37 +343,43 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         for (int i = 0; i < all.length(); i++) {
             JSONObject value = all.optJSONObject(i);
             if (value != null && orderId.equals(value.optString("orderId"))) {
-                Review review = Review.fromJson(value);
-                if (review.productName.isEmpty()) {
-                    Order order = getOrder(orderId);
-                    if (order != null && !order.items.isEmpty()) {
-                        OrderItem item = order.items.get(0);
-                        return review.withProduct(item.productId, item.productName);
-                    }
-                }
-                return review;
+                return Review.fromJson(value);
             }
         }
         return null;
     }
-    @Override public synchronized boolean updateStatus(String orderId, OrderStatus nextStatus) {
+    @Override public synchronized boolean updateStatus(String shopId, String orderId, OrderStatus nextStatus) {
         if (orderId == null || nextStatus == null) return false;
         List<Order> orders = getOrders();
         for (Order order : orders) {
-            if (!order.orderId.equals(orderId)) continue;
+            if (!order.orderId.equals(orderId) || !order.shopId.equals(shopId)) continue;
             if (order.status == OrderStatus.COMPLETED || order.status == OrderStatus.CANCELLED
                     || order.status == OrderStatus.REJECTED)
                 return false;
-            boolean allowed = OrderTransitions.canSellerTransition(order.status, nextStatus);
+            boolean allowed = OrderTransitions.canSellerTransition(order, nextStatus);
             if (!allowed) return false;
             order.status = nextStatus;
             saveOrders(orders);
-            notifyBuyer(orderId, nextStatus);
+            notifyBuyer(order);
+            return true;
+        }
+        return false;
+    }
+    @Override public synchronized boolean updatePaymentStatus(String shopId, String orderId,
+            PaymentStatus nextStatus) {
+        if (orderId == null || nextStatus == null) return false;
+        List<Order> orders = getOrders();
+        for (Order order : orders) {
+            if (!order.orderId.equals(orderId) || !order.shopId.equals(shopId)) continue;
+            if (OrderTransitions.nextPayment(order) != nextStatus) return false;
+            order.paymentStatus = nextStatus;
+            saveOrders(orders);
             return true;
         }
         return false;
     }
     @Override public synchronized boolean hasReview(String orderId) {
+        if (orderId == null) return false;
         JSONArray all = load(KEY_REVIEWS);
         for (int i = 0; i < all.length(); i++) {
             JSONObject obj = all.optJSONObject(i);
@@ -317,7 +388,7 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         return false;
     }
     @Override public synchronized void submitReview(Review review) {
-        Order order = getOrder(review.orderId);
+        Order order = getMyOrder(review.orderId);
         if (order == null || order.status != OrderStatus.COMPLETED)
             throw new IllegalStateException("Chỉ có thể đánh giá đơn đã hoàn thành");
         if (review.rating < 1 || review.rating > 5) throw new IllegalArgumentException("Số sao không hợp lệ");
@@ -326,17 +397,6 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         try { data.put(review.toJson()); }
         catch (JSONException e) { throw new IllegalStateException("Không thể lưu đánh giá", e); }
         save(KEY_REVIEWS, data);
-        notifications.add(NotificationEvents.reviewReceived(review,
-                FakeNotificationRepository.DEMO_SELLER_ID));
-        if (order.customerName.isEmpty() && !review.customerName.isEmpty()) {
-            List<Order> orders = getOrders();
-            for (int i = 0; i < orders.size(); i++) {
-                if (orders.get(i).orderId.equals(order.orderId)) {
-                    orders.set(i, order.withCustomerName(review.customerName));
-                    saveOrders(orders);
-                    break;
-                }
-            }
-        }
+        notifyOwner(order, ownerId -> NotificationEvents.reviewReceived(review, ownerId));
     }
 }

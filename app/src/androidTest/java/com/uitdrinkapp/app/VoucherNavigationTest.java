@@ -5,6 +5,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import com.uitdrinkapp.app.data.model.User;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import java.io.File;
@@ -30,8 +31,9 @@ public class VoucherNavigationTest {
         assertNotNull(
                 RepositoryProvider.get(context)
                         .auth()
-                        .login("demo@uit.edu.vn", "123456")
+                        .login("demo@uit.edu.vn", "123456", User.Role.BUYER)
         );
+        TestTables.sitAt(context, "05");
     }
     @Test public void bannerOpensVouchersAndNavigationStaysConsistent() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
@@ -44,7 +46,7 @@ public class VoucherNavigationTest {
 //                assertEquals(4, list.getAdapter().getItemCount());
                 assertEquals(
                         RepositoryProvider.get(activity)
-                                .vouchers().getVouchers().size(),
+                                .vouchers().getVouchers("abc").size(),
                         list.getAdapter().getItemCount()
                 );
             });

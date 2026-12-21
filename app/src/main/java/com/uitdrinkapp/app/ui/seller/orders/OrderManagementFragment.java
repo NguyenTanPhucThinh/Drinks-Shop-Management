@@ -19,10 +19,12 @@ import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.ui.common.OrderSystemNotifications;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.repository.OrderRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.domain.OrderTransitions;
 import com.uitdrinkapp.app.databinding.FragmentSellerOrdersBinding;
+import com.uitdrinkapp.app.ui.customer.order.OrderUiFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -53,7 +55,8 @@ public final class OrderManagementFragment extends Fragment {
         }
         orders = RepositoryProvider.get(requireContext()).orders();
         OrderSystemNotifications.prepare(requireActivity());
-        adapter = new SellerOrderAdapter(this::confirmTransition, this::openDetail);
+        adapter = new SellerOrderAdapter(this::confirmTransition,
+                id -> PaymentConfirmDialog.show(requireContext(), id, this::refresh), this::openDetail);
         binding.rvThienSellerOrders.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvThienSellerOrders.setAdapter(adapter);
         binding.btnThienSellerOrdersBack.setOnClickListener(clicked ->
@@ -75,7 +78,7 @@ public final class OrderManagementFragment extends Fragment {
     }
 
     private void refresh() {
-        List<Order> all = new ArrayList<>(orders.getOrders());
+        List<Order> all = new ArrayList<>(orders.getShopOrders(RepositoryProvider.get(requireContext()).sellerShopId()));
         // Repository contract returns snapshots. Sort the copies, not the persistence data.
         Collections.sort(all, Comparator.comparingLong((Order item) -> item.createdAt)
                 .reversed().thenComparing(item -> item.orderId));
@@ -110,38 +113,77 @@ public final class OrderManagementFragment extends Fragment {
     }
 
     private void confirmTransition(String id, OrderStatus target) {
-        Order fresh = orders.getOrder(id);
-        if (fresh == null || !OrderTransitions.canSellerTransition(fresh.status, target)) {
+        String shopId = RepositoryProvider.get(requireContext()).sellerShopId();
+        Order fresh = orders.getShopOrder(shopId, id);
+        if (fresh == null || !OrderTransitions.canSellerTransition(fresh, target)) {
             Toast.makeText(requireContext(), R.string.thien_seller_orders_invalid, Toast.LENGTH_SHORT).show();
             refresh();
+            return;
+        }
+        if (fresh.status == OrderStatus.PENDING && target == OrderStatus.PREPARING
+                && fresh.paymentStatus == PaymentStatus.UNPAID && OrderTransitions.mayHavePaid(fresh)) {
+            askPaymentAndAccept(fresh);
             return;
         }
         int label = target == OrderStatus.CANCELLED
                 ? (fresh.status == OrderStatus.PENDING ? R.string.thien_seller_orders_reject
                         : R.string.thien_seller_orders_cancel)
-                : labelForTarget(target);
+                : labelForTarget(fresh.status, target);
         new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.thien_seller_orders_confirm_title)
                 .setMessage(getString(R.string.thien_seller_orders_confirm_body,
                         fresh.orderId, getString(label)))
                 .setNegativeButton(R.string.thien_seller_orders_close, null)
-                .setPositiveButton(R.string.thien_seller_orders_confirm_yes, (dialog, which) -> {
-                    // Re-read and enforce transition again when confirmation is pressed.
-                    Order now = orders.getOrder(id);
-                    boolean valid = now != null && OrderTransitions.canSellerTransition(now.status, target);
-                    boolean changed = valid && orders.updateStatus(id, target);
-                    if (changed) OrderSystemNotifications.sellerStatusChanged(requireContext(), id, target);
-                    Toast.makeText(requireContext(), changed
-                            ? R.string.thien_seller_orders_updated : R.string.thien_seller_orders_invalid,
-                            Toast.LENGTH_SHORT).show();
-                    refresh();
-                }).show();
+                .setPositiveButton(R.string.thien_seller_orders_confirm_yes, (dialog, which) -> transition(id, target, false)).show();
     }
 
-    private int labelForTarget(OrderStatus next) {
+    /** A wallet or transfer order may be paid already, so accepting it asks about the money too. */
+    private void askPaymentAndAccept(Order order) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.thien_seller_orders_accept)
+                .setMessage(getString(R.string.payment_accept_body, order.orderId,
+                        OrderUiFormat.paymentMethod(requireContext(), order.paymentMethod),
+                        OrderUiFormat.money(order.totalAmount())))
+                .setPositiveButton(R.string.payment_accept_paid,
+                        (dialog, which) -> transition(order.orderId, OrderStatus.PREPARING, true))
+                .setNegativeButton(R.string.payment_accept_later,
+                        (dialog, which) -> transition(order.orderId, OrderStatus.PREPARING, false))
+                .setNeutralButton(R.string.thien_seller_orders_close, null)
+                .show();
+    }
+
+    private void transition(String id, OrderStatus target, boolean moneyReceived) {
+        String shopId = RepositoryProvider.get(requireContext()).sellerShopId();
+        // Re-read and enforce transition again when confirmation is pressed.
+        Order now = orders.getShopOrder(shopId, id);
+        boolean changed = now != null && OrderTransitions.canSellerTransition(now, target)
+                && (!moneyReceived || orders.updatePaymentStatus(shopId, id, PaymentStatus.PAID))
+                && orders.updateStatus(shopId, id, target);
+        if (changed) OrderSystemNotifications.sellerStatusChanged(requireContext(), id, target);
+        Toast.makeText(requireContext(), changed
+                ? R.string.thien_seller_orders_updated : R.string.thien_seller_orders_invalid,
+                Toast.LENGTH_SHORT).show();
+        refresh();
+        if (changed && target == OrderStatus.CANCELLED
+                && now.paymentStatus == PaymentStatus.PAID) remindRefund(now);
+    }
+
+    /** A cancelled order leaves this list, so the reminder leads to the screen that can mark the refund. */
+    private void remindRefund(Order order) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.payment_refund_title)
+                .setMessage(getString(R.string.payment_refund_body, order.orderId,
+                        OrderUiFormat.money(order.totalAmount())))
+                .setNegativeButton(R.string.thien_seller_orders_close, null)
+                .setPositiveButton(R.string.thien_seller_orders_quick,
+                        (dialog, which) -> openDetail(order.orderId))
+                .show();
+    }
+
+    private int labelForTarget(OrderStatus current, OrderStatus next) {
         switch (next) {
-            case DELIVERING: return R.string.thien_seller_orders_accept;
-            case PREPARING: return R.string.thien_seller_orders_start_preparing;
+            case PREPARING: return current == OrderStatus.PENDING
+                    ? R.string.thien_seller_orders_accept : R.string.thien_seller_orders_start_preparing;
             case READY: return R.string.thien_seller_orders_mark_ready;
             case COMPLETED: return R.string.thien_seller_orders_finish;
             default: return R.string.thien_seller_orders_confirm_yes;
@@ -150,7 +192,7 @@ public final class OrderManagementFragment extends Fragment {
 
     /** Navigate from Seller Orders to the shared read-only detail; never cache a stale order. */
     private void openDetail(String id) {
-        if (orders.getOrder(id) == null) {
+        if (orders.getShopOrder(RepositoryProvider.get(requireContext()).sellerShopId(), id) == null) {
             Toast.makeText(requireContext(), R.string.thien_seller_orders_not_found,
                     Toast.LENGTH_SHORT).show();
             refresh();

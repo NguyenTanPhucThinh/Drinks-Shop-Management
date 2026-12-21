@@ -12,11 +12,12 @@ public final class MockData {
     private MockData() { }
 
     public static final List<Category> CATEGORIES = Collections.unmodifiableList(Arrays.asList(
-            new Category("milk_tea", "Trà sữa"), new Category("fruit_tea", "Trà trái cây"),
-            new Category("coffee", "Cà phê")));
+            new Category("milk_tea", "Trà sữa", ShopMockData.SHOP.getId()),
+            new Category("fruit_tea", "Trà trái cây", ShopMockData.SHOP.getId()),
+            new Category("coffee", "Cà phê", ShopMockData.SHOP.getId())));
     public static final List<Topping> TOPPINGS = Collections.unmodifiableList(Arrays.asList(
-            new Topping("black_pearl", "Trân châu đen", 5000L),
-            new Topping("egg_pudding", "Pudding trứng", 7000L)));
+            new Topping("black_pearl", "Trân châu đen", 5000L, true, ShopMockData.SHOP.getId()),
+            new Topping("egg_pudding", "Pudding trứng", 7000L, true, ShopMockData.SHOP.getId())));
     public static final List<Product> PRODUCTS = Collections.unmodifiableList(Arrays.asList(
             new Product("milk_tea", "Trà sữa trân châu", 35000L, "home_milk_tea", "Trà sữa thơm béo cùng trân châu dai mềm.", "milk_tea"),
             new Product("matcha", "Matcha đá xay", 39000L, "home_matcha", "Matcha xanh mát, vị trà thanh dịu.", "milk_tea"),

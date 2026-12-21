@@ -16,6 +16,12 @@
             android:layout_weight="1" android:text="@string/thien_seller_product_title"
             android:textSize="20sp" android:textStyle="bold"
             android:textColor="@color/thien_seller_product_text"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_seller_categories"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/seller_categories_title"
+            android:textColor="@color/thien_seller_product_accent"/>
     </LinearLayout>
     <com.google.android.material.textfield.TextInputLayout
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"

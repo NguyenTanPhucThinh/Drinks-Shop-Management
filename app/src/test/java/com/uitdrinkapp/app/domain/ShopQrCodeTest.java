@@ -13,6 +13,12 @@ public class ShopQrCodeTest {
         assertEquals("TS-0123", code.getShopCode());
         assertEquals("05", code.getTableNumber());
     }
+    @Test public void tableCodeIsReadBackAsWritten() {
+        assertEquals("trasua://join?code=TS-0123&table=05", ShopQrCode.format("TS-0123", "05"));
+        ShopQrCode code = ShopQrCode.parse(ShopQrCode.format("TS-0123", "Lầu 2 & A+1"));
+        assertEquals("TS-0123", code.getShopCode());
+        assertEquals("Lầu 2 & A+1", code.getTableNumber());
+    }
     @Test public void unrelatedAndMalformedLinksAreNotFollowed() {
         assertNull(ShopQrCode.parse("https://example.com"));
         assertNull(ShopQrCode.parse("trasua://join?table=05"));

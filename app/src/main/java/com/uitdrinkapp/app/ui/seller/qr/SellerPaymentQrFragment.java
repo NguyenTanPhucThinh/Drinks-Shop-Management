@@ -19,7 +19,6 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.bumptech.glide.Glide;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.local.AppImageStorage;
-import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.PaymentQrProvider;
 import com.uitdrinkapp.app.data.model.ShopPaymentQR;
 import com.uitdrinkapp.app.data.repository.PaymentQrRepository;
@@ -111,7 +110,7 @@ public final class SellerPaymentQrFragment extends Fragment {
     }
 
     private void saveProvider(PaymentQrProvider provider) {
-        String shopId = ShopMockData.SHOP.getId();
+        String shopId = RepositoryProvider.get(requireContext()).sellerShopId();
         String draftUri = getDraftUri(provider);
         ShopPaymentQR existing = paymentQrRepository.getPaymentQr(shopId, provider);
         String imageToSave = draftUri != null ? draftUri
@@ -141,7 +140,7 @@ public final class SellerPaymentQrFragment extends Fragment {
                 .setNegativeButton(R.string.khang_banner_form_cancel, null)
                 .setPositiveButton(R.string.khang_qr_delete, (dialog, which) -> {
                     discardDraftFile(provider);
-                    paymentQrRepository.deletePaymentQr(ShopMockData.SHOP.getId(), provider);
+                    paymentQrRepository.deletePaymentQr(RepositoryProvider.get(requireContext()).sellerShopId(), provider);
                     renderProvider(provider);
                     Toast.makeText(requireContext(),
                             getString(R.string.khang_qr_deleted, providerTitle),
@@ -162,7 +161,7 @@ public final class SellerPaymentQrFragment extends Fragment {
         TextView pickButton = isMomo ? binding.btnMomoPickQr : binding.btnZalopayPickQr;
         TextView deleteButton = isMomo ? binding.btnMomoDeleteQr : binding.btnZalopayDeleteQr;
 
-        ShopPaymentQR saved = paymentQrRepository.getPaymentQr(ShopMockData.SHOP.getId(), provider);
+        ShopPaymentQR saved = paymentQrRepository.getPaymentQr(RepositoryProvider.get(requireContext()).sellerShopId(), provider);
         String draftUri = getDraftUri(provider);
         String displayUri = draftUri != null ? draftUri : (saved != null ? saved.getImageUrl() : null);
         boolean hasSaved = saved != null && AppImageStorage.isLocalImageAvailable(saved.getImageUrl());

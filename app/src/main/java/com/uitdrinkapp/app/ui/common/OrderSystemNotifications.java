@@ -85,8 +85,7 @@ public final class OrderSystemNotifications {
         final int body;
         switch (status) {
             case ACCEPTED: body = R.string.task03_notif_accepted; break;
-            case PREPARING:
-            case DELIVERING: body = R.string.task03_notif_preparing; break;
+            case PREPARING: body = R.string.task03_notif_preparing; break;
             case READY: body = R.string.task03_notif_ready; break;
             case COMPLETED: body = R.string.task03_notif_completed; break;
             case REJECTED: body = R.string.task03_notif_rejected; break;

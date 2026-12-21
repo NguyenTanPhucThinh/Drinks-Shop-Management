@@ -3,6 +3,7 @@ package com.uitdrinkapp.app.data.repository;
 import android.content.Context;
 import android.content.SharedPreferences;
 import com.uitdrinkapp.app.data.mock.MockData;
+import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.Category;
 import com.uitdrinkapp.app.data.model.Product;
 import com.uitdrinkapp.app.data.model.Size;
@@ -12,8 +13,10 @@ import com.uitdrinkapp.app.data.model.Topping;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -23,19 +26,35 @@ public final class LocalProductRepository implements ProductRepository {
     private static final String PREFS = "seller_product_catalog_v1";
     private static final String PRODUCTS = "products";
     private static final String TOPPINGS = "toppings";
+    private static final String CATEGORIES = "categories";
     private final SharedPreferences preferences;
+    /** Used until a category is saved. */
+    private final List<Category> startingCategories;
 
-    public LocalProductRepository(Context context) {
-        preferences = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    public LocalProductRepository(Context context) { this(context, PREFS, MockData.CATEGORIES); }
+
+    /** Package-private for tests with their own store and shops. */
+    LocalProductRepository(Context context, String prefsName, List<Category> startingCategories) {
+        preferences = context.getApplicationContext().getSharedPreferences(prefsName, Context.MODE_PRIVATE);
+        this.startingCategories = startingCategories;
     }
 
-    @Override public synchronized List<Product> getProducts() {
+    @Override public synchronized List<Product> getProducts(String shopId) {
         List<Product> visible = new ArrayList<>();
-        for (Product item : getAllProducts()) if (item.isVisible()) visible.add(item);
+        for (Product item : getAllProducts(shopId)) if (item.isVisible()) visible.add(item);
         return Collections.unmodifiableList(visible);
     }
 
-    @Override public synchronized List<Product> getAllProducts() {
+    @Override public synchronized List<Product> getAllProducts(String shopId) {
+        Set<String> categoryIds = new HashSet<>();
+        for (Category item : getCategories(shopId)) categoryIds.add(item.getId());
+        List<Product> result = new ArrayList<>();
+        for (Product item : readProducts()) if (categoryIds.contains(item.getCategoryId())) result.add(item);
+        return Collections.unmodifiableList(result);
+    }
+
+    /** Every product on this device, of any shop. */
+    private List<Product> readProducts() {
         if (!preferences.contains(PRODUCTS)) return Collections.unmodifiableList(new ArrayList<>(MockData.PRODUCTS));
         JSONArray data = parse(PRODUCTS);
         List<Product> result = new ArrayList<>();
@@ -52,24 +71,83 @@ public final class LocalProductRepository implements ProductRepository {
     }
     @Override public synchronized Product getProductForSeller(String id) {
         if (id == null) return null;
-        for (Product p : getAllProducts()) if (id.equals(p.getId())) return p;
+        for (Product p : readProducts()) if (id.equals(p.getId())) return p;
         return null;
     }
-    @Override public List<Category> getCategories() { return MockData.CATEGORIES; }
+    @Override public synchronized List<Category> getCategories(String shopId) {
+        List<Category> result = new ArrayList<>();
+        for (Category item : readCategories()) if (item.getShopId().equals(shopId)) result.add(item);
+        return Collections.unmodifiableList(result);
+    }
+    @Override public synchronized Category getCategory(String id) {
+        for (Category item : readCategories()) if (item.getId().equals(id)) return item;
+        return null;
+    }
+    private List<Category> readCategories() {
+        if (!preferences.contains(CATEGORIES)) return startingCategories;
+        JSONArray data = parse(CATEGORIES);
+        List<Category> result = new ArrayList<>();
+        for (int i = 0; i < data.length(); i++) {
+            JSONObject o = data.optJSONObject(i);
+            if (o != null) result.add(new Category(o.optString("id"), o.optString("name"), o.optString("shopId")));
+        }
+        return result;
+    }
+    @Override public synchronized void saveCategory(Category category) {
+        if (category.getId().isEmpty() || category.getShopId().isEmpty() || category.getName().trim().isEmpty())
+            throw new IllegalArgumentException("Category ID, shop and name are required");
+        List<Category> items = new ArrayList<>(readCategories());
+        int position = items.size();
+        for (int i = 0; i < items.size(); i++) {
+            Category item = items.get(i);
+            if (item.getId().equals(category.getId())) position = i;
+            else if (item.getShopId().equals(category.getShopId())
+                    && item.getName().equalsIgnoreCase(category.getName().trim()))
+                throw new IllegalArgumentException("The shop already has this category");
+        }
+        Category saved = new Category(category.getId(), category.getName().trim(), category.getShopId());
+        if (position == items.size()) items.add(saved); else items.set(position, saved);
+        saveCategories(items);
+    }
+    @Override public synchronized boolean deleteCategory(String id) {
+        // A product finds its shop through its category, so it would vanish with it.
+        for (Product item : readProducts()) if (item.getCategoryId().equals(id)) return false;
+        List<Category> items = new ArrayList<>(readCategories());
+        if (!items.removeIf(item -> item.getId().equals(id))) return false;
+        saveCategories(items);
+        return true;
+    }
+    private void saveCategories(List<Category> categories) {
+        JSONArray array = new JSONArray();
+        try {
+            for (Category item : categories) array.put(new JSONObject().put("id", item.getId())
+                    .put("name", item.getName()).put("shopId", item.getShopId()));
+        } catch (JSONException ex) { throw new IllegalStateException("Cannot save categories", ex); }
+        if (!preferences.edit().putString(CATEGORIES, array.toString()).commit())
+            throw new IllegalStateException("Cannot persist categories");
+    }
 
-    @Override public synchronized List<Topping> getToppings() {
+    @Override public synchronized List<Topping> getToppings(String shopId) {
         List<Topping> available = new ArrayList<>();
-        for (Topping item : getAllToppings()) if (item.isAvailable()) available.add(item);
+        for (Topping item : getAllToppings(shopId)) if (item.isAvailable()) available.add(item);
         return Collections.unmodifiableList(available);
     }
-    @Override public synchronized List<Topping> getAllToppings() {
+    @Override public synchronized List<Topping> getAllToppings(String shopId) {
+        List<Topping> result = new ArrayList<>();
+        for (Topping item : readToppings()) if (item.getShopId().equals(shopId)) result.add(item);
+        return Collections.unmodifiableList(result);
+    }
+    /** Every topping on this device, of any shop. */
+    private List<Topping> readToppings() {
         if (!preferences.contains(TOPPINGS)) return Collections.unmodifiableList(new ArrayList<>(MockData.TOPPINGS));
         JSONArray data = parse(TOPPINGS);
         List<Topping> result = new ArrayList<>();
         for (int i = 0; i < data.length(); i++) {
             JSONObject o = data.optJSONObject(i);
             if (o != null) result.add(new Topping(o.optString("id"), o.optString("name"),
-                    o.optLong("price"), o.optBoolean("available", true)));
+                    o.optLong("price"), o.optBoolean("available", true),
+                    // Toppings saved before shopId existed: this was the only shop then.
+                    o.optString("shopId", ShopMockData.SHOP.getId())));
         }
         return Collections.unmodifiableList(result);
     }
@@ -78,7 +156,7 @@ public final class LocalProductRepository implements ProductRepository {
         if (product == null || product.getId().trim().isEmpty()
                 || product.getName().trim().isEmpty())
             throw new IllegalArgumentException("Product ID and name are required");
-        List<Product> items = new ArrayList<>(getAllProducts());
+        List<Product> items = new ArrayList<>(readProducts());
         boolean replaced = false;
         for (int i = 0; i < items.size(); i++) {
             if (product.getId().equals(items.get(i).getId())) {
@@ -90,7 +168,7 @@ public final class LocalProductRepository implements ProductRepository {
     }
     @Override public synchronized boolean deleteProduct(String id) {
         if (id == null) return false;
-        List<Product> items = new ArrayList<>(getAllProducts());
+        List<Product> items = new ArrayList<>(readProducts());
         boolean changed = false;
         for (int i = items.size() - 1; i >= 0; i--) {
             if (id.equals(items.get(i).getId())) { items.remove(i); changed = true; }
@@ -100,9 +178,9 @@ public final class LocalProductRepository implements ProductRepository {
     }
     @Override public synchronized void saveTopping(Topping topping) {
         if (topping == null || topping.getId().trim().isEmpty()
-                || topping.getName().trim().isEmpty())
-            throw new IllegalArgumentException("Topping ID and name are required");
-        List<Topping> items = new ArrayList<>(getAllToppings());
+                || topping.getName().trim().isEmpty() || topping.getShopId().isEmpty())
+            throw new IllegalArgumentException("Topping ID, name and shop are required");
+        List<Topping> items = new ArrayList<>(readToppings());
         boolean replaced = false;
         for (int i = 0; i < items.size(); i++) {
             if (topping.getId().equals(items.get(i).getId())) {
@@ -114,7 +192,7 @@ public final class LocalProductRepository implements ProductRepository {
     }
     @Override public synchronized boolean deleteTopping(String id) {
         if (id == null) return false;
-        List<Topping> items = new ArrayList<>(getAllToppings());
+        List<Topping> items = new ArrayList<>(readToppings());
         boolean changed = false;
         for (int i = items.size() - 1; i >= 0; i--) {
             if (id.equals(items.get(i).getId())) { items.remove(i); changed = true; }
@@ -145,6 +223,7 @@ public final class LocalProductRepository implements ProductRepository {
                 JSONObject row = new JSONObject();
                 row.put("id", item.getId()); row.put("name", item.getName());
                 row.put("price", item.getPrice()); row.put("available", item.isAvailable());
+                row.put("shopId", item.getShopId());
                 array.put(row);
             }
         } catch (JSONException ex) { throw new IllegalStateException("Cannot save toppings", ex); }
@@ -156,7 +235,7 @@ public final class LocalProductRepository implements ProductRepository {
         row.put("id", item.getId()); row.put("name", item.getName());
         row.put("price", item.getPrice()); row.put("imageUrl", item.getImageUrl());
         row.put("description", item.getDescription()); row.put("categoryId", item.getCategoryId());
-        row.put("available", item.isAvailable()); row.put("visible", item.isVisible());
+        row.put("visible", item.isVisible());
         JSONObject sizes = new JSONObject();
         for (Map.Entry<Size, Long> entry : item.getSizePrices().entrySet())
             sizes.put(entry.getKey().name(), entry.getValue());
@@ -167,7 +246,6 @@ public final class LocalProductRepository implements ProductRepository {
         JSONArray sugarLevels = new JSONArray();
         for (SugarLevel s : item.getSugarLevels()) sugarLevels.put(s.name());
         row.put("sugarLevels", sugarLevels);
-        row.put("toppingIds", new JSONArray(item.getToppingIds()));
         return row;
     }
     private static Product productFromJson(JSONObject row) {
@@ -181,15 +259,12 @@ public final class LocalProductRepository implements ProductRepository {
         }
         List<Temperature> temperatures = enumList(row.optJSONArray("temperatures"), Temperature.class);
         List<SugarLevel> sugars = enumList(row.optJSONArray("sugarLevels"), SugarLevel.class);
-        List<String> toppingIds = new ArrayList<>();
-        JSONArray ids = row.optJSONArray("toppingIds");
-        if (ids != null) for (int i = 0; i < ids.length(); i++) toppingIds.add(ids.optString(i));
         return new Product(row.optString("id"), row.optString("name"), row.optLong("price"),
                 row.optString("imageUrl"), row.optString("description"),
                 migrateCategory(row.optString("categoryId"), row.optString("name")),
-                prices, temperatures, sugars, toppingIds,
-                row.optBoolean("available", row.optBoolean("inStock", true)),
-                row.optBoolean("visible", true));
+                prices, temperatures, sugars,
+                // Drinks used to have a separate stock switch; one saved as sold out is now hidden.
+                row.optBoolean("visible", true) && row.optBoolean("available", row.optBoolean("inStock", true)));
     }
     /** Danh mục cũ "tea" (Trà & trà sữa) đã tách thành Trà sữa / Trà trái cây. */
     private static String migrateCategory(String categoryId, String name) {

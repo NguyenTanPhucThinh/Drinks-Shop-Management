@@ -28,8 +28,8 @@ public final class FakeNotificationRepositoryTest {
     }
 
     @Test public void usableVouchersAppearOncePerBuyer() {
-        FakeNotificationRepository withVoucher = new FakeNotificationRepository(() ->
-                Collections.singletonList(new SellerVoucher("v1", "NEW", "Giảm tiền", "5000",
+        FakeNotificationRepository withVoucher = new FakeNotificationRepository((type, id) ->
+                Collections.singletonList(new SellerVoucher("v1", "abc", "NEW", "Giảm tiền", "5000",
                         "", "", "", "", "", true, false)));
         assertEquals(1, withVoucher.getUnreadCount(BUYER, "me"));
         withVoucher.markAllAsRead(BUYER, "me");

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/seller_background"
+    android:paddingHorizontal="@dimen/khang_page_padding_h">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/khang_header_height"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <ImageButton
+            android:id="@+id/btn_table_form_back"
+            android:layout_width="@dimen/khang_back_width"
+            android:layout_height="@dimen/khang_back_height"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/seller_back"
+            android:padding="@dimen/khang_back_padding"
+            android:src="@drawable/ic_back" />
+        <TextView
+            android:id="@+id/tv_table_form_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/table_create_title"
+            android:textColor="@color/seller_text_primary"
+            android:textSize="@dimen/khang_title_text"
+            android:textStyle="bold" />
+    </LinearLayout>
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/khang_section_margin_top"
+            android:paddingBottom="@dimen/khang_bottom_scroll_space">
+            <TextView
+                android:id="@+id/tv_table_form_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/khang_card_gap"
+                android:text="@string/table_create_subtitle"
+                android:textColor="@color/seller_text_secondary"
+                android:textSize="@dimen/khang_small_text" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_seller_surface_card"
+                android:padding="@dimen/khang_card_padding"
+                android:layout_marginBottom="@dimen/khang_card_gap">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/table_info"
+                    android:textColor="@color/seller_text_primary"
+                    android:textSize="@dimen/khang_section_text"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.Seller.FieldLabel"
+                    android:labelFor="@+id/et_seller_table_number"
+                    android:text="@string/table_number_label" />
+                <EditText
+                    android:id="@+id/et_seller_table_number"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/khang_input_height"
+                    style="@style/Widget.Seller.Input"
+                    android:hint="@string/table_number_hint"
+                    android:maxLength="10"
+                    android:textSize="@dimen/khang_body_text"
+                    android:imeOptions="actionNext"
+                    android:inputType="number" />
+                <TextView
+                    android:id="@+id/tv_table_number_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone"
+                    android:textColor="@color/seller_danger"
+                    android:textSize="@dimen/khang_small_text" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.Seller.FieldLabel"
+                    android:labelFor="@+id/et_seller_table_area"
+                    android:text="@string/table_area_label" />
+                <EditText
+                    android:id="@+id/et_seller_table_area"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/khang_input_height"
+                    style="@style/Widget.Seller.Input"
+                    android:hint="@string/table_area_hint"
+                    android:maxLength="40"
+                    android:textSize="@dimen/khang_body_text"
+                    android:imeOptions="actionDone"
+                    android:inputType="textCapSentences" />
+                <TextView
+                    android:id="@+id/tv_table_new_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/khang_card_gap"
+                    android:background="@drawable/bg_thien_mint"
+                    android:drawableStart="@drawable/ic_table_done"
+                    android:drawablePadding="@dimen/spacing_8"
+                    android:drawableTint="@color/thien_status_success_text"
+                    android:gravity="center_vertical"
+                    android:padding="@dimen/khang_input_padding_h"
+                    android:text="@string/table_new_is_available"
+                    android:textColor="@color/thien_status_success_text"
+                    android:textSize="@dimen/khang_small_text" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:id="@+id/btn_table_form_cancel"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/khang_primary_button_height"
+                    android:background="@drawable/bg_seller_outline_button"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_weight="1"
+                    android:text="@string/table_cancel"
+                    android:textColor="@color/seller_nav_active"
+                    android:textSize="@dimen/khang_button_text"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/btn_table_form_save"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/khang_primary_button_height"
+                    android:background="@drawable/bg_seller_primary_button"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/spacing_8"
+                    android:text="@string/table_create_save"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/khang_button_text"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

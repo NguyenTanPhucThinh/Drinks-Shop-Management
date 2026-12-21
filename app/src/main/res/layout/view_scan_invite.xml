@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingVertical="@dimen/spacing_24">
+
+    <ImageView
+        android:layout_width="@dimen/home_scan_icon"
+        android:layout_height="@dimen/home_scan_icon"
+        android:src="@drawable/ic_scan"
+        app:tint="@color/home_green"
+        android:importantForAccessibility="no"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_16"
+        android:gravity="center"
+        android:text="@string/scan_invite_title"
+        android:textAppearance="@style/TextAppearance.Drink.Section"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_8"
+        android:gravity="center"
+        android:text="@string/scan_invite_message"
+        android:textAppearance="@style/TextAppearance.Drink.Muted"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_invite_scan"
+        style="@style/Widget.Drink.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_24"
+        android:text="@string/thien_table_required_scan"/>
+</LinearLayout>

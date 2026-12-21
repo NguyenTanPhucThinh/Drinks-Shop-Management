@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payment_status_unknown">Không rõ</string>
+    <string name="payment_status_unpaid">Chưa xác nhận</string>
+    <string name="payment_status_paid">Đã trả</string>
+    <string name="payment_status_refunded">Đã hoàn tiền</string>
+    <string name="payment_method_and_status">%1$s · %2$s</string>
+    <string name="payment_mark_paid">Đã nhận tiền</string>
+    <string name="payment_mark_refunded">Đã hoàn tiền</string>
+    <string name="payment_confirm_paid">Bạn đã nhận đủ %2$s của đơn #%1$s? Xác nhận rồi thì không đổi lại được.</string>
+    <string name="payment_confirm_refunded">Bạn đã trả lại %2$s cho khách của đơn #%1$s? Xác nhận rồi thì không đổi lại được.</string>
+    <string name="payment_accept_body">Đơn #%1$s · %2$s · %3$s\nBạn đã nhận được tiền chưa?</string>
+    <string name="payment_accept_paid">Đã nhận tiền, nhận đơn</string>
+    <string name="payment_accept_later">Nhận đơn, thu sau</string>
+    <string name="payment_updated">Đã cập nhật thanh toán</string>
+    <string name="payment_refund_title">Cần hoàn tiền cho khách</string>
+    <string name="payment_refund_body">Đơn #%1$s đã trả %2$s. Hãy trả lại tiền cho khách, rồi bấm “Đã hoàn tiền” trong chi tiết đơn.</string>
+    <string name="payment_buyer_cancel_hint">Nếu bạn đã chuyển tiền, hãy liên hệ quán để được hoàn lại.</string>
+</resources>

@@ -8,16 +8,20 @@ import com.uitdrinkapp.app.data.repository.OrderRepository;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Builds seller reports from the same fake orders and reviews used by buyer history/review. */
 public final class SellerReportService {
     private final OrderRepository orders;
+    private final String shopId;
 
-    public SellerReportService(OrderRepository orders) {
+    public SellerReportService(OrderRepository orders, String shopId) {
         this.orders = orders;
+        this.shopId = shopId;
     }
 
     public Report getReport(int period) {
@@ -57,7 +61,7 @@ public final class SellerReportService {
         long revenue = 0;
         long previousRevenue = 0;
 
-        for (Order order : orders.getOrders()) {
+        for (Order order : orders.getShopOrders(shopId)) {
             if (order.status != OrderStatus.COMPLETED) continue;
             if (order.createdAt >= previousStart.getTimeInMillis()
                     && order.createdAt < start.getTimeInMillis()) {
@@ -93,14 +97,19 @@ public final class SellerReportService {
 
             Review review = orders.getReview(order.orderId);
             if (review == null) continue;
-            String productKey = review.productId.isEmpty() ? review.productName : review.productId;
-            ProductRating rating = ratings.get(productKey);
-            if (rating == null) {
-                rating = new ProductRating(review.productId, review.productName);
-                ratings.put(productKey, rating);
+            // The review is for the whole order, so every drink in it gets the order's stars, once per order.
+            Set<String> counted = new HashSet<>();
+            for (OrderItem item : order.items) {
+                String key = item.productId.isEmpty() ? item.productName : item.productId;
+                if (!counted.add(key)) continue;
+                ProductRating rating = ratings.get(key);
+                if (rating == null) {
+                    rating = new ProductRating(item.productId, item.productName);
+                    ratings.put(key, rating);
+                }
+                rating.count++;
+                rating.ratingTotal += review.rating;
             }
-            rating.count++;
-            rating.ratingTotal += review.rating;
         }
 
         long max = 0;

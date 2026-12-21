@@ -40,6 +40,40 @@
             android:textSize="@dimen/text_28"
             android:textStyle="bold" />
 
+        <!-- Role Selector Switch (Buyer / Seller) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_role_selector_container"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/btn_register_role_buyer"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_role_selected_green"
+                android:gravity="center"
+                android:text="@string/vy_role_buyer"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_register_role_seller"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:gravity="center"
+                android:text="@string/vy_role_seller"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <!-- 1. Email Field -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/til_register_email"

@@ -6,8 +6,7 @@
     <string name="thien_seller_product_count">Hiển thị %1$d / %2$d sản phẩm</string>
     <string name="thien_seller_product_price">Từ %1$sđ</string>
     <string name="thien_seller_product_image">Ảnh đồ uống</string>
-    <string name="thien_seller_product_available">Còn hàng</string>
-    <string name="thien_seller_product_out_of_stock">Hết hàng</string>
+    <string name="thien_seller_product_visible">Đang hiển thị</string>
     <string name="thien_seller_product_hidden">Đang ẩn</string>
     <string name="thien_seller_product_edit">Sửa</string>
     <string name="thien_seller_product_delete">Xóa</string>
@@ -18,4 +17,15 @@
     <string name="thien_seller_product_cancel">Hủy</string>
     <string name="thien_seller_product_delete_confirm">Xóa sản phẩm</string>
     <string name="thien_seller_product_delete_failed">Không xóa được sản phẩm. Hãy tải lại danh sách.</string>
+    <string name="seller_categories_title">Danh mục</string>
+    <string name="seller_categories_empty">Quán chưa có danh mục. Cần ít nhất một danh mục để thêm món.</string>
+    <string name="seller_categories_close">Đóng</string>
+    <string name="seller_category_add">Thêm danh mục</string>
+    <string name="seller_category_edit">Sửa danh mục</string>
+    <string name="seller_category_name">Tên danh mục</string>
+    <string name="seller_category_save">Lưu</string>
+    <string name="seller_category_delete">Xóa</string>
+    <string name="seller_category_invalid">Nhập tên chưa có trong danh mục của quán.</string>
+    <string name="seller_category_in_use">Danh mục còn món, kể cả món đang ẩn. Chuyển hoặc xóa các món đó trước.</string>
+    <string name="seller_category_first">Tạo danh mục trước khi thêm món</string>
 </resources>

@@ -12,7 +12,7 @@ public class SellerProductUiPolicyTest {
     private final Product coffee = new Product("coffee", "Cà phê muối", 39000, "", "", "coffee");
     private final java.util.List<Product> products = Arrays.asList(tea, coffee);
     private final java.util.List<Category> categories = Arrays.asList(
-            new Category("tea", "Trà sữa"), new Category("coffee", "Cà phê"));
+            new Category("tea", "Trà sữa", "abc"), new Category("coffee", "Cà phê", "abc"));
     @Test public void allListsEverything() {
         assertEquals(2, SellerProductUiPolicy.filter(products,categories,"","").size());
     }

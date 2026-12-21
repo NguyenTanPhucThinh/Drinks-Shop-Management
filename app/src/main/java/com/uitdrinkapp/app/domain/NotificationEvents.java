@@ -4,6 +4,7 @@ import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.SellerVoucher;
 import java.text.ParseException;
@@ -37,13 +38,15 @@ public final class NotificationEvents {
     public static Notification orderCancelledByBuyer(Order order, String sellerId, long now) {
         return toSeller("order-" + order.orderId + "-buyer-cancelled", sellerId,
                 Notification.Category.ORDER, Notification.Type.ORDER_STATUS_CHANGED,
-                "Khách đã hủy đơn #" + order.orderId, "Đơn bị hủy khi đang chờ xác nhận", now,
+                "Khách đã hủy đơn #" + order.orderId,
+                order.paymentStatus != PaymentStatus.PAID ? "Đơn bị hủy khi đang chờ xác nhận"
+                        : String.format(new Locale("vi", "VN"),
+                                "Đơn đã trả tiền, hãy hoàn lại %,dđ cho khách", order.totalAmount()), now,
                 order.orderId);
     }
 
     public static Notification reviewReceived(Review review, String sellerId) {
-        String body = !review.comment.trim().isEmpty() ? review.comment.trim()
-                : !review.productName.isEmpty() ? review.productName : "Đơn #" + review.orderId;
+        String body = !review.comment.trim().isEmpty() ? review.comment.trim() : "Đơn #" + review.orderId;
         // Opens the order, which is where the seller reads the full review.
         return toSeller("review-" + review.orderId, sellerId, Notification.Category.SYSTEM,
                 Notification.Type.REVIEW_RECEIVED, "Khách đánh giá " + review.rating + " sao", body,
@@ -56,8 +59,7 @@ public final class NotificationEvents {
         String title;
         switch (status) {
             case ACCEPTED: title = "Đơn #" + orderId + " đã được tiếp nhận"; break;
-            case PREPARING:
-            case DELIVERING: title = "Đơn #" + orderId + " đang được pha chế"; break;
+            case PREPARING: title = "Đơn #" + orderId + " đang được pha chế"; break;
             case READY: title = "Đơn #" + orderId + " đã sẵn sàng"; break;
             case COMPLETED: title = "Đơn #" + orderId + " đã hoàn thành"; break;
             case REJECTED: title = "Đơn #" + orderId + " đã bị từ chối"; break;

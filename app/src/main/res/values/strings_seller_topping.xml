@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="topping_manage_title">Quản lý topping</string>
+    <string name="topping_manage_subtitle">Tạo và chỉnh sửa topping</string>
+    <string name="topping_list_title">Danh sách topping</string>
+    <string name="topping_count">%1$d topping</string>
+    <string name="topping_add">+ Tạo topping</string>
+    <string name="topping_edit">Sửa</string>
+    <string name="topping_edit_description">Sửa topping %1$s</string>
+    <string name="topping_price">%1$s đ</string>
+    <string name="topping_in_stock">Còn hàng</string>
+    <string name="topping_sold_out">Hết hàng</string>
+    <string name="topping_switch_description">Còn hàng: %1$s</string>
+    <string name="topping_empty_title">Quán chưa có topping nào</string>
+    <string name="topping_empty_message">Tạo topping đầu tiên để khách chọn thêm khi đặt món.</string>
+
+    <string name="topping_create_title">Tạo topping</string>
+    <string name="topping_create_subtitle">Thêm topping mới vào danh sách của quán.</string>
+    <string name="topping_create_save">Lưu topping</string>
+    <string name="topping_edit_title">Sửa topping</string>
+    <string name="topping_edit_subtitle">Cập nhật tên và giá bán của topping.</string>
+    <string name="topping_edit_save">Lưu thay đổi</string>
+    <string name="topping_info">Thông tin topping</string>
+    <string name="topping_name_label">Tên topping *</string>
+    <string name="topping_name_hint">Nhập tên topping</string>
+    <string name="topping_price_label">Giá bán *</string>
+    <string name="topping_price_hint">Ví dụ: 5.000</string>
+    <string name="topping_currency">đ</string>
+    <string name="topping_cancel">Hủy</string>
+    <string name="topping_name_error">Vui lòng nhập tên topping.</string>
+    <string name="topping_price_error">Nhập giá từ 0 đến 999.999.999 đ, ví dụ 5.000.</string>
+    <string name="topping_save_failed">Không lưu được topping. Vui lòng thử lại.</string>
+</resources>

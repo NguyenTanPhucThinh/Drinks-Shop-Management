@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/seller_background"
+    android:paddingHorizontal="@dimen/khang_page_padding_h">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/khang_header_height"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <ImageButton
+            android:id="@+id/btn_topping_form_back"
+            android:layout_width="@dimen/khang_back_width"
+            android:layout_height="@dimen/khang_back_height"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/seller_back"
+            android:padding="@dimen/khang_back_padding"
+            android:src="@drawable/ic_back" />
+        <TextView
+            android:id="@+id/tv_topping_form_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/topping_create_title"
+            android:textColor="@color/seller_text_primary"
+            android:textSize="@dimen/khang_title_text"
+            android:textStyle="bold" />
+    </LinearLayout>
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/khang_section_margin_top"
+            android:paddingBottom="@dimen/khang_bottom_scroll_space">
+            <TextView
+                android:id="@+id/tv_topping_form_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/khang_card_gap"
+                android:text="@string/topping_create_subtitle"
+                android:textColor="@color/seller_text_secondary"
+                android:textSize="@dimen/khang_small_text" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_seller_surface_card"
+                android:padding="@dimen/khang_card_padding"
+                android:layout_marginBottom="@dimen/khang_card_gap">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/topping_info"
+                    android:textColor="@color/seller_text_primary"
+                    android:textSize="@dimen/khang_section_text"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.Seller.FieldLabel"
+                    android:labelFor="@+id/et_topping_name"
+                    android:text="@string/topping_name_label" />
+                <EditText
+                    android:id="@+id/et_topping_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/khang_input_height"
+                    style="@style/Widget.Seller.Input"
+                    android:hint="@string/topping_name_hint"
+                    android:maxLength="40"
+                    android:textSize="@dimen/khang_body_text"
+                    android:imeOptions="actionNext"
+                    android:inputType="textCapSentences" />
+                <TextView
+                    android:id="@+id/tv_topping_name_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone"
+                    android:textColor="@color/seller_danger"
+                    android:textSize="@dimen/khang_small_text" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.Seller.FieldLabel"
+                    android:labelFor="@+id/et_topping_price"
+                    android:text="@string/topping_price_label" />
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+                    <EditText
+                        android:id="@+id/et_topping_price"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/khang_input_height"
+                        style="@style/Widget.Seller.Input"
+                        android:digits="0123456789."
+                        android:hint="@string/topping_price_hint"
+                        android:maxLength="11"
+                        android:paddingEnd="32dp"
+                        android:textSize="@dimen/khang_body_text"
+                        android:imeOptions="actionDone"
+                        android:inputType="number" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end|center_vertical"
+                        android:layout_marginEnd="@dimen/spacing_12"
+                        android:importantForAccessibility="no"
+                        android:text="@string/topping_currency"
+                        android:textColor="@color/seller_text_secondary"
+                        android:textSize="@dimen/khang_body_text" />
+                </FrameLayout>
+                <TextView
+                    android:id="@+id/tv_topping_price_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone"
+                    android:textColor="@color/seller_danger"
+                    android:textSize="@dimen/khang_small_text" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:id="@+id/btn_topping_form_cancel"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/khang_primary_button_height"
+                    android:background="@drawable/bg_seller_outline_button"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_weight="1"
+                    android:text="@string/topping_cancel"
+                    android:textColor="@color/seller_nav_active"
+                    android:textSize="@dimen/khang_button_text"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/btn_topping_form_save"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/khang_primary_button_height"
+                    android:background="@drawable/bg_seller_primary_button"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/spacing_8"
+                    android:text="@string/topping_create_save"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/khang_button_text"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

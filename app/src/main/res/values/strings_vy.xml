@@ -22,7 +22,7 @@
     <string name="vy_go_register">Chưa có tài khoản? Tạo tại đây</string>
     <string name="vy_go_login">Đã có tài khoản? Đăng nhập</string>
     <string name="vy_login_hint_demo">Tài khoản thử: demo@uit.edu.vn / 123456</string>
-    <string name="vy_login_hint_seller_demo">Tài khoản thử: seller@uit.edu.vn / 123456</string>
+    <string name="vy_login_hint_seller_demo">Tài khoản thử: seller@uit.edu.vn hoặc seller2@uit.edu.vn / 123456</string>
     <string name="vy_seller_subtitle">Dành cho chủ quán &amp; nhân viên</string>
     <string name="vy_role_buyer">Người mua</string>
     <string name="vy_role_seller">Người bán</string>
@@ -32,8 +32,11 @@
     <string name="vy_error_email">Email không hợp lệ</string>
     <string name="vy_error_password_short">Mật khẩu tối thiểu 6 ký tự</string>
     <string name="vy_error_password_mismatch">Mật khẩu nhập lại không khớp</string>
-    <string name="vy_error_login_failed">Sai email hoặc mật khẩu</string>
-    <string name="vy_error_email_exists">Email đã được đăng ký</string>
+    <string name="vy_error_login_failed_buyer">Sai email hoặc mật khẩu của tài khoản Người mua. Nếu chưa có, hãy đăng ký; được dùng cùng email với tài khoản Người bán.</string>
+    <string name="vy_error_login_failed_seller">Sai email hoặc mật khẩu của tài khoản Người bán. Nếu chưa có, hãy đăng ký; được dùng cùng email với tài khoản Người mua.</string>
+    <string name="vy_error_email_exists_buyer">Email này đã có tài khoản Người mua</string>
+    <string name="vy_error_email_exists_seller">Email này đã có tài khoản Người bán</string>
+    <string name="seller_new_shop_name">Quán của %1$s</string>
     <string name="vy_profile_title">Hồ sơ cá nhân</string>
     <string name="vy_btn_save">Lưu thay đổi</string>
     <string name="vy_btn_logout">Đăng xuất</string>

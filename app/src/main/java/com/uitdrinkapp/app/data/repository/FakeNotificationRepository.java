@@ -12,28 +12,28 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.function.BiFunction;
 
 public final class FakeNotificationRepository implements NotificationRepository {
-    public static final String DEMO_SELLER_ID = "seller-demo";
     private final List<Notification> notifications = new ArrayList<>();
 
     private static final String KEY = "notifications";
     /** Null keeps everything in memory (JVM tests). */
     private final SharedPreferences prefs;
-    private final Supplier<List<SellerVoucher>> vouchers;
+    private final BiFunction<Notification.RecipientType, String, List<SellerVoucher>> vouchers;
 
     public FakeNotificationRepository() {
-        this(Collections::emptyList);
+        this((recipientType, recipientId) -> Collections.emptyList());
     }
 
-    FakeNotificationRepository(Supplier<List<SellerVoucher>> vouchers) {
+    FakeNotificationRepository(
+            BiFunction<Notification.RecipientType, String, List<SellerVoucher>> vouchers) {
         this.prefs = null;
         this.vouchers = vouchers;
     }
 
     FakeNotificationRepository(Context context, String prefsName,
-            Supplier<List<SellerVoucher>> vouchers) {
+            BiFunction<Notification.RecipientType, String, List<SellerVoucher>> vouchers) {
         this.prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE);
         this.vouchers = vouchers;
         try {
@@ -66,8 +66,8 @@ public final class FakeNotificationRepository implements NotificationRepository 
     /** Nothing runs in the background, so voucher notices are created when the bell is read. */
     private void addVoucherNotices(Notification.RecipientType recipientType, String recipientId) {
         if (recipientId == null || recipientId.isEmpty()) return;
-        for (Notification notice : NotificationEvents.vouchers(vouchers.get(), recipientType,
-                recipientId, System.currentTimeMillis())) {
+        for (Notification notice : NotificationEvents.vouchers(
+                vouchers.apply(recipientType, recipientId), recipientType, recipientId, System.currentTimeMillis())) {
             add(notice);
         }
     }

@@ -32,7 +32,7 @@ public final class StatisticFragment extends Fragment {
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         reportService = new SellerReportService(
-                RepositoryProvider.get(requireContext()).orders());
+                RepositoryProvider.get(requireContext()).orders(), RepositoryProvider.get(requireContext()).sellerShopId());
         binding.btnSellerStatisticBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         TextView[] chips = {binding.chipStatWeek, binding.chipStatMonth, binding.chipStatYear};
         for (int i = 0; i < chips.length; i++) {

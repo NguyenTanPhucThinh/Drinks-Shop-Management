@@ -88,7 +88,7 @@
             android:layout_width="@dimen/home_zero"
             android:layout_height="@dimen/button_height"
             android:layout_marginStart="@dimen/spacing_4"
-            android:layout_weight="1.4"
+            android:layout_weight="2"
             android:insetTop="@dimen/home_zero"
             android:insetBottom="@dimen/home_zero"
             android:text="@string/khang_checkout_qr_confirm"

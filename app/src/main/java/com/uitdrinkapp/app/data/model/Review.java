@@ -11,8 +11,6 @@ import java.util.UUID;
 public final class Review {
     public final String reviewId;
     public final String orderId;
-    public final String productId;
-    public final String productName;
     public final String customerName;
     public final int rating;
     public final List<String> tags;
@@ -20,19 +18,17 @@ public final class Review {
     public final List<String> imageUris;
     public final long createdAt;
 
-    public Review(String orderId, String productId, String productName, String customerName,
+    /** A review is for the whole order, not for one of its drinks. */
+    public Review(String orderId, String customerName,
                   int rating, List<String> tags, String comment, List<String> imageUris) {
-        this(UUID.randomUUID().toString(), orderId, productId, productName, customerName,
+        this(UUID.randomUUID().toString(), orderId, customerName,
                 rating, tags, comment, imageUris, System.currentTimeMillis());
     }
 
-    private Review(String reviewId, String orderId, String productId, String productName,
-                   String customerName, int rating, List<String> tags, String comment,
+    private Review(String reviewId, String orderId, String customerName, int rating, List<String> tags, String comment,
                    List<String> imageUris, long createdAt) {
         this.reviewId = reviewId == null || reviewId.isEmpty() ? UUID.randomUUID().toString() : reviewId;
         this.orderId = orderId == null ? "" : orderId;
-        this.productId = productId == null ? "" : productId;
-        this.productName = productName == null ? "" : productName;
         this.customerName = customerName == null ? "" : customerName;
         this.rating = Math.max(0, Math.min(5, rating));
         this.tags = Collections.unmodifiableList(tags == null ? new ArrayList<>() : new ArrayList<>(tags));
@@ -46,8 +42,6 @@ public final class Review {
         JSONObject value = new JSONObject();
         value.put("reviewId", reviewId);
         value.put("orderId", orderId);
-        value.put("productId", productId);
-        value.put("productName", productName);
         value.put("customerName", customerName);
         value.put("rating", rating);
         value.put("tags", new JSONArray(tags));
@@ -55,11 +49,6 @@ public final class Review {
         value.put("imageUris", new JSONArray(imageUris));
         value.put("createdAt", createdAt);
         return value;
-    }
-
-    public Review withProduct(String id, String name) {
-        return new Review(reviewId, orderId, id, name, customerName, rating, tags,
-                comment, imageUris, createdAt);
     }
 
     public static Review fromJson(JSONObject value) {
@@ -71,9 +60,8 @@ public final class Review {
         }
         String orderId = value.optString("orderId");
         String reviewId = value.optString("reviewId", "review-" + orderId);
-        return new Review(reviewId, orderId,
-                value.optString("productId"), value.optString("productName"),
-                value.optString("customerName"), value.optInt("rating", value.optInt("stars")),
+        // Older reviews also saved productId and productName of the first drink; they are ignored.
+        return new Review(reviewId, orderId, value.optString("customerName"), value.optInt("rating", value.optInt("stars")),
                 tags, value.optString("comment", value.optString("note")), imageUris,
                 value.optLong("createdAt", System.currentTimeMillis()));
     }

@@ -39,6 +39,7 @@ public final class OrderItem {
     public final int sugarPercent;
     public final int icePercent;
     public final Temperature temperature;
+    /** Only set on old orders; now kept on the order itself. */
     public final FulfillmentMethod fulfillmentMethod;
     public final List<Topping> toppings;
     public final int quantity;
@@ -59,10 +60,9 @@ public final class OrderItem {
 
     public OrderItem(String lineId, String productId, String productName, long basePrice,
                      String size, int sugarPercent, int icePercent, List<Topping> toppings,
-                     int quantity, long unitPriceAtPurchase, Temperature temperature,
-                     FulfillmentMethod fulfillmentMethod) {
+                     int quantity, long unitPriceAtPurchase, Temperature temperature) {
         this(lineId, productId, productName, basePrice, size, sugarPercent, icePercent,
-                toppings, quantity, Long.valueOf(unitPriceAtPurchase), temperature, fulfillmentMethod);
+                toppings, quantity, Long.valueOf(unitPriceAtPurchase), temperature, null);
     }
 
     private OrderItem(String lineId, String productId, String productName, long basePrice,
@@ -101,7 +101,7 @@ public final class OrderItem {
 
     public OrderItem copy() {
         return new OrderItem(lineId, productId, productName, basePrice,
-                size, sugarPercent, icePercent, toppings, quantity, unitPrice, temperature, fulfillmentMethod);
+                size, sugarPercent, icePercent, toppings, quantity, Long.valueOf(unitPrice), temperature, fulfillmentMethod);
     }
 
     JSONObject toJson() throws JSONException {
@@ -141,7 +141,7 @@ public final class OrderItem {
                 readEnum(FulfillmentMethod.class, value.optString("fulfillmentMethod")));
     }
 
-    private static <E extends Enum<E>> E readEnum(Class<E> type, String value) {
+    static <E extends Enum<E>> E readEnum(Class<E> type, String value) {
         try { return Enum.valueOf(type, value); }
         catch (IllegalArgumentException ignored) { return null; }
     }

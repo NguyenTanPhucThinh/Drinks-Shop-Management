@@ -3,6 +3,7 @@ package com.uitdrinkapp.app.domain;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.SellerVoucher;
 import java.text.SimpleDateFormat;
@@ -24,7 +25,7 @@ public final class NotificationEventsTest {
     }
 
     private SellerVoucher voucher(String id, String start, String expiry, boolean active) {
-        return new SellerVoucher(id, id.toUpperCase(Locale.ROOT), "Giảm tiền", "5000", "", "",
+        return new SellerVoucher(id, "abc", id.toUpperCase(Locale.ROOT), "Giảm tiền", "5000", "", "",
                 start, expiry, "", active, false);
     }
 
@@ -47,8 +48,15 @@ public final class NotificationEventsTest {
         assertTrue(placed.body.contains("Bàn 05"));
     }
 
+    @Test public void cancellingAPaidOrderTellsTheSellerHowMuchToReturn() {
+        Order paid = order();
+        assertFalse(NotificationEvents.orderCancelledByBuyer(paid, "seller", now).body.contains("hoàn"));
+        paid.paymentStatus = PaymentStatus.PAID;
+        assertTrue(NotificationEvents.orderCancelledByBuyer(paid, "seller", now).body.contains("50.000đ"));
+    }
+
     @Test public void reviewGoesToSellerSystemTabAndOpensTheOrder() {
-        Review review = new Review("DH1", "p", "Trà", "An", 4, Collections.emptyList(), "Ngon",
+        Review review = new Review("DH1", "An", 4, Collections.emptyList(), "Ngon",
                 Collections.emptyList());
         Notification n = NotificationEvents.reviewReceived(review, "seller");
         assertEquals(Notification.Category.SYSTEM, n.category);

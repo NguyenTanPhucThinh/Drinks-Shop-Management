@@ -30,7 +30,7 @@ public final class ShopContactTest {
     }
 
     private FakeShopRepository repository() {
-        return new FakeShopRepository(context, testPrefs, () -> OWNER);
+        return new FakeShopRepository(context, testPrefs, id -> id.equals(OWNER.id) ? OWNER : null);
     }
 
     @Test public void contactComesFromTheOwnerAccountUntilTheShopIsSaved() {
@@ -40,10 +40,29 @@ public final class ShopContactTest {
     }
 
     @Test public void savedContactSurvivesANewRepository() {
-        repository().updateShopInfo("Quán", "Địa chỉ", "07:00 - 22:00",
+        repository().updateShopInfo("abc", "Quán", "Địa chỉ", "07:00 - 22:00",
                 " 0123456789 ", " hello@shop.test ");
         Shop shop = repository().findById("abc");
         assertEquals("0123456789", shop.getPhone());
         assertEquals("hello@shop.test", shop.getEmail());
+    }
+
+    @Test public void aRegisteredSellerGetsOneEmptyShopWithItsOwnCode() {
+        Shop shop = repository().createShop("seller-new", "Quán của Lan");
+        assertEquals(shop.getId(), repository().createShop("seller-new", "Tên khác").getId());
+        assertEquals(shop.getId(), repository().findByCode(shop.getCode()).getId());
+        assertEquals("Quán của Lan", repository().findByOwner("seller-new").getName());
+        assertNotEquals(shop.getCode(), repository().createShop("seller-other", "Quán khác").getCode());
+        assertEquals("abc", repository().createShop(OWNER.id, "Tên khác").getId());
+    }
+
+    @Test public void eachShopKeepsItsOwnDetails() {
+        FakeShopRepository shops = repository();
+        shops.updateShopInfo("xyz", "Quán hai", "Địa chỉ hai", "08:00 - 20:00", "0900000002", "");
+        assertEquals("Quán hai", shops.findByOwner("seller-demo-2").getName());
+        assertEquals("Quán hai", shops.findByCode("TS-0456").getName());
+        assertEquals("Quán Trà Sữa ABC", shops.findByOwner(OWNER.id).getName());
+        assertEquals("0987654321", shops.findById("abc").getPhone());
+        assertNull(shops.findByOwner("buyer-demo"));
     }
 }

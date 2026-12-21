@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.main;
 
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -15,13 +16,14 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
+import com.uitdrinkapp.app.MainActivity;
 import com.uitdrinkapp.app.R;
+import com.uitdrinkapp.app.data.model.User;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.ActivitySellerMainBinding;
 import com.uitdrinkapp.app.databinding.ItemSellerNavBinding;
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-import com.uitdrinkapp.app.utils.ThemeManager;
 
 /** Seller shell. Feature screens keep their own layouts and stable destination IDs. */
 public final class SellerMainActivity extends AppCompatActivity {
@@ -32,8 +34,16 @@ public final class SellerMainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeManager.applyTheme(this);
         super.onCreate(savedInstanceState);
+        RepositoryProvider repositories = RepositoryProvider.get(this);
+        User currentUser = repositories.auth().getCurrentUser();
+        if (currentUser == null || currentUser.role != User.Role.SELLER) {
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+            return;
+        }
+        // Every seller screen needs a shop, so a seller who has just registered gets one here.
+        repositories.shops().createShop(currentUser.id, getString(R.string.seller_new_shop_name, currentUser.fullName));
         EdgeToEdge.enable(this);
         binding = ActivitySellerMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -164,6 +174,11 @@ public final class SellerMainActivity extends AppCompatActivity {
                 || destination == R.id.sellerVouchersFragment
                 || destination == R.id.sellerVoucherFormFragment
                 || destination == R.id.sellerBannerFragment
+                || destination == R.id.sellerTablesFragment
+                || destination == R.id.sellerTableFormFragment
+                || destination == R.id.sellerTableDetailFragment
+                || destination == R.id.sellerToppingsFragment
+                || destination == R.id.sellerToppingFormFragment
                 || destination == R.id.sellerPaymentQrFragment) {
             return R.id.sellerOtherFeaturesFragment;
         }

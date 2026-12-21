@@ -7,7 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** Pure, testable filter used by Seller screen 17; includes hidden/out-of-stock products. */
+/** Pure, testable filter used by Seller screen 17; includes hidden products. */
 public final class SellerProductUiPolicy {
     public static final String ALL = "";
     private SellerProductUiPolicy() { }

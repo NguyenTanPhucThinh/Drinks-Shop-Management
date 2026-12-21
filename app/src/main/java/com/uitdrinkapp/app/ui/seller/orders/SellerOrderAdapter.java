@@ -11,7 +11,10 @@ import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.databinding.ItemThienSellerOrderBinding;
+import com.uitdrinkapp.app.domain.OrderTransitions;
+import com.uitdrinkapp.app.ui.customer.order.OrderUiFormat;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -22,23 +25,27 @@ import java.util.Locale;
 /** Renders Seller screen 15 cards from shared Order snapshots; no Seller-only storage. */
 public final class SellerOrderAdapter extends RecyclerView.Adapter<SellerOrderAdapter.Holder> {
     public interface TransitionListener { void onTransition(String orderId, OrderStatus next); }
+    public interface PaymentListener { void onPayment(String orderId); }
     public interface QuickViewListener { void onQuickView(String orderId); }
     private static final Locale VI = Locale.forLanguageTag("vi-VN");
 
     private final List<Order> items = new ArrayList<>();
     private final TransitionListener transitions;
+    private final PaymentListener payments;
     private final QuickViewListener quickView;
     private final boolean showActions;
 
-    public SellerOrderAdapter(TransitionListener transitions, QuickViewListener quickView) {
-        this(transitions, quickView, true);
+    /** Read-only cards. */
+    public SellerOrderAdapter(QuickViewListener quickView) {
+        this(null, null, quickView);
     }
 
-    public SellerOrderAdapter(TransitionListener transitions, QuickViewListener quickView,
-            boolean showActions) {
+    public SellerOrderAdapter(TransitionListener transitions, PaymentListener payments,
+            QuickViewListener quickView) {
         this.transitions = transitions;
+        this.payments = payments;
         this.quickView = quickView;
-        this.showActions = showActions;
+        this.showActions = transitions != null;
     }
 
     public void submit(List<Order> value) {
@@ -101,19 +108,37 @@ public final class SellerOrderAdapter extends RecyclerView.Adapter<SellerOrderAd
         b.tvThienSellerOrderTotal.setText(b.getRoot().getContext().getString(
                 R.string.thien_seller_orders_money,
                 NumberFormat.getIntegerInstance(VI).format(order.totalAmount())));
+        b.tvThienSellerOrderPayment.setText(OrderUiFormat.payment(b.getRoot().getContext(), order));
+        b.tvThienSellerOrderPayment.setTextColor(ContextCompat.getColor(b.getRoot().getContext(),
+                order.paymentStatus == PaymentStatus.PAID ? R.color.thien_seller_orders_status_success_text
+                        : order.paymentStatus == PaymentStatus.UNPAID
+                        ? R.color.thien_seller_orders_status_new_text : R.color.thien_seller_orders_muted));
         b.btnThienSellerOrderQuickView.setOnClickListener(v -> quickView.onQuickView(order.orderId));
         b.getRoot().setOnClickListener(v -> quickView.onQuickView(order.orderId));
 
-        OrderStatus primary = SellerOrderUiPolicy.primaryNext(order.status);
+        OrderStatus primary = SellerOrderUiPolicy.primaryNext(order);
         OrderStatus secondary = SellerOrderUiPolicy.secondaryNext(order.status);
-        b.llThienSellerOrderActions.setVisibility(!showActions || primary == null && secondary == null
+        PaymentStatus payment = OrderTransitions.nextPayment(order);
+        // The payment step takes the main button when the order cannot move on without it.
+        boolean paymentFirst = primary == null && payment != null;
+        boolean paymentExtra = showActions && primary != null && payment != null;
+        b.btnThienSellerOrderPayment.setVisibility(paymentExtra ? View.VISIBLE : View.GONE);
+        if (paymentExtra) b.btnThienSellerOrderPayment.setText(PaymentConfirmDialog.label(payment));
+        b.btnThienSellerOrderPayment.setOnClickListener(!paymentExtra ? null
+                : v -> payments.onPayment(order.orderId));
+        b.llThienSellerOrderActions.setVisibility(!showActions
+                || primary == null && secondary == null && payment == null
                 ? View.GONE : View.VISIBLE);
-        b.btnThienSellerOrderPrimary.setVisibility(primary == null ? View.GONE : View.VISIBLE);
+        b.btnThienSellerOrderPrimary.setVisibility(
+                primary == null && !paymentFirst ? View.GONE : View.VISIBLE);
         b.btnThienSellerOrderSecondary.setVisibility(secondary == null ? View.GONE : View.VISIBLE);
         if (primary != null) {
             b.btnThienSellerOrderPrimary.setText(actionLabel(order.status, primary));
             b.btnThienSellerOrderPrimary.setOnClickListener(v ->
                     transitions.onTransition(order.orderId, primary));
+        } else if (paymentFirst) {
+            b.btnThienSellerOrderPrimary.setText(PaymentConfirmDialog.label(payment));
+            b.btnThienSellerOrderPrimary.setOnClickListener(v -> payments.onPayment(order.orderId));
         } else b.btnThienSellerOrderPrimary.setOnClickListener(null);
         if (secondary != null) {
             b.btnThienSellerOrderSecondary.setText(actionLabel(order.status, secondary));
@@ -126,8 +151,8 @@ public final class SellerOrderAdapter extends RecyclerView.Adapter<SellerOrderAd
         if (target == OrderStatus.CANCELLED) return current == OrderStatus.PENDING
                 ? R.string.thien_seller_orders_reject : R.string.thien_seller_orders_cancel;
         switch (target) {
-            case DELIVERING: return R.string.thien_seller_orders_accept;
-            case PREPARING: return R.string.thien_seller_orders_start_preparing;
+            case PREPARING: return current == OrderStatus.PENDING
+                    ? R.string.thien_seller_orders_accept : R.string.thien_seller_orders_start_preparing;
             case READY: return R.string.thien_seller_orders_mark_ready;
             case COMPLETED: return R.string.thien_seller_orders_finish;
             default: return R.string.thien_seller_orders_accept;
@@ -141,7 +166,6 @@ public final class SellerOrderAdapter extends RecyclerView.Adapter<SellerOrderAd
             case ACCEPTED: return R.string.thien_seller_orders_status_accepted;
             case PREPARING: return R.string.thien_seller_orders_status_preparing;
             case READY: return R.string.thien_seller_orders_status_ready;
-            case DELIVERING: return R.string.thien_seller_orders_status_preparing;
             case COMPLETED: return R.string.thien_seller_orders_status_completed;
             case CANCELLED: return R.string.thien_seller_orders_status_cancelled;
             case REJECTED: return R.string.thien_seller_orders_status_rejected;

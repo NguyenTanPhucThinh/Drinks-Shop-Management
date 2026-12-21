@@ -6,8 +6,8 @@ import android.view.View;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
-import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Temperature;
+import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.BuyerOrderRepository;
 import com.uitdrinkapp.app.data.model.CartLine;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
@@ -34,7 +34,8 @@ public class ProductDetailTest {
     @Before public void loginBuyer() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertNotNull("Buyer demo login failed", RepositoryProvider.get(context)
-                .auth().login("demo@uit.edu.vn", "123456"));
+                .auth().login("demo@uit.edu.vn", "123456", User.Role.BUYER));
+        TestTables.sitAt(context, "05");
         cart = RepositoryProvider.get(context).orders();
     }
 
@@ -52,7 +53,6 @@ public class ProductDetailTest {
             onView(withId(R.id.btn_detail_buy)).check(matches(withText("Đặt ngay · 104.000đ")));
             onView(withId(R.id.chip_hot)).perform(scrollTo(), click());
             onView(withId(R.id.chip_sugar_30)).perform(scrollTo(), click());
-            onView(withId(R.id.chip_takeaway)).perform(scrollTo(), click());
             scenario.recreate();
             onView(withId(R.id.btn_detail_buy)).check(matches(withText("Đặt ngay · 104.000đ")));
             onView(withText("Pudding trứng")).check(matches(isChecked()));
@@ -60,7 +60,6 @@ public class ProductDetailTest {
             onView(withId(R.id.chip_size_m)).check(matches(isChecked()));
             onView(withId(R.id.chip_hot)).check(matches(isChecked()));
             onView(withId(R.id.chip_sugar_30)).check(matches(isChecked()));
-            onView(withId(R.id.chip_takeaway)).check(matches(isChecked()));
 
             // The success path pops the detail fragment and dismisses its Snackbar.
             // Verify the persistent cart and the automatic return to Home instead.
@@ -102,7 +101,6 @@ public class ProductDetailTest {
                 || line.sugar != CartLine.Level.P30
                 || line.temperature != Temperature.HOT
                 || line.ice != CartLine.Level.P0
-                || line.fulfillmentMethod != FulfillmentMethod.TAKEAWAY
                 || line.unitPrice() != 52_000L
                 || line.toppings.size() != 2) return false;
         boolean pearl = false, pudding = false;

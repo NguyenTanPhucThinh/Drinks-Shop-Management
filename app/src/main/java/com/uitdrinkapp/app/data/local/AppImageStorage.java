@@ -8,11 +8,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.Locale;
+import java.util.UUID;
 
 /** Copies user-picked images into app-private internal storage for durable restarts. */
 public final class AppImageStorage {
     public static final String FOLDER_BANNERS = "banners";
     public static final String FOLDER_PAYMENT_QR = "payment_qr";
+    public static final String FOLDER_REVIEWS = "reviews";
     private static final int BUFFER_SIZE = 8192;
 
     private AppImageStorage() { }
@@ -29,7 +31,9 @@ public final class AppImageStorage {
         }
         String extension = resolveExtension(appContext.getContentResolver().getType(sourceUri));
         String safePrefix = (filePrefix == null || filePrefix.trim().isEmpty()) ? "img" : filePrefix.trim();
-        File destination = new File(directory, safePrefix + "_" + System.currentTimeMillis() + extension);
+        // Several images picked at once are copied within the same millisecond.
+        File destination = new File(directory, safePrefix + "_" + System.currentTimeMillis() + "_"
+                + UUID.randomUUID().toString().substring(0, 8) + extension);
 
         try (InputStream input = appContext.getContentResolver().openInputStream(sourceUri);
              FileOutputStream output = new FileOutputStream(destination)) {

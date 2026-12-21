@@ -1,6 +1,7 @@
 package com.uitdrinkapp.app.data.repository;
 
 import com.uitdrinkapp.app.data.model.CartLine;
+import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
 import com.uitdrinkapp.app.data.model.Review;
@@ -8,33 +9,33 @@ import java.util.List;
 
 /** Giỏ hàng và đơn hàng phía người mua. */
 public interface BuyerOrderRepository extends OrderRepository {
+    /** Orders placed by the signed-in account; empty when signed out. */
+    List<Order> getMyOrders();
+    /** Null when the order does not exist or belongs to another account. */
+    Order getMyOrder(String orderId);
+    /** Each account has its own cart. */
     List<CartLine> getCart();
-    /** Chỉ các món có trạng thái hiển thị; hiện dùng catalog mock thay DB. */
-    List<CartLine> getAvailableProducts();
     void clearCart();
     void addToCart(CartLine line);
     void updateQuantity(String lineId, int quantity);
     void removeFromCart(String lineId);
     long getSubtotal();
     long calculateDiscount(String voucherCode, long subtotal);
+    /**
+     * The total to pay. Throws IllegalStateException, with the reason to show, when the cart
+     * cannot be ordered as it is or the chosen voucher gives it no discount.
+     */
+    long checkOrder(String voucherCode);
     Order placeOrder(String voucherCode);
     /** Places an order with the authenticated Buyer and selected Checkout payment method. */
     Order placeOrder(String voucherCode, String customerName, PaymentMethod paymentMethod);
-    /** Optional metadata for future Buyer profile/payment integration; existing call unchanged. */
-    Order placeOrder(String voucherCode, String tableNumber, String customerName,
-                     PaymentMethod paymentMethod);
-    /** Optional Task 03 metadata; legacy implementations still compile. */
-    default Order placeOrderWithDetails(String voucherCode, String customerName,
-                                        PaymentMethod paymentMethod, String customerPhone, String note) {
-        if ((customerPhone != null && !customerPhone.trim().isEmpty())
-                || (note != null && !note.trim().isEmpty())) {
-            throw new IllegalStateException("Order metadata is not supported by this repository");
-        }
-        return placeOrder(voucherCode, customerName, paymentMethod);
-    }
+    /** The whole order has one pickup method. */
+    Order placeOrderWithDetails(String voucherCode, String customerName, PaymentMethod paymentMethod,
+                                FulfillmentMethod fulfillmentMethod, String customerPhone, String note);
+    /** Same, after the buyer was shown a QR for {@code shownTotal}: refused when the total is no longer that. */
+    Order placeOrderWithDetails(String voucherCode, String customerName, PaymentMethod paymentMethod,
+                                FulfillmentMethod fulfillmentMethod, String customerPhone, String note,
+                                Long shownTotal);
     boolean cancelOrder(String orderId);
-    boolean simulateComplete(String orderId);
-    /** Chỉ repository demo được phép đặt lại trạng thái; remote mặc định không hỗ trợ. */
-    default boolean resetDemoOrder(String orderId) { return false; }
     void submitReview(Review review);
 }

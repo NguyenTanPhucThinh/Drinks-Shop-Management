@@ -13,7 +13,6 @@ public final class DrinkSelection {
     private Size size = Size.S;
     private SugarLevel sugar = SugarLevel.P50;
     private Temperature temperature = Temperature.ICED;
-    private FulfillmentMethod fulfillment = FulfillmentMethod.AT_COUNTER;
     private final List<Topping> toppings = new ArrayList<>();
     public DrinkSelection(Product product) { this.product = product; }
     public int getQuantity() { return quantity; }
@@ -24,8 +23,6 @@ public final class DrinkSelection {
     public void setSugar(SugarLevel sugar) { this.sugar = sugar; }
     public Temperature getTemperature() { return temperature; }
     public void setTemperature(Temperature temperature) { this.temperature = temperature; }
-    public FulfillmentMethod getFulfillment() { return fulfillment; }
-    public void setFulfillment(FulfillmentMethod fulfillment) { this.fulfillment = fulfillment; }
     public List<Topping> getToppings() { return Collections.unmodifiableList(toppings); }
     public boolean hasTopping(String id) {
         for (Topping topping : toppings) if (topping.getId().equals(id)) return true;

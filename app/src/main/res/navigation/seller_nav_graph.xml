@@ -80,6 +80,38 @@
         android:name="com.uitdrinkapp.app.ui.seller.banner.SellerBannerFragment"
         android:label="@string/khang_banner_screen_title" />
     <fragment
+        android:id="@+id/sellerTablesFragment"
+        android:name="com.uitdrinkapp.app.ui.seller.table.SellerTablesFragment"
+        android:label="@string/table_manage_title" />
+    <fragment
+        android:id="@+id/sellerTableFormFragment"
+        android:name="com.uitdrinkapp.app.ui.seller.table.SellerTableFormFragment"
+        android:label="@string/table_info">
+        <argument
+            android:name="table_id"
+            app:argType="string"
+            android:defaultValue="" />
+    </fragment>
+    <fragment
+        android:id="@+id/sellerTableDetailFragment"
+        android:name="com.uitdrinkapp.app.ui.seller.table.SellerTableDetailFragment"
+        android:label="@string/table_detail_title">
+        <argument android:name="table_id" app:argType="string" />
+    </fragment>
+    <fragment
+        android:id="@+id/sellerToppingsFragment"
+        android:name="com.uitdrinkapp.app.ui.seller.topping.SellerToppingsFragment"
+        android:label="@string/topping_manage_title" />
+    <fragment
+        android:id="@+id/sellerToppingFormFragment"
+        android:name="com.uitdrinkapp.app.ui.seller.topping.SellerToppingFormFragment"
+        android:label="@string/topping_info">
+        <argument
+            android:name="topping_id"
+            app:argType="string"
+            android:defaultValue="" />
+    </fragment>
+    <fragment
         android:id="@+id/sellerPaymentQrFragment"
         android:name="com.uitdrinkapp.app.ui.seller.qr.SellerPaymentQrFragment"
         android:label="@string/khang_qr_screen_title" />

@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,7 +23,7 @@ import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
 
 public class LoginFragment extends Fragment {
     private FragmentLoginBinding binding;
-    private boolean isSeller = false;
+    private boolean isSellerMode = false;
 
     @Nullable
     @Override
@@ -42,6 +41,8 @@ public class LoginFragment extends Fragment {
         // Role switch listeners
         binding.btnRoleBuyer.setOnClickListener(v -> setSellerMode(false));
         binding.btnRoleSeller.setOnClickListener(v -> setSellerMode(true));
+        // Coming back from the register screen rebuilds the view with the buyer tab selected.
+        if (isSellerMode) setSellerMode(true);
 
         binding.btnLogin.setOnClickListener(clicked -> {
             CharSequence emailValue = binding.etLoginEmail.getText();
@@ -64,14 +65,14 @@ public class LoginFragment extends Fragment {
             }
             if (!valid) return;
 
-            User user = auth.login(email, password);
-            if (user == null) {
-                binding.tilLoginPassword.setError(getString(R.string.vy_error_login_failed));
+            User.Role role = isSellerMode ? User.Role.SELLER : User.Role.BUYER;
+            if (auth.login(email, password, role) == null) {
+                binding.tilLoginPassword.setError(getString(isSellerMode
+                        ? R.string.vy_error_login_failed_seller : R.string.vy_error_login_failed_buyer));
                 return;
             }
 
-            // Route based on role
-            if (isSeller || user.role == User.Role.SELLER) {
+            if (isSellerMode) {
                 startActivity(new Intent(requireContext(), SellerMainActivity.class));
                 requireActivity().finish();
                 return;
@@ -92,7 +93,7 @@ public class LoginFragment extends Fragment {
     }
 
     private void setSellerMode(boolean seller) {
-        isSeller = seller;
+        this.isSellerMode = seller;
         int colorPrimary = seller ? Color.parseColor("#D94A00") : getResources().getColor(R.color.home_green);
 
         if (seller) {

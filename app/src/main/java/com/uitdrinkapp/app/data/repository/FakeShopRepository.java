@@ -5,7 +5,15 @@ import android.content.SharedPreferences;
 import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.User;
-import java.util.function.Supplier;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public final class FakeShopRepository implements ShopRepository {
     private static final String PREFS = "vy_shop_store";
@@ -15,47 +23,99 @@ public final class FakeShopRepository implements ShopRepository {
     private static final String KEY_DESCRIPTION = "shop_description";
     private static final String KEY_PHONE = "shop_phone";
     private static final String KEY_EMAIL = "shop_email";
+    private static final String KEY_CREATED = "created_shops";
     private final SharedPreferences prefs;
 
-    /** Account whose phone and email stand in until the shop saves its own. */
-    private final Supplier<User> owner;
+    /** Finds the owner, whose phone and email stand in until the shop saves its own. */
+    private final Function<String, User> owners;
 
     public FakeShopRepository() {
         this.prefs = null;
-        this.owner = () -> null;
+        this.owners = id -> null;
     }
 
-    public FakeShopRepository(Context context, Supplier<User> owner) {
-        this(context, PREFS, owner);
+    public FakeShopRepository(Context context, Function<String, User> owners) {
+        this(context, PREFS, owners);
     }
 
-    FakeShopRepository(Context context, String prefsName, Supplier<User> owner) {
+    FakeShopRepository(Context context, String prefsName, Function<String, User> owners) {
         this.prefs = context.getApplicationContext().getSharedPreferences(prefsName, Context.MODE_PRIVATE);
-        this.owner = owner;
+        this.owners = owners;
     }
 
-    private Shop getShop() {
-        String name = prefs != null ? prefs.getString(KEY_NAME, ShopMockData.SHOP.getName()) : ShopMockData.SHOP.getName();
-        String address = prefs != null ? prefs.getString(KEY_ADDRESS, "12 Võ Văn Ngân, Thủ Đức, TP.HCM") : "12 Võ Văn Ngân, Thủ Đức, TP.HCM";
-        String hours = prefs != null ? prefs.getString(KEY_HOURS, "07:00 - 22:00") : "07:00 - 22:00";
-        String description = prefs != null ? prefs.getString(KEY_DESCRIPTION, ShopMockData.SHOP.getDescription()) : ShopMockData.SHOP.getDescription();
-        User account = owner.get();
-        String ownerPhone = account == null ? "" : account.phone;
-        String ownerEmail = account == null ? "" : account.email;
-        String phone = prefs != null ? prefs.getString(KEY_PHONE, ownerPhone) : ownerPhone;
-        String email = prefs != null ? prefs.getString(KEY_EMAIL, ownerEmail) : ownerEmail;
-        return new Shop(ShopMockData.SHOP.getId(), ShopMockData.SHOP.getCode(), name, address, hours,
-                description, phone, email);
+    /** The shop with what its owner has saved over the starting details. */
+    private Shop withSavedInfo(Shop shop) {
+        User owner = owners.apply(shop.getOwnerId());
+        return new Shop(shop.getId(), shop.getOwnerId(), shop.getCode(),
+                saved(shop, KEY_NAME, shop.getName()),
+                saved(shop, KEY_ADDRESS, shop.getAddress()),
+                saved(shop, KEY_HOURS, shop.getHours()),
+                saved(shop, KEY_DESCRIPTION, shop.getDescription()),
+                saved(shop, KEY_PHONE, owner == null ? "" : owner.phone),
+                saved(shop, KEY_EMAIL, owner == null ? "" : owner.email));
+    }
+
+    private String saved(Shop shop, String name, String fallback) {
+        return prefs == null ? fallback : prefs.getString(key(shop.getId(), name), fallback);
+    }
+
+    /** The first shop keeps the keys it was saved under when it was the only one. */
+    private static String key(String shopId, String name) {
+        return ShopMockData.SHOP.getId().equals(shopId) ? name : shopId + "_" + name;
     }
 
     @Override
     public Shop findByCode(String code) {
-        return ShopMockData.SHOP.getCode().equals(code) ? getShop() : null;
+        for (Shop shop : shops()) if (shop.getCode().equals(code)) return withSavedInfo(shop);
+        return null;
     }
 
     @Override
     public Shop findById(String id) {
-        return ShopMockData.SHOP.getId().equals(id) ? getShop() : null;
+        for (Shop shop : shops()) if (shop.getId().equals(id)) return withSavedInfo(shop);
+        return null;
+    }
+
+    @Override
+    public Shop findByOwner(String ownerId) {
+        for (Shop shop : shops()) if (shop.getOwnerId().equals(ownerId)) return withSavedInfo(shop);
+        return null;
+    }
+
+    /** The shops built into the app and those opened by registered sellers. */
+    private List<Shop> shops() {
+        List<Shop> result = new ArrayList<>(ShopMockData.SHOPS);
+        if (prefs == null) return result; // Also keeps org.json, a stub in local unit tests, out of the way.
+        JSONArray created = created();
+        for (int i = 0; i < created.length(); i++) {
+            JSONObject value = created.optJSONObject(i);
+            if (value != null) result.add(new Shop(value.optString("id"), value.optString("ownerId"),
+                    value.optString("code"), value.optString("name"), "", "07:00 - 22:00"));
+        }
+        return result;
+    }
+
+    private JSONArray created() {
+        try { return new JSONArray(prefs.getString(KEY_CREATED, "[]")); }
+        catch (JSONException exception) { return new JSONArray(); }
+    }
+
+    @Override
+    public synchronized Shop createShop(String ownerId, String name) {
+        Shop existing = findByOwner(ownerId);
+        if (existing != null) return existing;
+        String code;
+        do code = String.format(Locale.ROOT, "TS-%04d", ThreadLocalRandom.current().nextInt(10_000));
+        while (findByCode(code) != null);
+        JSONObject value = new JSONObject();
+        try {
+            value.put("id", "shop-" + UUID.randomUUID());
+            value.put("ownerId", ownerId);
+            value.put("code", code);
+            value.put("name", name);
+        } catch (JSONException exception) { throw new IllegalStateException(exception); }
+        prefs.edit().putString(KEY_CREATED, created().put(value).toString()).apply();
+        return findByOwner(ownerId);
     }
 
     @Override
@@ -69,14 +129,14 @@ public final class FakeShopRepository implements ShopRepository {
     }
 
     @Override
-    public void updateShopInfo(String name, String address, String hours, String phone, String email) {
+    public void updateShopInfo(String shopId, String name, String address, String hours, String phone, String email) {
         if (prefs != null) {
             prefs.edit()
-                    .putString(KEY_NAME, name.trim())
-                    .putString(KEY_ADDRESS, address.trim())
-                    .putString(KEY_HOURS, hours.trim())
-                    .putString(KEY_PHONE, phone.trim())
-                    .putString(KEY_EMAIL, email.trim())
+                    .putString(key(shopId, KEY_NAME), name.trim())
+                    .putString(key(shopId, KEY_ADDRESS), address.trim())
+                    .putString(key(shopId, KEY_HOURS), hours.trim())
+                    .putString(key(shopId, KEY_PHONE), phone.trim())
+                    .putString(key(shopId, KEY_EMAIL), email.trim())
                     .apply();
         }
     }

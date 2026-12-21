@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="thien_review_image_height">160dp</dimen>
+    <dimen name="thien_review_photo_size">88dp</dimen>
 </resources>

@@ -55,7 +55,8 @@ public final class SellerVouchersFragment extends Fragment {
         binding.chipVoucherRunning.setTextColor(showExpired ? idle : active);
         binding.chipVoucherExpired.setTextColor(showExpired ? active : idle);
         binding.llSellerVoucherCards.removeAllViews();
-        List<SellerVoucher> all = RepositoryProvider.get(requireContext()).sellerVouchers().getAll();
+        RepositoryProvider repositories = RepositoryProvider.get(requireContext());
+        List<SellerVoucher> all = repositories.sellerVouchers().getAll(repositories.sellerShopId());
         int count = 0;
         for (SellerVoucher voucher : all) {
             if (voucher.expired != showExpired) continue;
