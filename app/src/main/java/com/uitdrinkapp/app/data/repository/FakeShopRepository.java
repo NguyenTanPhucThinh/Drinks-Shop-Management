@@ -85,6 +85,7 @@ public final class FakeShopRepository implements ShopRepository {
     /** The shops built into the app and those opened by registered sellers. */
     private List<Shop> shops() {
         List<Shop> result = new ArrayList<>(ShopMockData.SHOPS);
+        if (prefs == null) return result; // Also keeps org.json, a stub in local unit tests, out of the way.
         JSONArray created = created();
         for (int i = 0; i < created.length(); i++) {
             JSONObject value = created.optJSONObject(i);
@@ -95,7 +96,6 @@ public final class FakeShopRepository implements ShopRepository {
     }
 
     private JSONArray created() {
-        if (prefs == null) return new JSONArray();
         try { return new JSONArray(prefs.getString(KEY_CREATED, "[]")); }
         catch (JSONException exception) { return new JSONArray(); }
     }
