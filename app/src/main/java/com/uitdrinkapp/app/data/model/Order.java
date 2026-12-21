@@ -28,6 +28,7 @@ public final class Order {
     public final long discount;
     public final String voucherCode;
     public OrderStatus status;
+    public PaymentStatus paymentStatus;
 
     public Order(String orderId, long createdAt, String tableNumber, List<OrderItem> items,
                  long subtotal, long discount, String voucherCode, OrderStatus status) {
@@ -54,14 +55,14 @@ public final class Order {
                  String customerName, PaymentMethod paymentMethod, boolean isDemo,
                  String customerPhone, String note) {
         this(orderId, createdAt, tableNumber, items, subtotal, discount, voucherCode, status,
-                customerName, paymentMethod, isDemo, customerPhone, note, "", "", null);
+                customerName, paymentMethod, isDemo, customerPhone, note, "", "", null, PaymentStatus.UNKNOWN);
     }
 
     public Order(String orderId, long createdAt, String tableNumber, List<OrderItem> items,
                  long subtotal, long discount, String voucherCode, OrderStatus status,
                  String customerName, PaymentMethod paymentMethod, boolean isDemo,
                  String customerPhone, String note, String customerId, String shopId,
-                 FulfillmentMethod fulfillmentMethod) {
+                 FulfillmentMethod fulfillmentMethod, PaymentStatus paymentStatus) {
         this.orderId = orderId == null ? "" : orderId;
         this.createdAt = createdAt;
         this.tableNumber = tableNumber == null ? "" : tableNumber;
@@ -81,6 +82,7 @@ public final class Order {
         this.discount = Math.max(0L, discount);
         this.voucherCode = voucherCode == null ? "" : voucherCode;
         this.status = status == null ? OrderStatus.PENDING : status;
+        this.paymentStatus = paymentStatus == null ? PaymentStatus.UNKNOWN : paymentStatus;
     }
 
     public long totalAmount() { return Math.max(0L, subtotal - discount); }
@@ -102,6 +104,7 @@ public final class Order {
         value.put("discount", discount);
         value.put("voucherCode", voucherCode);
         value.put("status", status.name());
+        value.put("paymentStatus", paymentStatus.name());
         JSONArray itemValues = new JSONArray();
         for (OrderItem item : items) itemValues.put(item.toJson());
         value.put("items", itemValues);
@@ -131,37 +134,38 @@ public final class Order {
                 value.optBoolean("isDemo", false), value.optString("customerPhone", ""),
                 value.optString("note", ""), value.optString("customerId", ""),
                 value.optString("shopId", ""),
-                OrderItem.readEnum(FulfillmentMethod.class, value.optString("fulfillmentMethod")));
+                OrderItem.readEnum(FulfillmentMethod.class, value.optString("fulfillmentMethod")),
+                OrderItem.readEnum(PaymentStatus.class, value.optString("paymentStatus")));
     }
 
 
     public Order withCustomerName(String name) {
         return new Order(orderId, createdAt, tableNumber, items, subtotal, discount,
                 voucherCode, status, name, paymentMethod, isDemo, customerPhone, note, customerId, shopId,
-                fulfillmentMethod);
+                fulfillmentMethod, paymentStatus);
     }
 
     public Order withCustomerId(String id) {
         return new Order(orderId, createdAt, tableNumber, items, subtotal, discount,
                 voucherCode, status, customerName, paymentMethod, isDemo, customerPhone, note, id, shopId,
-                fulfillmentMethod);
+                fulfillmentMethod, paymentStatus);
     }
 
     public Order withShopId(String id) {
         return new Order(orderId, createdAt, tableNumber, items, subtotal, discount,
                 voucherCode, status, customerName, paymentMethod, isDemo, customerPhone, note, customerId, id,
-                fulfillmentMethod);
+                fulfillmentMethod, paymentStatus);
     }
 
     public Order withCreatedAt(long timestamp) {
         return new Order(orderId, timestamp, tableNumber, items, subtotal, discount,
                 voucherCode, status, customerName, paymentMethod, isDemo, customerPhone, note, customerId, shopId,
-                fulfillmentMethod);
+                fulfillmentMethod, paymentStatus);
     }
 
     public Order withDemo(boolean demo) {
         return new Order(orderId, createdAt, tableNumber, items, subtotal, discount,
                 voucherCode, status, customerName, paymentMethod, demo, customerPhone, note, customerId, shopId,
-                fulfillmentMethod);
+                fulfillmentMethod, paymentStatus);
     }
 }

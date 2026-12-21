@@ -8,6 +8,7 @@ public interface SellerVoucherRepository {
     List<SellerVoucher> getAll(String shopId);
     List<SellerVoucher> getActive(String shopId);
     SellerVoucher getById(String id);
+    /** Throws IllegalArgumentException when another voucher of the shop already uses the code. */
     SellerVoucher save(String shopId, String id, String code, String type, String value,
             String minimumOrder, String maximumDiscount, String startDate, String expiryDate,
             String terms, boolean active);

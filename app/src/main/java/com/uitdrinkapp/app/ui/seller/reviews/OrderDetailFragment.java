@@ -15,23 +15,26 @@ import com.uitdrinkapp.app.ui.common.ReviewPhotos;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
-import com.uitdrinkapp.app.data.model.PaymentMethod;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.Temperature;
 import com.uitdrinkapp.app.data.repository.OrderRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerOrderDetailBinding;
 import com.uitdrinkapp.app.databinding.ItemSellerOrderDetailProductBinding;
+import com.uitdrinkapp.app.domain.OrderTransitions;
 import com.uitdrinkapp.app.ui.customer.order.OrderUiFormat;
+import com.uitdrinkapp.app.ui.seller.orders.PaymentConfirmDialog;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 /**
- * Task02 GD03: Seller read-only order detail and review screen.
+ * Task02 GD03: Seller order detail and review screen.
  * Open with argument "order_id" from Seller Order/Notification/History/Home.
- * Reads existing SharedPreferences-backed OrderRepository; never mutates orders/reviews.
+ * Reads existing SharedPreferences-backed OrderRepository;
+ * the only change it makes is the payment status.
  */
 public final class OrderDetailFragment extends Fragment {
     public static final String ARG_ORDER_ID = "order_id";
@@ -55,6 +58,8 @@ public final class OrderDetailFragment extends Fragment {
         orderId = getArguments() == null ? null : getArguments().getString(ARG_ORDER_ID);
         binding.btnSellerDetailBack.setOnClickListener(clicked ->
                 NavHostFragment.findNavController(this).popBackStack());
+        binding.btnSellerDetailPayment.setOnClickListener(clicked ->
+                PaymentConfirmDialog.show(requireContext(), orderId, this::render));
         render();
     }
 
@@ -83,7 +88,10 @@ public final class OrderDetailFragment extends Fragment {
         binding.tvSellerDetailTable.setText(order.tableNumber == null || order.tableNumber.trim().isEmpty()
                 ? getString(R.string.thien_seller_detail_no_table)
                 : getString(R.string.thien_seller_detail_table_number, order.tableNumber));
-        binding.tvSellerDetailPayment.setText(paymentLabel(order.paymentMethod));
+        binding.tvSellerDetailPayment.setText(OrderUiFormat.payment(requireContext(), order));
+        PaymentStatus nextPayment = OrderTransitions.nextPayment(order);
+        binding.btnSellerDetailPayment.setVisibility(nextPayment == null ? View.GONE : View.VISIBLE);
+        if (nextPayment != null) binding.btnSellerDetailPayment.setText(PaymentConfirmDialog.label(nextPayment));
         binding.tvSellerDetailFulfillment.setText(OrderUiFormat.fulfillment(requireContext(), order));
         showStatus(order.status);
 
@@ -235,16 +243,6 @@ public final class OrderDetailFragment extends Fragment {
         if (hasComment) binding.tvSellerDetailReviewComment.setText(review.comment);
         ReviewPhotos.show(binding.hsvSellerDetailReviewImages, binding.llSellerDetailReviewImages,
                 review.imageUris, null);
-    }
-
-    private String paymentLabel(@Nullable PaymentMethod payment) {
-        if (payment == null) return getString(R.string.thien_seller_detail_payment_unknown);
-        switch (payment) {
-            case CASH: return getString(R.string.thien_seller_detail_payment_cash);
-            case TRANSFER: return getString(R.string.thien_seller_detail_payment_transfer);
-            case EWALLET: return getString(R.string.thien_seller_detail_payment_wallet);
-            default: return getString(R.string.thien_seller_detail_payment_unknown);
-        }
     }
 
     private String displayValue(@Nullable String value) {

@@ -4,6 +4,7 @@ import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.SellerVoucher;
 import java.text.ParseException;
@@ -37,7 +38,10 @@ public final class NotificationEvents {
     public static Notification orderCancelledByBuyer(Order order, String sellerId, long now) {
         return toSeller("order-" + order.orderId + "-buyer-cancelled", sellerId,
                 Notification.Category.ORDER, Notification.Type.ORDER_STATUS_CHANGED,
-                "Khách đã hủy đơn #" + order.orderId, "Đơn bị hủy khi đang chờ xác nhận", now,
+                "Khách đã hủy đơn #" + order.orderId,
+                order.paymentStatus != PaymentStatus.PAID ? "Đơn bị hủy khi đang chờ xác nhận"
+                        : String.format(new Locale("vi", "VN"),
+                                "Đơn đã trả tiền, hãy hoàn lại %,dđ cho khách", order.totalAmount()), now,
                 order.orderId);
     }
 

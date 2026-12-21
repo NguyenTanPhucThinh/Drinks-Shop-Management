@@ -72,8 +72,8 @@
     <string name="khang_checkout_wallet_zalopay">Ví ZaloPay</string>
     <string name="khang_checkout_qr_title">Thanh toán qua %1$s</string>
     <string name="khang_checkout_qr_amount">Số tiền cần thanh toán: %1$s</string>
-    <string name="khang_checkout_qr_hint">Mở ứng dụng %1$s để quét mã QR của quán, sau đó nhấn Xác nhận đặt hàng.</string>
-    <string name="khang_checkout_qr_confirm">Xác nhận đặt hàng</string>
+    <string name="khang_checkout_qr_hint">Mở ứng dụng %1$s, quét mã QR và chuyển đúng số tiền trên. Quán sẽ kiểm tra và xác nhận sau khi nhận được tiền.</string>
+    <string name="khang_checkout_qr_confirm">Tôi đã chuyển, gửi đơn</string>
     <string name="khang_checkout_qr_cancel">Hủy</string>
     <string name="khang_checkout_qr_missing_title">Chưa có mã QR thanh toán</string>
     <string name="khang_checkout_qr_missing_message">Quán chưa cấu hình mã QR cho %1$s. Vui lòng chọn phương thức thanh toán khác hoặc liên hệ quán.</string>

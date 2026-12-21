@@ -3,6 +3,7 @@ package com.uitdrinkapp.app.domain;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.repository.OrderRepository;
 import java.util.Arrays;
@@ -35,6 +36,7 @@ public final class SellerReportServiceTest {
             @Override public List<Order> getShopOrders(String shopId) { return all; }
             @Override public Order getShopOrder(String shopId, String orderId) { return null; }
             @Override public boolean updateStatus(String shopId, String orderId, OrderStatus next) { return false; }
+            @Override public boolean updatePaymentStatus(String shopId, String orderId, PaymentStatus next) { return false; }
             @Override public boolean hasReview(String orderId) { return reviews.containsKey(orderId); }
             @Override public Review getReview(String orderId) { return reviews.get(orderId); }
         };

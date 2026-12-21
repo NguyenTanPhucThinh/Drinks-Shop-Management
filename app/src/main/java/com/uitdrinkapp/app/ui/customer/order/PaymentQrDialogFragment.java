@@ -20,7 +20,8 @@ public final class PaymentQrDialogFragment extends DialogFragment {
     public static final String REQUEST_KEY = "khang_payment_qr_confirmed";
     private static final String ARG_PROVIDER = "provider";
     private static final String ARG_IMAGE_URL = "image_url";
-    private static final String ARG_TOTAL_AMOUNT = "total_amount";
+    /** Also in the result: the amount the buyer was asked to transfer. */
+    static final String ARG_TOTAL_AMOUNT = "total_amount";
     private static final String ARG_SHOP_NAME = "shop_name";
 
     private DialogPaymentQrBinding binding;
@@ -88,7 +89,9 @@ public final class PaymentQrDialogFragment extends DialogFragment {
 
         binding.btnQrDialogCancel.setOnClickListener(v -> dismiss());
         binding.btnQrDialogConfirm.setOnClickListener(v -> {
-            getParentFragmentManager().setFragmentResult(REQUEST_KEY, new Bundle());
+            Bundle result = new Bundle();
+            result.putLong(ARG_TOTAL_AMOUNT, totalAmount);
+            getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
             dismiss();
         });
     }

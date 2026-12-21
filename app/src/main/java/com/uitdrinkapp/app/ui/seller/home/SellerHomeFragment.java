@@ -50,7 +50,7 @@ public final class SellerHomeFragment extends Fragment {
         repositories = RepositoryProvider.get(requireContext());
         orders = RepositoryProvider.get(requireContext()).orders();
 
-        adapter = new SellerOrderAdapter((id, status) -> { }, this::openDetail, false);
+        adapter = new SellerOrderAdapter(this::openDetail);
         binding.rvSellerHomeOrders.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvSellerHomeOrders.setAdapter(adapter);
 

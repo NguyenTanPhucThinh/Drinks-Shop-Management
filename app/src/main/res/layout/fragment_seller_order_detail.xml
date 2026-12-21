@@ -144,6 +144,22 @@
                         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/thien_seller_detail_payment" android:textColor="@color/text_secondary" android:textSize="@dimen/text_12" />
                         <TextView android:id="@+id/tv_seller_detail_payment" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/spacing_8" android:maxWidth="@dimen/thien_seller_detail_value_max_width" android:gravity="end" android:textColor="@color/seller_text_primary" android:textSize="@dimen/text_12" />
                     </LinearLayout>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_seller_detail_payment"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/button_height"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:text="@string/payment_mark_paid"
+                        android:textAllCaps="false"
+                        android:textColor="@color/thien_seller_orders_accent"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:visibility="gone"
+                        app:backgroundTint="@color/thien_seller_orders_card"
+                        app:strokeColor="@color/thien_seller_orders_accent"
+                        app:strokeWidth="@dimen/divider_height"
+                        app:cornerRadius="@dimen/radius_8" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

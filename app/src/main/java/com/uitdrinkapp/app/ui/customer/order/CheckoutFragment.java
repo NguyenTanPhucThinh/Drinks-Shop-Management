@@ -53,7 +53,8 @@ public final class CheckoutFragment extends Fragment {
         getChildFragmentManager().setFragmentResultListener(
                 PaymentQrDialogFragment.REQUEST_KEY,
                 getViewLifecycleOwner(),
-                (requestKey, result) -> submitOrder(PaymentMethod.EWALLET));
+                (requestKey, result) -> submitOrder(PaymentMethod.EWALLET,
+                        result.getLong(PaymentQrDialogFragment.ARG_TOTAL_AMOUNT)));
         binding.btnThienCheckoutBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         binding.btnThienClearOrder.setOnClickListener(v -> ViewDialogs.show(this, new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.thien_clear_draft_title)
@@ -79,7 +80,14 @@ public final class CheckoutFragment extends Fragment {
         }
         if (!TableGate.passes(this)) return;
         if (binding.rbThienCash.isChecked()) {
-            submitOrder(PaymentMethod.CASH);
+            submitOrder(PaymentMethod.CASH, null);
+            return;
+        }
+        long total;
+        try {
+            total = repo.checkOrder(voucher);
+        } catch (IllegalStateException ex) {
+            showRefusal(ex);
             return;
         }
         PaymentQrProvider provider = binding.rbKhangZalopay.isChecked()
@@ -99,15 +107,22 @@ public final class CheckoutFragment extends Fragment {
         if (getChildFragmentManager().findFragmentByTag(PaymentQrDialogFragment.TAG) != null) {
             return;
         }
-        long subtotal = repo.getSubtotal();
-        long discount = repo.calculateDiscount(voucher, subtotal);
-        long total = Math.max(0L, subtotal - discount);
         Shop shop = repositories.shops().findById(shopId);
         String shopName = shop == null ? "" : shop.getName();
         PaymentQrDialogFragment.create(provider, qr.getImageUrl(), total, shopName)
                 .show(getChildFragmentManager(), PaymentQrDialogFragment.TAG);
     }
-    private void submitOrder(PaymentMethod paymentMethod) {
+    /** A dialog, not a toast: the buyer may have to contact the shop about money already sent. */
+    private void showRefusal(IllegalStateException refusal) {
+        render(); // Prices and the voucher may have changed since the screen was drawn.
+        ViewDialogs.show(this, new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.thien_order_refused_title)
+                .setMessage(refusal.getMessage())
+                .setPositiveButton(R.string.thien_close, null)
+                .create());
+    }
+    /** {@code shownTotal} is the amount on the payment QR, null when none was shown. */
+    private void submitOrder(PaymentMethod paymentMethod, @Nullable Long shownTotal) {
         if (binding == null) {
             return;
         }
@@ -120,14 +135,12 @@ public final class CheckoutFragment extends Fragment {
             Order newOrder = repo.placeOrderWithDetails(voucher, customerName, paymentMethod,
                     binding.rbCheckoutTakeaway.isChecked()
                             ? FulfillmentMethod.TAKEAWAY : FulfillmentMethod.AT_COUNTER,
-                    customerPhone, note);
+                    customerPhone, note, shownTotal);
             OrderSystemNotifications.orderCreated(requireContext(), newOrder.orderId);
             Bundle args = new Bundle(); args.putString("order_id", newOrder.orderId);
             NavHostFragment.findNavController(this).navigate(R.id.action_thien_checkout_to_tracking, args);
         } catch (IllegalStateException ex) {
-            Toast.makeText(requireContext(), ex.getMessage() == null
-                    ? getString(R.string.thien_cart_empty) : ex.getMessage(),
-                    Toast.LENGTH_SHORT).show();
+            showRefusal(ex);
         }
     }
     @Override public void onResume() { super.onResume(); BuyerNavBars.setVisible(requireActivity(), false); }

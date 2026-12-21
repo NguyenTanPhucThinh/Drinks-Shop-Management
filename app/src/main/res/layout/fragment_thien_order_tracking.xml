@@ -39,6 +39,10 @@
           <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="@dimen/thien_small_size" android:text="@string/thien_figma_049" android:layout_weight="1"/>
           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="@dimen/thien_small_size" android:text="" android:id="@+id/tv_thien_tracking_total" android:textStyle="bold"/>
         </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+          <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="@dimen/thien_small_size" android:text="@string/thien_seller_detail_payment" android:layout_weight="1"/>
+          <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="@dimen/thien_small_size" android:id="@+id/tv_thien_tracking_payment" android:textStyle="bold"/>
+        </LinearLayout>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_thien_tracking_detail"
             android:layout_width="match_parent"

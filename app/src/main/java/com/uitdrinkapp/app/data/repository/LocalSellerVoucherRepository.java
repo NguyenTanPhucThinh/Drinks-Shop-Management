@@ -116,6 +116,16 @@ public final class LocalSellerVoucherRepository implements SellerVoucherReposito
         for (SellerVoucher v : list) {
             if (v.id.equals(id)) { current = v; break; }
         }
+        String normalized = VoucherPolicy.normalizeCode(code);
+        // Duplicates saved before this check stay editable as long as they keep their code.
+        if (current == null || !VoucherPolicy.normalizeCode(current.code).equals(normalized)) {
+            String owner = current == null ? shopId : current.shopId;
+            for (SellerVoucher v : list)
+                if (v != current && v.shopId.equals(owner)
+                        && VoucherPolicy.normalizeCode(v.code).equals(normalized))
+                    throw new IllegalArgumentException("The shop already has this voucher code");
+        }
+        code = code.trim();
         boolean expired = VoucherPolicy.isExpired(expiryDate);
         if (current == null) {
             current = new SellerVoucher(UUID.randomUUID().toString(), shopId, code, type, value,

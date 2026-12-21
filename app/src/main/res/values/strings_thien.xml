@@ -36,6 +36,7 @@
     <string name="thien_cannot_cancel">Không thể hủy đơn ở trạng thái hiện tại.</string>
     <string name="thien_order_not_found">Không tìm thấy đơn hàng.</string>
     <string name="thien_back">Quay lại</string>
+    <string name="thien_order_refused_title">Chưa đặt được đơn</string>
     <string name="thien_close">Đóng</string>
     <string name="thien_history_title">Lịch sử đơn hàng</string>
     <string name="thien_history_empty">Chưa có đơn hàng phù hợp.</string>

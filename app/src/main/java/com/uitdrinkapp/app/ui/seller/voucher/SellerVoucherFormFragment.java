@@ -134,9 +134,15 @@ public final class SellerVoucherFormFragment extends Fragment {
             }
         }
         RepositoryProvider repositories = RepositoryProvider.get(requireContext());
-        repositories.sellerVouchers().save(repositories.sellerShopId(), voucherId, code, selectedType, amount,
-                value(binding.etSellerVoucherMinimum), value(binding.etSellerVoucherMaximum),
-                start, end, value(binding.etSellerVoucherTerms), binding.switchSellerVoucherActive.isChecked());
+        try {
+            repositories.sellerVouchers().save(repositories.sellerShopId(), voucherId, code, selectedType, amount,
+                    value(binding.etSellerVoucherMinimum), value(binding.etSellerVoucherMaximum),
+                    start, end, value(binding.etSellerVoucherTerms), binding.switchSellerVoucherActive.isChecked());
+        } catch (IllegalArgumentException duplicateCode) {
+            binding.etSellerVoucherCode.setError(getString(R.string.seller_voucher_duplicate));
+            binding.etSellerVoucherCode.requestFocus();
+            return;
+        }
         Toast.makeText(requireContext(), R.string.seller_voucher_saved, Toast.LENGTH_SHORT).show();
         goBack();
     }

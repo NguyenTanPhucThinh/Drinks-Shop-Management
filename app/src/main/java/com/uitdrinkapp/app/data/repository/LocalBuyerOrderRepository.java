@@ -9,15 +9,19 @@ import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.ShopSession;
+import com.uitdrinkapp.app.data.model.Size;
+import com.uitdrinkapp.app.data.model.SugarLevel;
 import com.uitdrinkapp.app.data.model.Product;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.Topping;
 import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.domain.NotificationEvents;
 import com.uitdrinkapp.app.domain.OrderTransitions;
+import com.uitdrinkapp.app.domain.VoucherPolicy;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -66,8 +70,23 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
     }
 
     private JSONArray load(String key) {
-        try { return new JSONArray(prefs.getString(key, "[]")); }
-        catch (JSONException e) { return new JSONArray(); }
+        String raw = prefs.getString(key, "[]");
+        try { return new JSONArray(raw); }
+        catch (JSONException e) {
+            backUpUnreadable(key, raw);
+            return new JSONArray();
+        }
+    }
+    /** The next save replaces the unreadable text, so it is kept apart; earlier copies are never replaced. */
+    private void backUpUnreadable(String key, String raw) {
+        String backup = key + "_corrupt";
+        for (int i = 2; prefs.contains(backup); i++) {
+            if (raw.equals(prefs.getString(backup, null))) return;
+            backup = key + "_corrupt_" + i;
+        }
+        // Without a copy on disk, opening empty would lose the data at the next save.
+        if (!prefs.edit().putString(backup, raw).commit())
+            throw new IllegalStateException("Không thể sao lưu dữ liệu bị hỏng");
     }
     private void save(String key, JSONArray value) { prefs.edit().putString(key, value.toString()).apply(); }
     private void saveCart(List<CartLine> items) {
@@ -156,20 +175,28 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         ShopSession session = sessions.getSession();
         if (session != null && !session.getShopId().equals(products.getShopId(product)))
             throw new IllegalStateException("Giỏ có món của quán khác. Vui lòng xóa món đó khỏi giỏ.");
-        List<Topping> shopToppings = products.getAllToppings(products.getShopId(product));
-        for (CartLine.Topping topping : line.toppings)
-            if (isSoldOut(topping.name, shopToppings))
-                throw new IllegalStateException("Topping " + topping.name
-                        + " đã hết hàng. Vui lòng xóa món có topping này khỏi giỏ.");
+        if (!product.getTemperatures().contains(line.temperature)
+                || !product.getSugarLevels().contains(SugarLevel.valueOf(line.sugar.name())))
+            throw new IllegalStateException("Quán không còn bán " + line.productName
+                    + " với lựa chọn này. Vui lòng xóa món đó khỏi giỏ rồi thêm lại.");
+        // Every drink is sold in all sizes, so the size is checked through its price.
+        boolean samePrice = line.sizePrice == product.getPriceFor(Size.valueOf(line.size.name()));
+        List<Topping> inStock = products.getToppings(products.getShopId(product));
+        for (CartLine.Topping topping : line.toppings) samePrice &= hasSamePrice(topping, inStock);
+        if (!samePrice)
+            throw new IllegalStateException("Giá món " + line.productName
+                    + " đã thay đổi. Vui lòng xóa món đó khỏi giỏ rồi thêm lại.");
     }
-    /** Cart lines keep only a topping's name; one renamed since then is let through. */
-    private static boolean isSoldOut(String name, List<Topping> shopToppings) {
-        boolean soldOut = false;
-        for (Topping item : shopToppings) if (item.getName().equals(name)) {
-            if (item.isAvailable()) return false;
-            soldOut = true;
+    /** Cart lines keep only a topping's name, so it is looked up by name; refused when not in stock. */
+    private static boolean hasSamePrice(CartLine.Topping topping, List<Topping> inStock) {
+        boolean found = false;
+        for (Topping item : inStock) if (item.getName().equals(topping.name)) {
+            if (item.getPrice() == topping.price) return true;
+            found = true;
         }
-        return soldOut;
+        if (!found) throw new IllegalStateException("Quán không còn topping " + topping.name
+                + ". Vui lòng xóa món có topping này khỏi giỏ.");
+        return false;
     }
     @Override public synchronized void updateQuantity(String lineId, int quantity) {
         List<CartLine> cart = getCart();
@@ -193,6 +220,20 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         return session == null ? 0L : RepositoryProvider.get(applicationContext).sellerVouchers()
                 .calculateDiscount(session.getShopId(), code, subtotal);
     }
+    @Override public synchronized long checkOrder(String voucherCode) {
+        if (currentUserId().isEmpty()) throw new IllegalStateException("Vui lòng đăng nhập để đặt món");
+        if (sessions.getSession() == null)
+            throw new IllegalStateException("Vui lòng quét QR bàn trước khi đặt món");
+        List<CartLine> cart = getCart();
+        if (cart.isEmpty()) throw new IllegalStateException("Giỏ hàng đang trống");
+        for (CartLine line : cart) validateCurrentProduct(line);
+        long subtotal = getSubtotal();
+        String refusal = VoucherPolicy.refusalReason(RepositoryProvider.get(applicationContext)
+                .sellerVouchers().getAll(sessions.getSession().getShopId()), voucherCode, subtotal);
+        if (refusal != null)
+            throw new IllegalStateException(refusal + ". Vui lòng bỏ voucher hoặc chọn voucher khác.");
+        return subtotal - calculateDiscount(voucherCode, subtotal);
+    }
     @Override public synchronized Order placeOrder(String voucherCode) {
         return placeOrder(voucherCode, "Khách", PaymentMethod.UNSPECIFIED);
     }
@@ -205,22 +246,36 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
     @Override public synchronized Order placeOrderWithDetails(String voucherCode, String customerName,
             PaymentMethod paymentMethod, FulfillmentMethod fulfillmentMethod,
             String customerPhone, String note) {
+        return placeOrderWithDetails(voucherCode, customerName, paymentMethod, fulfillmentMethod,
+                customerPhone, note, null);
+    }
+
+    @Override public synchronized Order placeOrderWithDetails(String voucherCode, String customerName,
+            PaymentMethod paymentMethod, FulfillmentMethod fulfillmentMethod,
+            String customerPhone, String note, Long shownTotal) {
+        long total;
+        try {
+            total = checkOrder(voucherCode);
+            if (shownTotal != null && shownTotal != total)
+                throw new IllegalStateException(String.format(new Locale("vi", "VN"),
+                        "Tổng tiền đã đổi từ %,dđ thành %,dđ nên đơn chưa được gửi.", shownTotal, total));
+        } catch (IllegalStateException ex) {
+            if (shownTotal == null) throw ex;
+            // Any refusal after the QR was shown may come after the transfer.
+            throw new IllegalStateException(ex.getMessage()
+                    + " Nếu bạn đã chuyển tiền, vui lòng liên hệ quán.", ex);
+        }
         String customerId = currentUserId();
-        if (customerId.isEmpty()) throw new IllegalStateException("Vui lòng đăng nhập để đặt món");
         ShopSession session = sessions.getSession();
-        if (session == null)
-            throw new IllegalStateException("Vui lòng quét QR bàn trước khi đặt món");
         List<CartLine> cart = getCart();
-        if (cart.isEmpty()) throw new IllegalStateException("Giỏ hàng đang trống");
-        for (CartLine line : cart) validateCurrentProduct(line);
         long subtotal = getSubtotal();
-        long discount = calculateDiscount(voucherCode, subtotal);
+        long discount = subtotal - total;
         String id = "DH" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase(Locale.ROOT);
         Order order = new Order(id, System.currentTimeMillis(), session.getTableNumber(),
                 snapshotOrderItems(cart), subtotal, discount,
-                voucherCode == null ? "" : voucherCode, OrderStatus.PENDING,
+                discount == 0L ? "" : voucherCode, OrderStatus.PENDING,
                 customerName, paymentMethod, false, customerPhone, note, customerId,
-                session.getShopId(), fulfillmentMethod);
+                session.getShopId(), fulfillmentMethod, OrderTransitions.initialPayment(paymentMethod));
         List<Order> orders = getOrders();
         orders.add(0, order);
         saveOrders(orders);
@@ -301,11 +356,24 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
             if (order.status == OrderStatus.COMPLETED || order.status == OrderStatus.CANCELLED
                     || order.status == OrderStatus.REJECTED)
                 return false;
-            boolean allowed = OrderTransitions.canSellerTransition(order.status, nextStatus);
+            boolean allowed = OrderTransitions.canSellerTransition(order, nextStatus);
             if (!allowed) return false;
             order.status = nextStatus;
             saveOrders(orders);
             notifyBuyer(order);
+            return true;
+        }
+        return false;
+    }
+    @Override public synchronized boolean updatePaymentStatus(String shopId, String orderId,
+            PaymentStatus nextStatus) {
+        if (orderId == null || nextStatus == null) return false;
+        List<Order> orders = getOrders();
+        for (Order order : orders) {
+            if (!order.orderId.equals(orderId) || !order.shopId.equals(shopId)) continue;
+            if (OrderTransitions.nextPayment(order) != nextStatus) return false;
+            order.paymentStatus = nextStatus;
+            saveOrders(orders);
             return true;
         }
         return false;

@@ -96,6 +96,8 @@ public final class BuyerOrderDetailFragment extends Fragment {
                 ? getString(R.string.task03_buyer_no_toppings) : order.voucherCode, false, R.color.text_primary);
         divider(payment);
         pair(payment, getString(R.string.gd07_total), OrderUiFormat.money(order.totalAmount()), true, R.color.primary);
+        pair(payment, getString(R.string.thien_seller_detail_payment),
+                OrderUiFormat.payment(requireContext(), order), false, R.color.text_primary);
         if (OrderTransitions.isUnfinished(order.status)) {
             MaterialButton track = new MaterialButton(requireContext());
             track.setId(R.id.btn_gd07_track_order);

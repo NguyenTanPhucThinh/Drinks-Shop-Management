@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.orders;
 
+import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.domain.OrderTransitions;
 
@@ -29,6 +30,12 @@ public final class SellerOrderUiPolicy {
             default: return null;
         }
         return OrderTransitions.canSellerTransition(current, next) ? next : null;
+    }
+
+    /** Null as well when the order cannot take that step yet because it is unpaid. */
+    public static OrderStatus primaryNext(Order order) {
+        OrderStatus next = primaryNext(order.status);
+        return next != null && OrderTransitions.canSellerTransition(order, next) ? next : null;
     }
 
     /** Seller rejection is stored as CANCELLED per team four-state decision. */

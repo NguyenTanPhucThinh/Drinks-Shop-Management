@@ -38,7 +38,7 @@ public class Task03OrderMetadataTest {
                 Collections.emptyList(), 2, 42000L, Temperature.HOT);
         Order order = new Order("T1", 1L, "5", Collections.singletonList(item),
                 84000L, 4000L, "", OrderStatus.PENDING, "Buyer", PaymentMethod.CASH,
-                true, "0900000000", "Less sweet", "", "", FulfillmentMethod.TAKEAWAY);
+                true, "0900000000", "Less sweet", "", "", FulfillmentMethod.TAKEAWAY, PaymentStatus.UNPAID);
         Order restored = Order.fromJson(order.withCustomerId("buyer-1").withShopId("abc").toJson()).withCustomerName("Buyer 2")
                 .withCreatedAt(2L).withDemo(false);
         assertEquals("buyer-1", restored.customerId);

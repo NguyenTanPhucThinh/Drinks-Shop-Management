@@ -147,6 +147,7 @@
     <string name="seller_voucher_type_percent" formatted="false">Giảm %</string>
     <string name="seller_voucher_type_topping">Tặng topping</string>
     <string name="seller_voucher_required">Vui lòng nhập mã voucher</string>
+    <string name="seller_voucher_duplicate">Quán đã có voucher dùng mã này</string>
     <string name="seller_voucher_invalid_amount">Nhập giá trị giảm hợp lệ</string>
     <string name="seller_voucher_invalid_dates">Ngày hết hạn phải sau ngày bắt đầu</string>
     <string name="seller_voucher_saved">Đã lưu voucher</string>

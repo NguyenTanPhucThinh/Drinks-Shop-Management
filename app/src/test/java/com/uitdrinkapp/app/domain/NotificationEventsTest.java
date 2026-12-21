@@ -3,6 +3,7 @@ package com.uitdrinkapp.app.domain;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.SellerVoucher;
 import java.text.SimpleDateFormat;
@@ -45,6 +46,13 @@ public final class NotificationEventsTest {
         }
         assertNotEquals(placed.notificationId, cancelled.notificationId);
         assertTrue(placed.body.contains("Bàn 05"));
+    }
+
+    @Test public void cancellingAPaidOrderTellsTheSellerHowMuchToReturn() {
+        Order paid = order();
+        assertFalse(NotificationEvents.orderCancelledByBuyer(paid, "seller", now).body.contains("hoàn"));
+        paid.paymentStatus = PaymentStatus.PAID;
+        assertTrue(NotificationEvents.orderCancelledByBuyer(paid, "seller", now).body.contains("50.000đ"));
     }
 
     @Test public void reviewGoesToSellerSystemTabAndOpensTheOrder() {

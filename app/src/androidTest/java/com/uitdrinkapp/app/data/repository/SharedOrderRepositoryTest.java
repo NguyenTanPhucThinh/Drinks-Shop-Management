@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.data.repository;
 
+import android.content.SharedPreferences;
 import android.content.Context;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -7,6 +8,7 @@ import com.uitdrinkapp.app.data.model.CartLine;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.model.Review;
 import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.model.DiningTable;
@@ -77,7 +79,7 @@ public final class SharedOrderRepositoryTest {
         Order order = buyer.placeOrder("");
         OrderRepository seller = buyer;
         assertNotNull(seller.getShopOrder(order.shopId, order.orderId));
-        assertTrue(order.isDemo);
+        assertFalse(order.isDemo);
         assertEquals(PaymentMethod.UNSPECIFIED, order.paymentMethod);
         assertTrue(seller.updateStatus(order.shopId, order.orderId, OrderStatus.PREPARING));
         assertFalse(buyer.cancelOrder(order.orderId));
@@ -94,6 +96,60 @@ public final class SharedOrderRepositoryTest {
         assertNotNull(sellerView);
         assertEquals("Buyer Đã Đăng Ký", sellerView.customerName);
         assertEquals(PaymentMethod.EWALLET, sellerView.paymentMethod);
+    }
+
+    @Test public void unpaidOrderIsPreparedButCompletedOnlyAfterPayment() {
+        for (PaymentMethod method : new PaymentMethod[] {PaymentMethod.CASH, PaymentMethod.EWALLET}) {
+            buyer.addToCart(drink());
+            Order order = buyer.placeOrder("", "An", method);
+            assertTrue(buyer.updateStatus("abc", order.orderId, OrderStatus.PREPARING));
+            assertFalse(buyer.updateStatus("abc", order.orderId, OrderStatus.COMPLETED));
+            assertFalse(buyer.updatePaymentStatus("abc", order.orderId, PaymentStatus.REFUNDED));
+            assertTrue(buyer.updatePaymentStatus("abc", order.orderId, PaymentStatus.PAID));
+
+            Order paid = new LocalBuyerOrderRepository(context, testPrefs).getOrder(order.orderId);
+            assertEquals(PaymentStatus.PAID, paid.paymentStatus);
+            assertEquals("Payment never moves the order", OrderStatus.PREPARING, paid.status);
+            assertTrue(buyer.updateStatus("abc", order.orderId, OrderStatus.COMPLETED));
+        }
+    }
+
+    @Test public void cancelledOrderKeepsItsPaymentUntilTheSellerRefundsIt() {
+        buyer.addToCart(drink());
+        Order paid = buyer.placeOrder("", "An", PaymentMethod.CASH);
+        assertTrue(buyer.updatePaymentStatus("abc", paid.orderId, PaymentStatus.PAID));
+        assertFalse(buyer.updatePaymentStatus("abc", paid.orderId, PaymentStatus.REFUNDED));
+        assertTrue(buyer.updateStatus("abc", paid.orderId, OrderStatus.CANCELLED));
+        assertEquals(PaymentStatus.PAID, buyer.getOrder(paid.orderId).paymentStatus);
+        assertTrue(buyer.updatePaymentStatus("abc", paid.orderId, PaymentStatus.REFUNDED));
+
+        // The buyer may have transferred the money just before cancelling.
+        buyer.addToCart(drink());
+        Order wallet = buyer.placeOrder("", "An", PaymentMethod.EWALLET);
+        assertTrue(buyer.cancelOrder(wallet.orderId));
+        assertEquals(PaymentStatus.UNPAID, buyer.getOrder(wallet.orderId).paymentStatus);
+        assertTrue(buyer.updatePaymentStatus("abc", wallet.orderId, PaymentStatus.PAID));
+        assertTrue(buyer.updatePaymentStatus("abc", wallet.orderId, PaymentStatus.REFUNDED));
+        assertEquals(OrderStatus.CANCELLED, buyer.getOrder(wallet.orderId).status);
+    }
+
+    @Test public void orderSavedBeforePaymentStatusStillFinishes() throws Exception {
+        JSONObject old = new Order("OLDPAY", 1L, "07", Collections.emptyList(), 0L, 0L, "",
+                OrderStatus.PREPARING, "An", PaymentMethod.EWALLET, false).toJson();
+        old.remove("paymentStatus");
+        context.getSharedPreferences(testPrefs, Context.MODE_PRIVATE).edit()
+                .putString("orders", new JSONArray().put(old).toString()).commit();
+        assertEquals(PaymentStatus.UNKNOWN, buyer.getOrder("OLDPAY").paymentStatus);
+        assertFalse(buyer.updatePaymentStatus("abc", "OLDPAY", PaymentStatus.PAID));
+        assertTrue(buyer.updateStatus("abc", "OLDPAY", OrderStatus.COMPLETED));
+    }
+
+    @Test public void copiesOfAnOrderKeepItsPayment() {
+        Order order = new Order("COPY", 1L, "07", Collections.emptyList(), 0L, 0L, "", OrderStatus.PENDING);
+        order.paymentStatus = PaymentStatus.PAID;
+        for (Order copy : Arrays.asList(order.withCustomerName("B"), order.withCustomerId("b"),
+                order.withShopId("xyz"), order.withCreatedAt(2L), order.withDemo(true)))
+            assertEquals(PaymentStatus.PAID, copy.paymentStatus);
     }
 
     @Test public void completedOrderIsCountedAndCanBeReviewed() {
@@ -119,6 +175,7 @@ public final class SharedOrderRepositoryTest {
                 Collections.emptyList(), 0L, 0L, "", OrderStatus.COMPLETED);
         JSONObject object = order.toJson();
         object.remove("customerName"); object.remove("paymentMethod"); object.remove("isDemo");
+        object.remove("paymentStatus");
         JSONArray saved = new JSONArray(); saved.put(object);
         context.getSharedPreferences(testPrefs, Context.MODE_PRIVATE).edit()
                 .putString("orders", saved.toString()).commit();
@@ -126,6 +183,7 @@ public final class SharedOrderRepositoryTest {
         assertNotNull(restored);
         assertFalse(restored.isDemo);
         assertEquals(PaymentMethod.UNSPECIFIED, restored.paymentMethod);
+        assertEquals(PaymentStatus.UNKNOWN, restored.paymentStatus);
         assertFalse(buyer.hasReview(null));
     }
 
@@ -223,6 +281,23 @@ public final class SharedOrderRepositoryTest {
         assertEquals("other-shop", buyer.getOrder("OTHER").shopId);
         assertEquals("abc", buyer.getOrder(placed.orderId).shopId);
         assertEquals(2, buyer.getMyOrders().size());
+    }
+
+    @Test public void unreadableOrdersAreKeptApartBeforeBeingReplaced() {
+        SharedPreferences prefs = context.getSharedPreferences(testPrefs, Context.MODE_PRIVATE);
+        prefs.edit().putString("orders", "[{broken").commit();
+        assertTrue(buyer.getOrders().isEmpty());
+        assertTrue(buyer.getOrders().isEmpty()); // Reading again makes no second copy.
+        assertEquals("[{broken", prefs.getString("orders_corrupt", null));
+        assertFalse(prefs.contains("orders_corrupt_2"));
+        buyer.addToCart(drink());
+        buyer.placeOrder("");
+        assertEquals(1, buyer.getOrders().size());
+
+        prefs.edit().putString("orders", "[{other").commit();
+        assertTrue(buyer.getOrders().isEmpty());
+        assertEquals("[{broken", prefs.getString("orders_corrupt", null));
+        assertEquals("[{other", prefs.getString("orders_corrupt_2", null));
     }
 
     @Test public void newStoreHasNoOrders() {

@@ -9,6 +9,7 @@ import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import com.uitdrinkapp.app.data.model.Temperature;
 import com.uitdrinkapp.app.data.model.User;
 import java.util.Collections;
@@ -58,6 +59,7 @@ public final class CheckoutQrOrderMetadataTest {
         Order reloaded = repo.getOrder(created.orderId);
         assertNotNull(reloaded);
         assertEquals(PaymentMethod.EWALLET, reloaded.paymentMethod);
+        assertEquals(PaymentStatus.UNPAID, reloaded.paymentStatus);
         assertEquals(OrderStatus.PENDING, reloaded.status);
         assertEquals("0901234567", reloaded.customerPhone);
         assertEquals("Ít đá, giao nhanh", reloaded.note);

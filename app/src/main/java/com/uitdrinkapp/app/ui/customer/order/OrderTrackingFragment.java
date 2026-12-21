@@ -19,6 +19,7 @@ import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderItem;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.domain.OrderTransitions;
 
 /** Buyer order tracking: read order status and allow only legitimate buyer actions. */
 public final class OrderTrackingFragment extends Fragment {
@@ -41,7 +42,7 @@ public final class OrderTrackingFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.action_thien_tracking_to_history));
         binding.btnThienCancelOrder.setOnClickListener(v -> ViewDialogs.show(this, new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.thien_cancel_confirm_title)
-                .setMessage(R.string.thien_cancel_confirm_body)
+                .setMessage(cancelMessage())
                 .setNegativeButton(R.string.thien_close, null)
                 .setPositiveButton(R.string.thien_cancel_order, (dialog, which) -> {
                     if (!repo.cancelOrder(orderId)) {
@@ -83,6 +84,7 @@ public final class OrderTrackingFragment extends Fragment {
         binding.tvThienTrackingStatus.setBackgroundResource(bg);
         binding.tvThienTrackingStatus.setTextColor(requireContext().getColor(fg));
         binding.tvThienTrackingTotal.setText(OrderUiFormat.money(order.totalAmount()));
+        binding.tvThienTrackingPayment.setText(OrderUiFormat.payment(requireContext(), order));
         boolean waiting=order.status==OrderStatus.PENDING;
         boolean finished=order.status==OrderStatus.COMPLETED;
         boolean cancelled=order.status==OrderStatus.CANCELLED || order.status==OrderStatus.REJECTED;
@@ -109,6 +111,12 @@ public final class OrderTrackingFragment extends Fragment {
         binding.btnThienTrackingReview.setVisibility(finished ? View.VISIBLE : View.GONE);
         binding.btnThienTrackingReview.setText(repo.hasReview(order.orderId)
                 ? R.string.thien_review_view : R.string.thien_review_action);
+    }
+    private String cancelMessage() {
+        Order order = orderId == null ? null : repo.getMyOrder(orderId);
+        String message = getString(R.string.thien_cancel_confirm_body);
+        return order != null && OrderTransitions.mayHavePaid(order)
+                ? message + "\n\n" + getString(R.string.payment_buyer_cancel_hint) : message;
     }
     private void openOrderDetails() {
         if (orderId == null || repo.getMyOrder(orderId) == null) return;
