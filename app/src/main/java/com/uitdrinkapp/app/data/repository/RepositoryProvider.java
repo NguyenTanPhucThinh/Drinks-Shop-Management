@@ -3,6 +3,8 @@ package com.uitdrinkapp.app.data.repository;
 import android.content.Context;
 import com.uitdrinkapp.app.BuildConfig;
 import com.uitdrinkapp.app.data.remote.SupabaseClient;
+import com.uitdrinkapp.app.data.remote.SupabaseRealtime;
+import com.uitdrinkapp.app.domain.JoinShopService;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.SellerVoucher;
 import com.uitdrinkapp.app.data.model.Shop;
@@ -35,47 +37,66 @@ public final class RepositoryProvider {
     private final ShopSessionRepository sessions;
     private final AuthRepository auth;
     private final SellerVoucherRepository sellerVouchers;
-    /** Null when the app keeps its data on the device. */
+    /** These three are null when the app keeps its data on the device. */
     private final SupabaseCatalog catalog;
+    private final SupabaseTables remoteTables;
+    private final SupabaseRealtime realtime;
 
     private RepositoryProvider(Context context) {
         this.context = context;
         vouchers = new FakeVoucherRepository(context);
         home = new FakeHomeRepository();
-        // Sign-in and the catalog (shops, menu, banners, payment QR, vouchers) are on Supabase;
-        // tables, orders and notifications still live on the device.
+        // Sign-in, the catalog (shops, menu, banners, payment QR, vouchers), tables and table sessions are
+        // on Supabase; orders and notifications still live on the device.
         Background.runInline(!useSupabase());
         if (useSupabase()) {
             SupabaseClient client = new SupabaseClient(context,
                     BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY);
             catalog = new SupabaseCatalog(context, client);
-            auth = new SupabaseAuthRepository(context, client, catalog::refresh, () -> {
-                sessions().clearSession();
-                catalog.clear();
-            });
+            auth = new SupabaseAuthRepository(context, client, this::onSupabaseSignIn, this::onSupabaseLogout);
             products = catalog.products;
             banners = catalog.banners;
             paymentQrs = catalog.paymentQrs;
             shops = catalog.shops;
             sellerVouchers = catalog.vouchers;
+            remoteTables = new SupabaseTables(context, client, shops, auth::getCurrentUser);
+            tables = remoteTables;
+            sessions = remoteTables.sessions;
+            realtime = new SupabaseRealtime(client, remoteTables::resync, "DiningTable", "TableSession");
         } else {
             catalog = null;
+            remoteTables = null;
+            realtime = null;
             auth = new LocalAuthRepository(context, () -> sessions().clearSession());
             products = new LocalProductRepository(context);
             banners = new LocalBannerRepository(context);
             paymentQrs = new LocalPaymentQrRepository(context);
             shops = new FakeShopRepository(context, auth::findById);
             sellerVouchers = LocalSellerVoucherRepository.getInstance(context);
+            tables = new LocalTableRepository(context);
+            sessions = new PreferencesShopSessionRepository(context, shops, tables);
         }
-        tables = new LocalTableRepository(context);
-        sessions = new PreferencesShopSessionRepository(context, shops, tables);
         notifications = new FakeNotificationRepository(context, "notification_store_v1",
                 this::vouchersFor);
         if (catalog != null && auth.isLoggedIn()) {
             // Signed in before the catalog was on Supabase: signing in again loads it.
             if (!catalog.hasSnapshot()) auth.logout();
-            else Background.run(() -> { catalog.refresh(); return null; }, (ignored, error) -> { });
+            else {
+                Background.run(() -> { catalog.refresh(); return null; }, (ignored, error) -> { });
+                realtime.start();
+            }
         }
+    }
+
+    private void onSupabaseSignIn() {
+        catalog.refresh();
+        realtime.start(); // as the account now signing in
+    }
+
+    private void onSupabaseLogout() {
+        realtime.stop();
+        remoteTables.clear();
+        catalog.clear();
     }
 
     /** Vouchers the recipient may hear about: the seller's own, or those of the shop the buyer is at. */
@@ -125,4 +146,13 @@ public final class RepositoryProvider {
      * utils.Background. Does nothing when the data is on the device.
      */
     public void refreshCatalog() { if (catalog != null) catalog.refresh(); }
+
+    /** Reloads the seller's tables, or checks the buyer's sitting. Blocks; does nothing on device data. */
+    public void refreshTables() { if (remoteTables != null) remoteTables.resync(); }
+
+    /** Seats the signed-in buyer at a table. Blocks: call it through utils.Background. */
+    public JoinShopService.Result joinTable(String shopCode, String tableNumber) {
+        if (remoteTables != null) return remoteTables.join(shopCode, tableNumber);
+        return new JoinShopService(shops, tables, sessions).join(shopCode, tableNumber);
+    }
 }

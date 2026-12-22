@@ -204,8 +204,7 @@ public final class JoinShopFragment extends Fragment {
         // A shop opened since the last refresh is only known after this one.
         Background.run(() -> {
             repositories.refreshCatalog();
-            return new JoinShopService(repositories.shops(), repositories.tables(),
-                    repositories.sessions()).join(code, table);
+            return repositories.joinTable(code, table);
         }, (result, error) -> {
             if (binding == null) return;
             submitting = false;

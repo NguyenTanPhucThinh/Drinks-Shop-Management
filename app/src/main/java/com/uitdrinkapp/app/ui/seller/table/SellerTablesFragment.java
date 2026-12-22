@@ -15,6 +15,7 @@ import com.uitdrinkapp.app.data.model.DiningTable;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerTablesBinding;
 import com.uitdrinkapp.app.databinding.ItemSellerTableBinding;
+import com.uitdrinkapp.app.utils.Background;
 import java.util.List;
 
 /** The shop's tables and their status. */
@@ -24,6 +25,8 @@ public final class SellerTablesFragment extends Fragment {
     static final String RESULT_CREATED_ID = "table_created_id";
 
     private FragmentSellerTablesBinding binding;
+    /** The table just created, drawn on top. */
+    @Nullable private String createdId;
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater,
             @Nullable ViewGroup container, @Nullable Bundle state) {
@@ -41,10 +44,19 @@ public final class SellerTablesFragment extends Fragment {
         SavedStateHandle result = NavHostFragment.findNavController(this)
                 .getCurrentBackStackEntry().getSavedStateHandle();
         showMessage(binding.tvTablesMessage, result.remove(RESULT_MESSAGE));
-        showTables(result.remove(RESULT_CREATED_ID));
+        createdId = result.remove(RESULT_CREATED_ID);
+        // Redraws whenever a table changes, also on another device (a customer sitting down).
+        RepositoryProvider.get(requireContext()).tables().changes().observe(getViewLifecycleOwner(),
+                changed -> showTables());
+        Background.run(() -> { RepositoryProvider.get(requireContext()).refreshTables(); return null; },
+                (ignored, error) -> {
+                    if (binding != null && error != null)
+                        showMessage(binding.tvTablesMessage, Background.messageOf(error));
+                });
     }
 
-    private void showTables(@Nullable String createdId) {
+    private void showTables() {
+        binding.llTables.removeAllViews();
         List<DiningTable> tables = RepositoryProvider.get(requireContext()).tables()
                 .getTables(RepositoryProvider.get(requireContext()).sellerShopId());
         binding.tvTablesCount.setText(getString(R.string.table_count, tables.size()));

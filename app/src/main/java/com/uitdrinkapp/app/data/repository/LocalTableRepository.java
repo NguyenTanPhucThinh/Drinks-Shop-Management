@@ -17,7 +17,7 @@ import org.json.JSONObject;
 public final class LocalTableRepository implements TableRepository {
     private static final String PREFS = "dining_table_store_v1";
     private static final String KEY_TABLES = "tables";
-    private static final Comparator<DiningTable> BY_NUMBER = Comparator
+    static final Comparator<DiningTable> BY_NUMBER = Comparator
             .<DiningTable>comparingInt(table -> DiningTable.key(table.number).length())
             .thenComparing(table -> DiningTable.key(table.number));
 

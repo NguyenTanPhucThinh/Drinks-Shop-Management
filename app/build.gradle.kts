@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.viewpager2)
     implementation(libs.glide)
+    implementation(libs.okhttp) // WebSocket for Supabase Realtime
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.material)

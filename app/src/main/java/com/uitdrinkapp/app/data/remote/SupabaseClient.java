@@ -42,8 +42,8 @@ public final class SupabaseClient {
     private static final String EXPIRED = "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.";
     private static final String SERVER = "Máy chủ đang lỗi, vui lòng thử lại sau.";
 
-    private final String url;
-    private final String key;
+    final String url; // also read by SupabaseRealtime
+    final String key;
     private final SharedPreferences prefs;
 
     public SupabaseClient(Context context, String url, String publishableKey) {
@@ -106,7 +106,7 @@ public final class SupabaseClient {
     }
 
     /** A token valid for at least another minute; refreshed when needed. */
-    private synchronized String accessToken() {
+    synchronized String accessToken() {
         if (!hasSession()) throw new Failure(401, "session_missing", EXPIRED);
         long now = System.currentTimeMillis() / 1000;
         if (prefs.getLong(KEY_EXPIRES, 0) - 60 > now) return prefs.getString(KEY_ACCESS, "");

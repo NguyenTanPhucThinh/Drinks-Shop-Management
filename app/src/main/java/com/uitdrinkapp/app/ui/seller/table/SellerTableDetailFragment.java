@@ -25,6 +25,7 @@ import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerTableDetailBinding;
 import com.uitdrinkapp.app.domain.OrderTransitions;
 import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
+import com.uitdrinkapp.app.utils.Background;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -51,6 +52,10 @@ public final class SellerTableDetailFragment extends Fragment {
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         repositories = RepositoryProvider.get(requireContext());
         table = repositories.tables().findById(requireArguments().getString(ARG_TABLE_ID));
+        if (table == null) { // the app was reopened on this screen before the tables were loaded again
+            NavHostFragment.findNavController(this).popBackStack();
+            return;
+        }
         String shopCode = repositories.shops().findById(table.shopId).getCode();
         qr = TableQrImage.create(shopCode, table.number);
 
@@ -70,6 +75,14 @@ public final class SellerTableDetailFragment extends Fragment {
         });
         showStatus(NavHostFragment.findNavController(this).getCurrentBackStackEntry()
                 .getSavedStateHandle().remove(SellerTablesFragment.RESULT_MESSAGE));
+        // A customer sitting down on another device shows here at once.
+        repositories.tables().changes().observe(getViewLifecycleOwner(), changed -> {
+            DiningTable current = repositories.tables().findById(table.id);
+            if (current != null && current.status != table.status) {
+                table = current;
+                showStatus(null);
+            }
+        });
     }
 
     private void showStatus(@Nullable String message) {
@@ -131,8 +144,18 @@ public final class SellerTableDetailFragment extends Fragment {
     }
 
     private void changeStatus(DiningTable.Status next, int doneMessage) {
-        table = repositories.tables().save(table.withStatus(next));
-        showStatus(getString(doneMessage, table.number));
+        binding.btnTableStatus.setEnabled(false);
+        DiningTable changed = table.withStatus(next);
+        Background.run(() -> repositories.tables().save(changed), (saved, error) -> {
+            if (binding == null) return;
+            binding.btnTableStatus.setEnabled(true);
+            if (error != null) {
+                showStatus(Background.messageOf(error));
+                return;
+            }
+            table = saved != null ? saved : changed;
+            showStatus(getString(doneMessage, table.number));
+        });
     }
 
     private int countOrders(Predicate<OrderStatus> wanted) {
