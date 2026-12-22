@@ -121,6 +121,8 @@ final class SupabaseTables implements TableRepository {
                     "active", table.status != DiningTable.Status.PAUSED));
         } catch (SupabaseClient.Failure failure) {
             if ("23505".equals(failure.code)) throw new IllegalArgumentException("Số bàn này đã có trong quán");
+            // A customer sat down since the seller opened the form; the database trigger refused it.
+            if ("DT001".equals(failure.code)) throw new IllegalStateException("Bàn đang phục vụ, hãy dọn bàn trước");
             throw failure;
         }
         loadTables();
