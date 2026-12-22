@@ -67,6 +67,9 @@ public final class SellerHomeFragment extends Fragment {
         });
 
         refreshData();
+        // Redraws when orders change, also on another device.
+        orders.changes().observe(getViewLifecycleOwner(), changed -> refreshData());
+        repositories.notifications().changes().observe(getViewLifecycleOwner(), changed -> refreshData());
     }
 
     @Override

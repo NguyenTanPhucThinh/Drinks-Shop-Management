@@ -1,5 +1,7 @@
 package com.uitdrinkapp.app.ui.seller.orders;
 
+import com.uitdrinkapp.app.utils.Background;
+
 import android.app.AlertDialog;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
@@ -65,6 +67,8 @@ public final class OrderManagementFragment extends Fragment {
         binding.btnThienSellerFilterNew.setOnClickListener(clicked -> select(SellerOrderUiPolicy.Filter.NEW));
         binding.btnThienSellerFilterPreparing.setOnClickListener(clicked -> select(SellerOrderUiPolicy.Filter.PREPARING));
         refresh();
+        // New orders and orders cancelled by the buyer show at once, from another device.
+        orders.changes().observe(getViewLifecycleOwner(), changed -> refresh());
     }
 
     private void select(SellerOrderUiPolicy.Filter next) {
@@ -156,16 +160,27 @@ public final class OrderManagementFragment extends Fragment {
         String shopId = RepositoryProvider.get(requireContext()).sellerShopId();
         // Re-read and enforce transition again when confirmation is pressed.
         Order now = orders.getShopOrder(shopId, id);
-        boolean changed = now != null && OrderTransitions.canSellerTransition(now, target)
-                && (!moneyReceived || orders.updatePaymentStatus(shopId, id, PaymentStatus.PAID))
-                && orders.updateStatus(shopId, id, target);
-        if (changed) OrderSystemNotifications.sellerStatusChanged(requireContext(), id, target);
-        Toast.makeText(requireContext(), changed
-                ? R.string.thien_seller_orders_updated : R.string.thien_seller_orders_invalid,
-                Toast.LENGTH_SHORT).show();
-        refresh();
-        if (changed && target == OrderStatus.CANCELLED
-                && now.paymentStatus == PaymentStatus.PAID) remindRefund(now);
+        if (now == null || !OrderTransitions.canSellerTransition(now, target)) {
+            Toast.makeText(requireContext(), R.string.thien_seller_orders_invalid, Toast.LENGTH_SHORT).show();
+            refresh();
+            return;
+        }
+        Background.run(() -> (!moneyReceived || orders.updatePaymentStatus(shopId, id, PaymentStatus.PAID))
+                && orders.updateStatus(shopId, id, target), (changed, error) -> {
+            if (binding == null) return;
+            if (error != null) {
+                Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                refresh();
+                return;
+            }
+            if (changed) OrderSystemNotifications.sellerStatusChanged(requireContext(), id, target);
+            Toast.makeText(requireContext(), changed
+                    ? R.string.thien_seller_orders_updated : R.string.thien_seller_orders_invalid,
+                    Toast.LENGTH_SHORT).show();
+            refresh();
+            if (changed && target == OrderStatus.CANCELLED
+                    && now.paymentStatus == PaymentStatus.PAID) remindRefund(now);
+        });
     }
 
     /** A cancelled order leaves this list, so the reminder leads to the screen that can mark the refund. */

@@ -4,6 +4,7 @@ import com.uitdrinkapp.app.data.model.CartLine;
 import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
+import com.uitdrinkapp.app.data.model.PaymentQrProvider;
 import com.uitdrinkapp.app.data.model.Review;
 import java.util.List;
 
@@ -36,6 +37,13 @@ public interface BuyerOrderRepository extends OrderRepository {
     Order placeOrderWithDetails(String voucherCode, String customerName, PaymentMethod paymentMethod,
                                 FulfillmentMethod fulfillmentMethod, String customerPhone, String note,
                                 Long shownTotal);
+    /** Same, naming the wallet whose QR was shown (EWALLET only); orders on the device do not keep it. */
+    default Order placeOrderWithDetails(String voucherCode, String customerName, PaymentMethod paymentMethod,
+                                        FulfillmentMethod fulfillmentMethod, String customerPhone, String note,
+                                        Long shownTotal, PaymentQrProvider provider) {
+        return placeOrderWithDetails(voucherCode, customerName, paymentMethod, fulfillmentMethod,
+                customerPhone, note, shownTotal);
+    }
     boolean cancelOrder(String orderId);
     void submitReview(Review review);
 }

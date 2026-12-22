@@ -65,6 +65,8 @@ public final class SellerNotificationFragment extends Fragment {
         binding.chipFilterSystem.setOnClickListener(v -> selectFilter(2));
 
         refreshNotifications();
+        // New notices from another device show at once.
+        repositories.notifications().changes().observe(getViewLifecycleOwner(), changed -> refreshNotifications());
     }
 
     private void selectFilter(int filterIndex) {

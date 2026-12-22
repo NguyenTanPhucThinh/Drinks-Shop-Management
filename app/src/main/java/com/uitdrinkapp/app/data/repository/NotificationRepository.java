@@ -1,5 +1,7 @@
 package com.uitdrinkapp.app.data.repository;
 
+import androidx.lifecycle.LiveData;
+
 import com.uitdrinkapp.app.data.model.Notification;
 import java.util.List;
 
@@ -10,4 +12,7 @@ public interface NotificationRepository {
     void markAsRead(String notificationId);
     void markAllAsRead(Notification.RecipientType recipientType, String recipientId);
     int getUnreadCount(Notification.RecipientType recipientType, String recipientId);
+
+    /** Fires on the main thread when notices arrive from another device. Notices on the device never do. */
+    default LiveData<Boolean> changes() { return OrderRepository.NO_CHANGES; }
 }

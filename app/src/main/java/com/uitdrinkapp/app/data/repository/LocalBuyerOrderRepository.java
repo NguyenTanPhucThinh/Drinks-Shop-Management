@@ -388,7 +388,11 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         return false;
     }
     @Override public synchronized void submitReview(Review review) {
-        Order order = getMyOrder(review.orderId);
+        storeReview(getMyOrder(review.orderId), review);
+    }
+
+    /** Also used by SupabaseOrders, whose orders are not on the device: reviews stay here until phase 3d. */
+    synchronized void storeReview(Order order, Review review) {
         if (order == null || order.status != OrderStatus.COMPLETED)
             throw new IllegalStateException("Chỉ có thể đánh giá đơn đã hoàn thành");
         if (review.rating < 1 || review.rating > 5) throw new IllegalArgumentException("Số sao không hợp lệ");

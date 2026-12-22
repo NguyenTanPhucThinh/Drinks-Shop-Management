@@ -53,6 +53,8 @@ public final class PurchaseHistoryFragment extends Fragment {
         binding.btnThienHistoryCompleted.setOnClickListener(v -> { selected = Filter.COMPLETED; render(); });
         binding.btnThienHistoryCancelled.setOnClickListener(v -> { selected = Filter.CANCELLED; render(); });
         render();
+        // Redraws when orders change, also on another device.
+        repo.changes().observe(getViewLifecycleOwner(), changed -> render());
     }
     private void navigateToHome() {
         NavController nav = NavHostFragment.findNavController(this);

@@ -41,6 +41,8 @@ public final class BuyerOrderDetailFragment extends Fragment {
         orderId = getArguments() == null ? null : getArguments().getString("order_id");
         binding.btnGd07DetailBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         render();
+        // Redraws when orders change, also on another device.
+        repo.changes().observe(getViewLifecycleOwner(), changed -> render());
     }
 
     @Override public void onResume() {

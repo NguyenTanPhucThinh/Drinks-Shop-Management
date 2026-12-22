@@ -88,6 +88,8 @@ public final class HomeFragment extends Fragment {
                 ((MainActivity) requireActivity()).showMessage(message);
             }
         });
+        // The bell dot follows notices from another device.
+        repositories.notifications().changes().observe(getViewLifecycleOwner(), changed -> refreshNotificationBadge());
     }
     /** Trang chủ chỉ hiện vài món; "Xem tất cả" mở màn Menu với đầy đủ sản phẩm. */
     private void refreshProductGrids() {

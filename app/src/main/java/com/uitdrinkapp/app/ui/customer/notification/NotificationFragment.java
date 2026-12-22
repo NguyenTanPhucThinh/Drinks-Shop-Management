@@ -51,6 +51,9 @@ public class NotificationFragment extends Fragment {
             load();
         });
         load();
+        // New notices from another device show at once.
+        RepositoryProvider.get(requireContext()).notifications().changes()
+                .observe(getViewLifecycleOwner(), changed -> load());
     }
 
     private String currentUserId() {

@@ -68,6 +68,8 @@ public final class SellerSalesHistoryFragment extends Fragment {
             @Override public void afterTextChanged(Editable s) { }
         });
         render();
+        // Redraws when orders change, also on another device.
+        repository.changes().observe(getViewLifecycleOwner(), changed -> render());
     }
 
     @Override

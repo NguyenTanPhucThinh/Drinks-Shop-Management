@@ -1,0 +1,133 @@
+package com.uitdrinkapp.app.data.repository;
+
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
+import com.uitdrinkapp.app.data.model.Notification;
+import com.uitdrinkapp.app.data.model.User;
+import com.uitdrinkapp.app.data.remote.SupabaseClient;
+import com.uitdrinkapp.app.utils.Background;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * Order notices from the Notification table (written by the Edge Functions), kept in memory and reloaded by
+ * resync() whenever Realtime reports a change. Voucher notices are still worked out on the device from the
+ * catalog, and review notices stay there until phase 3d: those go to the device store and are merged in.
+ */
+final class SupabaseNotifications implements NotificationRepository {
+    private final SupabaseClient client;
+    private final Supplier<User> currentUser;
+    private final NotificationRepository device;
+    /** Told about each unread notice that arrived after the first load, to show it in the status bar. */
+    private final Consumer<Notification> onArrived;
+    private final MutableLiveData<Boolean> changes = new MutableLiveData<>(true);
+    private List<Notification> server = Collections.emptyList();
+    /** Ids already seen; null until the first load, so opening the app does not repeat old notices. */
+    private Set<String> seen;
+
+    SupabaseNotifications(SupabaseClient client, Supplier<User> currentUser, NotificationRepository device,
+                          Consumer<Notification> onArrived) {
+        this.client = client;
+        this.currentUser = currentUser;
+        this.device = device;
+        this.onArrived = onArrived;
+    }
+
+    /** Reloads the signed-in profile's notices. Blocks. */
+    void resync() {
+        User user = currentUser.get();
+        if (user == null) return;
+        // The same login's other profile may see more rows; keep only the signed-in profile's.
+        JSONArray rows = (JSONArray) client.rest("GET", "/rest/v1/Notification?select=*&recipientId=eq."
+                + user.id + "&order=createdAt.desc&limit=200", null);
+        List<Notification> loaded = new ArrayList<>();
+        for (int i = 0; i < rows.length(); i++) loaded.add(Notification.fromJson(rows.optJSONObject(i)));
+        List<Notification> arrived = new ArrayList<>();
+        synchronized (this) {
+            if (seen != null) for (Notification n : loaded) if (!n.isRead && !seen.contains(n.notificationId)) arrived.add(n);
+            seen = new HashSet<>();
+            for (Notification n : loaded) seen.add(n.notificationId);
+            server = Collections.unmodifiableList(loaded);
+        }
+        changes.postValue(true);
+        for (Notification n : arrived) onArrived.accept(n);
+    }
+
+    synchronized void clear() {
+        server = Collections.emptyList();
+        seen = null;
+        changes.postValue(true);
+    }
+
+    @Override public LiveData<Boolean> changes() { return changes; }
+
+    @Override public void add(Notification notification) { device.add(notification); }
+
+    @Override public List<Notification> getNotifications(Notification.RecipientType recipientType, String recipientId) {
+        List<Notification> result = new ArrayList<>(device.getNotifications(recipientType, recipientId));
+        for (Notification n : serverFor(recipientType, recipientId)) result.add(n);
+        result.sort(Comparator.comparingLong((Notification n) -> n.createdAt).reversed());
+        return Collections.unmodifiableList(result);
+    }
+
+    @Override public int getUnreadCount(Notification.RecipientType recipientType, String recipientId) {
+        int count = device.getUnreadCount(recipientType, recipientId);
+        for (Notification n : serverFor(recipientType, recipientId)) if (!n.isRead) count++;
+        return count;
+    }
+
+    private synchronized List<Notification> serverFor(Notification.RecipientType recipientType, String recipientId) {
+        List<Notification> result = new ArrayList<>();
+        for (Notification n : server)
+            if (n.recipientType == recipientType && n.recipientId.equals(recipientId)) result.add(n);
+        return result;
+    }
+
+    // shortcut: read marks show at once and are sent in the background; when that fails (no network) the
+    // notice shows as unread again after the next reload. Retry them if that turns out to annoy people.
+    @Override public void markAsRead(String notificationId) {
+        if (!markLocally(n -> n.notificationId.equals(notificationId))) {
+            device.markAsRead(notificationId);
+            return;
+        }
+        send("notificationId=eq." + notificationId);
+    }
+
+    @Override public void markAllAsRead(Notification.RecipientType recipientType, String recipientId) {
+        device.markAllAsRead(recipientType, recipientId);
+        if (markLocally(n -> n.recipientType == recipientType && n.recipientId.equals(recipientId)))
+            send("recipientId=eq." + recipientId + "&isRead=eq.false");
+    }
+
+    /** True when some unread server notice matched. */
+    private boolean markLocally(java.util.function.Predicate<Notification> which) {
+        boolean changed = false;
+        synchronized (this) {
+            List<Notification> next = new ArrayList<>();
+            for (Notification n : server) {
+                boolean mark = !n.isRead && which.test(n);
+                changed |= mark;
+                next.add(mark ? n.asRead() : n);
+            }
+            server = Collections.unmodifiableList(next);
+        }
+        if (changed) changes.postValue(true);
+        return changed;
+    }
+
+    private void send(String filter) {
+        Background.run(() -> client.rest("PATCH", "/rest/v1/Notification?" + filter,
+                new JSONObject(Collections.singletonMap("isRead", true))), (ignored, error) -> { });
+    }
+}

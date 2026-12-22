@@ -1,5 +1,7 @@
 package com.uitdrinkapp.app.ui.seller.orders;
 
+import com.uitdrinkapp.app.utils.Background;
+
 import android.app.AlertDialog;
 import android.content.Context;
 import android.widget.Toast;
@@ -38,10 +40,12 @@ public final class PaymentConfirmDialog {
                         order.orderId, OrderUiFormat.money(order.totalAmount())))
                 .setNegativeButton(R.string.thien_seller_orders_close, null)
                 .setPositiveButton(R.string.thien_seller_orders_confirm_yes, (dialog, which) -> {
-                    boolean changed = orders.updatePaymentStatus(shopId, orderId, next);
-                    Toast.makeText(context, changed ? R.string.payment_updated
-                            : R.string.thien_seller_orders_invalid, Toast.LENGTH_SHORT).show();
-                    afterwards.run();
+                    Background.run(() -> orders.updatePaymentStatus(shopId, orderId, next), (changed, error) -> {
+                        if (error != null) Toast.makeText(context, Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                        else Toast.makeText(context, changed ? R.string.payment_updated
+                                : R.string.thien_seller_orders_invalid, Toast.LENGTH_SHORT).show();
+                        afterwards.run();
+                    });
                 }).show();
     }
 }

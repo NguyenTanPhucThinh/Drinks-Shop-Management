@@ -1,5 +1,8 @@
 package com.uitdrinkapp.app.data.repository;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
 import com.uitdrinkapp.app.data.model.PaymentStatus;
@@ -19,6 +22,11 @@ public interface OrderRepository {
     boolean updatePaymentStatus(String shopId, String orderId, PaymentStatus nextStatus);
     boolean hasReview(String orderId);
     Review getReview(String orderId);
+
+    /** Fires on the main thread when orders change, also on another device. Orders on the device never do. */
+    default LiveData<Boolean> changes() { return NO_CHANGES; }
+
+    LiveData<Boolean> NO_CHANGES = new MutableLiveData<>(true);
 
     default OrderStatistics getStatistics(String shopId) {
         return OrderStatistics.fromOrders(getShopOrders(shopId), System.currentTimeMillis());

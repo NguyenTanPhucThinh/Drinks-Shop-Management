@@ -61,6 +61,8 @@ public final class OrderDetailFragment extends Fragment {
         binding.btnSellerDetailPayment.setOnClickListener(clicked ->
                 PaymentConfirmDialog.show(requireContext(), orderId, this::render));
         render();
+        // Redraws when orders change, also on another device.
+        repository.changes().observe(getViewLifecycleOwner(), changed -> render());
     }
 
     @Override
