@@ -38,3 +38,6 @@ google-services.json
 # Claude Code (local only)
 /CLAUDE.md
 /MEMORY.md
+
+# Supabase cục bộ: khoá sinh bởi `supabase status -o env`
+supabase/tests/local.env

@@ -6,17 +6,20 @@
 //                  "toppings": [{"name","price"}]}],
 //       "voucherCode", "paymentMethod": "CASH"|"TRANSFER"|"EWALLET", "provider": "MOMO"|"ZALOPAY" (ví),
 //       "fulfillmentMethod": "AT_COUNTER"|"TAKEAWAY", "note",
-//       "shownTotal": số tiền đã hiện ở QR ví, bỏ trống khi không hiện QR (tiền mặt)}
+//       "shownTotal": số tiền đã hiện ở QR ví, bỏ trống khi không hiện QR (tiền mặt),
+//       "orderId": "DH" + 8 ký tự 0-9A-F do app tạo, giữ nguyên khi gửi lại cùng giỏ (bỏ trống thì máy chủ tạo)}
+// Gửi lại mã đơn đã tạo (lần trước mất câu trả lời) thì trả đơn đó, không tạo đơn thứ hai.
 // Trả: dòng "Order".
-import { buyerOf, type Body, int, Refusal, serve, text, type Tx, vnd } from '../_shared/server.ts'
+import { buyerOf, type Body, int, type Later, Refusal, serve, text, type Tx, vnd } from '../_shared/server.ts'
+import { notify } from '../_shared/push.ts'
 
 const PERCENTS = [0, 30, 50, 70, 100]
 const MAX_TOPPINGS = 3 // DrinkSelection.MAX_TOPPINGS
 
-serve(async (tx, uid, body) => {
+serve(async (tx, uid, body, later) => {
   const shownTotal = body.shownTotal == null ? null : int(body.shownTotal)
   try {
-    return await placeOrder(tx, uid, body, shownTotal)
+    return await placeOrder(tx, uid, body, shownTotal, later)
   } catch (e) {
     // Khách đã thấy QR thì có thể đã chuyển tiền.
     if (e instanceof Refusal && shownTotal !== null) {
@@ -26,8 +29,15 @@ serve(async (tx, uid, body) => {
   }
 })
 
-async function placeOrder(tx: Tx, uid: string, body: Body, shownTotal: number | null) {
+async function placeOrder(tx: Tx, uid: string, body: Body, shownTotal: number | null, later: Later) {
   const buyer = await buyerOf(tx, uid, 'Vui lòng đăng nhập để đặt món')
+  const orderId = body.orderId == null
+    ? 'DH' + crypto.randomUUID().replaceAll('-', '').slice(0, 8).toUpperCase()
+    : text(body.orderId)
+  if (!/^DH[0-9A-F]{8}$/.test(orderId)) throw new Refusal('Mã đơn không hợp lệ')
+  const [sent] = await tx`select * from public."Order" where "orderId" = ${orderId}`
+  if (sent?.customerId === buyer.id) return sent
+  if (sent) throw new Refusal('Mã đơn đã được dùng, vui lòng đặt lại')
   const [session] = await tx`
     select * from public."TableSession" where "customerId" = ${buyer.id} and "leftAt" is null
     order by "joinedAt" desc limit 1`
@@ -53,7 +63,6 @@ async function placeOrder(tx: Tx, uid: string, body: Body, shownTotal: number | 
   const shopToppings = await tx`
     select name, price from public."Topping" where "shopId" = ${shop.id} and available`
 
-  const orderId = 'DH' + crypto.randomUUID().replaceAll('-', '').slice(0, 8).toUpperCase()
   const items: Body[] = []
   const toppings: Body[] = []
   let subtotal = 0
@@ -151,12 +160,12 @@ async function placeOrder(tx: Tx, uid: string, body: Body, shownTotal: number | 
     orderId, fromStatus: null, toStatus: 'PENDING', changedAt: now, changedBy: buyer.id,
   })}`
   // Giống NotificationEvents.orderPlaced trong app.
-  await tx`insert into public."Notification" ${tx({
+  await notify(tx, later, {
     notificationId: `order-${orderId}-placed`, recipientId: shop.ownerId, recipientType: 'SELLER',
     category: 'ORDER', type: 'ORDER_CREATED', title: `Có đơn mới #${orderId}`,
     body: `Bàn ${table.tableNumber} · ${drinks} món · ${vnd(total)}`,
     createdAt: now, referenceType: 'ORDER', referenceId: orderId,
-  })}`
+  })
   return order
 }
 

@@ -1,9 +1,10 @@
 // Khách huỷ đơn của mình khi quán chưa nhận (PENDING). Huỷ không đổi trạng thái thanh toán.
 // Gửi: {"orderId"}. Trả: {"orderId", "status": "CANCELLED"}.
 import { buyerOf, Refusal, serve, text, vnd } from '../_shared/server.ts'
+import { notify } from '../_shared/push.ts'
 import { canBuyerCancel } from '../_shared/orders.ts'
 
-serve(async (tx, uid, body) => {
+serve(async (tx, uid, body, later) => {
   const buyer = await buyerOf(tx, uid, 'Vui lòng đăng nhập')
   const [order] = await tx`
     select o."orderId", o.status, o.subtotal, o.discount, p.status as "paymentStatus", s."ownerId"
@@ -21,12 +22,12 @@ serve(async (tx, uid, body) => {
     orderId: order.orderId, fromStatus: order.status, toStatus: 'CANCELLED', changedAt: now, changedBy: buyer.id,
   })}`
   // Giống NotificationEvents.orderCancelledByBuyer.
-  await tx`insert into public."Notification" ${tx({
+  await notify(tx, later, {
     notificationId: `order-${order.orderId}-buyer-cancelled`, recipientId: order.ownerId, recipientType: 'SELLER',
     category: 'ORDER', type: 'ORDER_STATUS_CHANGED', title: `Khách đã hủy đơn #${order.orderId}`,
     body: order.paymentStatus !== 'PAID' ? 'Đơn bị hủy khi đang chờ xác nhận'
       : `Đơn đã trả tiền, hãy hoàn lại ${vnd(order.subtotal - order.discount)} cho khách`,
     createdAt: now, referenceType: 'ORDER', referenceId: order.orderId,
-  })} on conflict ("notificationId") do nothing`
+  })
   return { orderId: order.orderId, status: 'CANCELLED' }
 })

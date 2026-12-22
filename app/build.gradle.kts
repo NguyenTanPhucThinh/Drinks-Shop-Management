@@ -29,6 +29,11 @@ android {
         testInstrumentationRunner = "com.uitdrinkapp.app.LocalDataRunner"
         buildConfigField("String", "SUPABASE_URL", localProperty("SUPABASE_URL"))
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", localProperty("SUPABASE_PUBLISHABLE_KEY"))
+        // Push notifications when the app is closed (FCM); all four empty means no push.
+        buildConfigField("String", "FIREBASE_API_KEY", localProperty("FIREBASE_API_KEY"))
+        buildConfigField("String", "FIREBASE_APP_ID", localProperty("FIREBASE_APP_ID"))
+        buildConfigField("String", "FIREBASE_PROJECT_ID", localProperty("FIREBASE_PROJECT_ID"))
+        buildConfigField("String", "FIREBASE_SENDER_ID", localProperty("FIREBASE_SENDER_ID"))
     }
 
     buildTypes {
@@ -59,6 +64,8 @@ dependencies {
     implementation(libs.viewpager2)
     implementation(libs.glide)
     implementation(libs.okhttp) // WebSocket for Supabase Realtime
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging) // push notifications when the app is closed
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.material)

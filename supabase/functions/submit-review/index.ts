@@ -5,10 +5,11 @@
 // Gửi: {"orderId", "rating": 1..5, "comment", "tags": ["..."], "imageUrls": ["https://.../reviews/<User.id>/x.jpg"]}
 // Trả: dòng "Review".
 import { buyerOf, Refusal, serve, text } from '../_shared/server.ts'
+import { notify } from '../_shared/push.ts'
 
 const MAX_IMAGES = 10
 
-serve(async (tx, uid, body) => {
+serve(async (tx, uid, body, later) => {
   const buyer = await buyerOf(tx, uid, 'Vui lòng đăng nhập')
   const [order] = await tx`
     select o."orderId", o.status, s."ownerId" from public."Order" o
@@ -24,11 +25,14 @@ serve(async (tx, uid, body) => {
   const tags = [...new Set((Array.isArray(body.tags) ? body.tags : []).map(text).filter((t) => t.trim() !== ''))]
   const urls = (Array.isArray(body.imageUrls) ? body.imageUrls : []).map(text)
   if (urls.length > MAX_IMAGES) throw new Refusal(`Tối đa ${MAX_IMAGES} ảnh cho mỗi đánh giá`)
-  // Chỉ nhận ảnh đã nằm trong thư mục của chính khách trong kho "reviews".
-  const prefix = '/storage/v1/object/public/reviews/'
+  // Chỉ nhận ảnh trên chính project này, đã nằm trong thư mục của chính khách trong kho "reviews".
+  // PUBLIC_SUPABASE_URL chỉ đặt khi chạy cục bộ: ở đó SUPABASE_URL là địa chỉ nội bộ, khác địa chỉ app dùng.
+  const prefix = (Deno.env.get('PUBLIC_SUPABASE_URL') ?? Deno.env.get('SUPABASE_URL')) + '/storage/v1/object/public/reviews/'
   for (const url of urls) {
-    const at = url.indexOf(prefix)
-    const name = at < 0 ? '' : decodeURIComponent(url.slice(at + prefix.length))
+    let name = ''
+    try {
+      if (url.startsWith(prefix)) name = decodeURIComponent(url.slice(prefix.length))
+    } catch { /* %-mã sai: coi như ảnh không hợp lệ */ }
     const mine = name.startsWith(buyer.id + '/') && !name.slice(buyer.id.length + 1).includes('/')
     const [found] = !mine ? [] : await tx`select 1 from storage.objects where bucket_id = 'reviews' and name = ${name}`
     if (!found) throw new Refusal('Có ảnh chưa tải lên được, vui lòng chọn lại ảnh')
@@ -44,11 +48,11 @@ serve(async (tx, uid, body) => {
     await tx`insert into public."ReviewImage" ${tx(urls.map((imageUrl, position) =>
       ({ reviewId: review.reviewId, position, imageUrl })))}`
   }
-  await tx`insert into public."Notification" ${tx({
+  await notify(tx, later, {
     notificationId: `review-${order.orderId}`, recipientId: order.ownerId, recipientType: 'SELLER',
     category: 'SYSTEM', type: 'REVIEW_RECEIVED', title: `Khách đánh giá ${rating} sao`,
     body: comment !== '' ? comment : `Đơn #${order.orderId}`, createdAt: review.createdAt,
     referenceType: 'ORDER', referenceId: order.orderId,
-  })} on conflict ("notificationId") do nothing`
+  })
   return review
 })

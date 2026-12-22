@@ -2,9 +2,10 @@
 // Gửi: {"orderId", "status": "PREPARING"|...} hoặc {"orderId", "paymentStatus": "PAID"|"REFUNDED"}.
 // Hai việc tách riêng như OrderRepository.updateStatus / updatePaymentStatus trong app. Trả: {"orderId", "status", "paymentStatus"}.
 import { Refusal, serve, text } from '../_shared/server.ts'
+import { notify } from '../_shared/push.ts'
 import { canSellerTransition, nextPayment, statusTitle } from '../_shared/orders.ts'
 
-serve(async (tx, uid, body) => {
+serve(async (tx, uid, body, later) => {
   const [order] = await tx`
     select o."orderId", o."customerId", o.status, o."paymentMethod", p.status as "paymentStatus", u.id as "sellerId"
     from public."Order" o
@@ -35,11 +36,11 @@ serve(async (tx, uid, body) => {
   const title = statusTitle(order.orderId, next)
   if (title) {
     // Giống NotificationEvents.orderStatusChanged; id cố định nên báo lại cùng việc thì bỏ qua.
-    await tx`insert into public."Notification" ${tx({
+    await notify(tx, later, {
       notificationId: `order-${order.orderId}-${next}-${order.customerId}`, recipientId: order.customerId,
       recipientType: 'BUYER', category: 'ORDER', type: 'ORDER_STATUS_CHANGED', title,
       body: 'Chạm để xem đơn hàng', createdAt: now, referenceType: 'ORDER', referenceId: order.orderId,
-    })} on conflict ("notificationId") do nothing`
+    })
   }
   return { orderId: order.orderId, status: next, paymentStatus: order.paymentStatus }
 })

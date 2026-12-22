@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -55,6 +56,9 @@ final class SupabaseOrders implements BuyerOrderRepository {
     private volatile List<Order> orders = Collections.emptyList();
     /** Reviews of those orders, by order id. */
     private volatile Map<String, Review> reviews = Collections.emptyMap();
+    /** The last order request sent and its order id (see orderIdFor). */
+    private String pendingRequest;
+    private String pendingOrderId;
 
     SupabaseOrders(Context context, SupabaseClient client, Supplier<User> currentUser) {
         this.context = context.getApplicationContext();
@@ -64,6 +68,20 @@ final class SupabaseOrders implements BuyerOrderRepository {
 
     /** Created on first use: its constructor reads RepositoryProvider, which is still being built here. */
     private LocalBuyerOrderRepository device() { return LocalBuyerOrderRepository.getInstance(context); }
+
+    /**
+     * Sending the same cart again (the answer to the last try was lost) reuses its order id, so the server
+     * returns that order instead of making a second one. A changed cart gets a new id.
+     * shortcut: kept in memory only, so a retry after the app was killed can still duplicate; store it with
+     * the cart if that happens.
+     */
+    private synchronized String orderIdFor(String request) {
+        if (!request.equals(pendingRequest)) {
+            pendingRequest = request;
+            pendingOrderId = "DH" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase(Locale.ROOT);
+        }
+        return pendingOrderId;
+    }
 
     /** Reloads every order this account sees. Blocks. */
     void resync() {
@@ -234,19 +252,24 @@ final class SupabaseOrders implements BuyerOrderRepository {
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
+        JSONObject request = SupabaseClient.object("lines", lines,
+                "voucherCode", voucherCode == null ? "" : voucherCode,
+                "paymentMethod", paymentMethod == null ? "" : paymentMethod.name(),
+                "provider", provider == null ? null : provider.name(),
+                "fulfillmentMethod", fulfillmentMethod == null ? "" : fulfillmentMethod.name(),
+                "note", note == null ? "" : note, "shownTotal", shownTotal);
         JSONObject placed;
         try {
-            placed = (JSONObject) client.function("place-order", SupabaseClient.object("lines", lines,
-                    "voucherCode", voucherCode == null ? "" : voucherCode,
-                    "paymentMethod", paymentMethod == null ? "" : paymentMethod.name(),
-                    "provider", provider == null ? null : provider.name(),
-                    "fulfillmentMethod", fulfillmentMethod == null ? "" : fulfillmentMethod.name(),
-                    "note", note == null ? "" : note, "shownTotal", shownTotal));
+            request.put("orderId", orderIdFor(request.toString()));
+            placed = (JSONObject) client.function("place-order", request);
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
         } catch (SupabaseClient.Failure failure) {
             if (failure.status == 400) throw new IllegalStateException(failure.getMessage(), failure);
             throw failure;
         }
         device().clearCart();
+        synchronized (this) { pendingRequest = null; }
         String orderId = placed.optString("orderId");
         resync();
         Order order = find(orderId);

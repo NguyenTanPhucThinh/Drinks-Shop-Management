@@ -2,6 +2,7 @@ package com.uitdrinkapp.app.data.repository;
 
 import android.content.Context;
 import com.uitdrinkapp.app.BuildConfig;
+import com.uitdrinkapp.app.data.remote.PushMessaging;
 import com.uitdrinkapp.app.data.remote.SupabaseClient;
 import com.uitdrinkapp.app.data.remote.SupabaseRealtime;
 import com.uitdrinkapp.app.domain.JoinShopService;
@@ -67,6 +68,7 @@ public final class RepositoryProvider {
             tables = remoteTables;
             sessions = remoteTables.sessions;
             remoteOrders = new SupabaseOrders(context, client, auth::getCurrentUser);
+            PushMessaging.attach(client, auth::getCurrentUser);
             realtime = new SupabaseRealtime(client, this::resyncLiveData,
                     "DiningTable", "TableSession", "Order", "Payment", "Notification");
         } else {
@@ -100,16 +102,19 @@ public final class RepositoryProvider {
             else {
                 Background.run(() -> { catalog.refresh(); return null; }, (ignored, error) -> { });
                 realtime.start();
+                PushMessaging.register(auth.getCurrentUser()); // FCM may have changed the token meanwhile
             }
         }
     }
 
-    private void onSupabaseSignIn() {
+    private void onSupabaseSignIn(User user) {
         catalog.refresh();
         realtime.start(); // as the account now signing in
+        PushMessaging.register(user);
     }
 
     private void onSupabaseLogout() {
+        PushMessaging.unregister();
         realtime.stop();
         remoteTables.clear();
         remoteOrders.clear();

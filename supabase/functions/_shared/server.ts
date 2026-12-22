@@ -4,7 +4,7 @@
 import postgres from 'npm:postgres@3.4.5'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 
-const db = postgres(Deno.env.get('SUPABASE_DB_URL')!, {
+export const db = postgres(Deno.env.get('SUPABASE_DB_URL')!, {
   prepare: false, // Pooler chế độ transaction không giữ prepared statement.
   max: 1,
   // bigint (tiền, Unix ms) trả về dạng số thay vì chuỗi; giá trị đều nhỏ hơn 2^53.
@@ -17,6 +17,8 @@ const db = postgres(Deno.env.get('SUPABASE_DB_URL')!, {
 export type Tx = postgres.TransactionSql<any>
 // deno-lint-ignore no-explicit-any
 export type Body = Record<string, any>
+/** Hẹn một việc chạy sau khi transaction đã lưu xong (như gửi thông báo đẩy); lỗi của nó không ảnh hưởng kết quả. */
+export type Later = (job: () => Promise<void>) => void
 
 /** Lỗi nghiệp vụ: câu trong message được hiện thẳng cho người dùng; code (nếu có) để app phân biệt lỗi. */
 export class Refusal extends Error {
@@ -29,7 +31,7 @@ export class Refusal extends Error {
  * Nhận POST có JSON từ người đã đăng nhập, chạy handler trong một transaction:
  * lỗi ở bất kỳ bước nào thì không ghi gì. Trả kết quả với 200, {error} với 400/401, 500 khi máy chủ lỗi.
  */
-export function serve(handler: (tx: Tx, authUserId: string, body: Body) => Promise<unknown>) {
+export function serve(handler: (tx: Tx, authUserId: string, body: Body, later: Later) => Promise<unknown>) {
   Deno.serve(
     // withSupabase kiểm chữ ký JWT của người dùng; thiếu hoặc sai thì tự trả 401.
     withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -46,7 +48,17 @@ export function serve(handler: (tx: Tx, authUserId: string, body: Body) => Promi
         if (typeof body !== 'object' || body === null || Array.isArray(body)) {
           throw new Refusal('Dữ liệu gửi lên không hợp lệ')
         }
-        return Response.json(await db.begin((tx) => handler(tx, uid, body as Body)))
+        const jobs: (() => Promise<void>)[] = []
+        const result = await db.begin((tx) => handler(tx, uid, body as Body, (job) => jobs.push(job)))
+        const after = (async () => {
+          for (const job of jobs) await job().catch((e) => console.error(e))
+        })()
+        // Chạy nền khi runtime cho phép, để người gọi không phải chờ FCM.
+        // deno-lint-ignore no-explicit-any
+        const runtime = (globalThis as any).EdgeRuntime
+        if (runtime?.waitUntil) runtime.waitUntil(after)
+        else await after
+        return Response.json(result)
       } catch (e) {
         if (e instanceof Refusal) {
           return Response.json(e.code ? { error: e.message, code: e.code } : { error: e.message }, { status: e.status })

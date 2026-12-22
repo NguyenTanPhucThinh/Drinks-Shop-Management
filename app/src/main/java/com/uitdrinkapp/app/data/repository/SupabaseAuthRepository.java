@@ -7,6 +7,7 @@ import com.uitdrinkapp.app.data.remote.SupabaseClient;
 import com.uitdrinkapp.app.data.remote.SupabaseClient.Failure;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.util.function.Consumer;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -24,14 +25,14 @@ public final class SupabaseAuthRepository implements AuthRepository {
     private final SupabaseClient client;
     private final SharedPreferences prefs;
     private final Runnable onLogout;
-    private final Runnable onSignIn;
+    private final Consumer<User> onSignIn;
 
     /**
-     * @param onSignIn runs on the caller's thread once the session exists, before the account counts as
-     *                 signed in; it loads what the account needs (the catalog). If it throws, sign-in fails.
+     * @param onSignIn runs on the caller's thread with the profile once the session exists, before the account
+     *                 counts as signed in; it loads what the account needs (the catalog). If it throws, sign-in fails.
      * @param onLogout drops device state that must not reach the next account
      */
-    public SupabaseAuthRepository(Context context, SupabaseClient client, Runnable onSignIn, Runnable onLogout) {
+    public SupabaseAuthRepository(Context context, SupabaseClient client, Consumer<User> onSignIn, Runnable onLogout) {
         this.client = client;
         this.onSignIn = onSignIn;
         this.onLogout = onLogout;
@@ -86,7 +87,7 @@ public final class SupabaseAuthRepository implements AuthRepository {
 
     private void finishSignIn(User user) {
         try {
-            onSignIn.run();
+            onSignIn.accept(user);
         } catch (RuntimeException e) {
             client.clearSession();
             throw e;
