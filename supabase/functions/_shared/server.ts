@@ -18,9 +18,9 @@ export type Tx = postgres.TransactionSql<any>
 // deno-lint-ignore no-explicit-any
 export type Body = Record<string, any>
 
-/** Lỗi nghiệp vụ: câu trong message được hiện thẳng cho người dùng. */
+/** Lỗi nghiệp vụ: câu trong message được hiện thẳng cho người dùng; code (nếu có) để app phân biệt lỗi. */
 export class Refusal extends Error {
-  constructor(message: string, readonly status = 400) {
+  constructor(message: string, readonly status = 400, readonly code = '') {
     super(message)
   }
 }
@@ -48,7 +48,9 @@ export function serve(handler: (tx: Tx, authUserId: string, body: Body) => Promi
         }
         return Response.json(await db.begin((tx) => handler(tx, uid, body as Body)))
       } catch (e) {
-        if (e instanceof Refusal) return Response.json({ error: e.message }, { status: e.status })
+        if (e instanceof Refusal) {
+          return Response.json(e.code ? { error: e.message, code: e.code } : { error: e.message }, { status: e.status })
+        }
         console.error(e)
         return Response.json({ error: 'Máy chủ đang lỗi, vui lòng thử lại sau' }, { status: 500 })
       }
