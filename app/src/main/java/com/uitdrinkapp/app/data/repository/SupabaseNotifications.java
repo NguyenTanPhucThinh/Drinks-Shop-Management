@@ -75,16 +75,25 @@ final class SupabaseNotifications implements NotificationRepository {
     @Override public void add(Notification notification) { device.add(notification); }
 
     @Override public List<Notification> getNotifications(Notification.RecipientType recipientType, String recipientId) {
-        List<Notification> result = new ArrayList<>(device.getNotifications(recipientType, recipientId));
+        List<Notification> result = new ArrayList<>(onDevice(recipientType, recipientId));
         for (Notification n : serverFor(recipientType, recipientId)) result.add(n);
         result.sort(Comparator.comparingLong((Notification n) -> n.createdAt).reversed());
         return Collections.unmodifiableList(result);
     }
 
     @Override public int getUnreadCount(Notification.RecipientType recipientType, String recipientId) {
-        int count = device.getUnreadCount(recipientType, recipientId);
+        int count = 0;
+        for (Notification n : onDevice(recipientType, recipientId)) if (!n.isRead) count++;
         for (Notification n : serverFor(recipientType, recipientId)) if (!n.isRead) count++;
         return count;
+    }
+
+    /** Order notices saved on the device before orders moved to Supabase are left out: the server has the real ones. */
+    private List<Notification> onDevice(Notification.RecipientType recipientType, String recipientId) {
+        List<Notification> result = new ArrayList<>();
+        for (Notification n : device.getNotifications(recipientType, recipientId))
+            if (n.category != Notification.Category.ORDER) result.add(n);
+        return result;
     }
 
     private synchronized List<Notification> serverFor(Notification.RecipientType recipientType, String recipientId) {

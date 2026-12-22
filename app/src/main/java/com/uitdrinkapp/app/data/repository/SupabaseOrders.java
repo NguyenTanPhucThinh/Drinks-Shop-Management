@@ -5,6 +5,7 @@ import android.content.Context;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.uitdrinkapp.app.data.local.AppImageStorage;
 import com.uitdrinkapp.app.data.model.CartLine;
 import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
@@ -24,7 +25,10 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
@@ -33,12 +37,15 @@ import java.util.function.Supplier;
  * utils.Background. Every write goes through an Edge Function (place-order, update-order, cancel-my-order),
  * which checks the same rules as OrderTransitions.
  *
- * The cart, the checks before the payment QR and reviews (until phase 3d) stay on the device:
- * those calls go to LocalBuyerOrderRepository. Orders saved on the device are not shown.
+ * Reviews load with their orders and are sent through submit-review. The cart and the checks before the
+ * payment QR stay on the device: those calls go to LocalBuyerOrderRepository. Orders and reviews saved on
+ * the device are not shown.
  */
 final class SupabaseOrders implements BuyerOrderRepository {
     private static final String QUERY = "/rest/v1/Order?select=*,"
-            + "OrderItem(*,OrderItemTopping(name,price,position)),Payment(status)&order=createdAt.desc";
+            + "OrderItem(*,OrderItemTopping(name,price,position)),Payment(status),"
+            + "Review(*,ReviewTag(tag),ReviewImage(imageUrl,position))&order=createdAt.desc";
+    private static final String REVIEW_BUCKET = "reviews";
 
     private final Context context;
     private final SupabaseClient client;
@@ -46,6 +53,8 @@ final class SupabaseOrders implements BuyerOrderRepository {
     private final MutableLiveData<Boolean> changes = new MutableLiveData<>(true);
     /** Everything this login may see: its buyer orders and, for a seller, the shop's orders. */
     private volatile List<Order> orders = Collections.emptyList();
+    /** Reviews of those orders, by order id. */
+    private volatile Map<String, Review> reviews = Collections.emptyMap();
 
     SupabaseOrders(Context context, SupabaseClient client, Supplier<User> currentUser) {
         this.context = context.getApplicationContext();
@@ -61,14 +70,22 @@ final class SupabaseOrders implements BuyerOrderRepository {
         if (currentUser.get() == null) return;
         JSONArray rows = (JSONArray) client.rest("GET", QUERY, null);
         List<Order> result = new ArrayList<>();
-        for (int i = 0; i < rows.length(); i++) result.add(order(rows.optJSONObject(i)));
+        Map<String, Review> byOrder = new HashMap<>();
+        for (int i = 0; i < rows.length(); i++) {
+            Order order = order(rows.optJSONObject(i));
+            result.add(order);
+            Review review = review(rows.optJSONObject(i), order);
+            if (review != null) byOrder.put(order.orderId, review);
+        }
         orders = Collections.unmodifiableList(result);
+        reviews = Collections.unmodifiableMap(byOrder);
         changes.postValue(true);
     }
 
     /** Signed out: nothing of this account stays in memory. */
     void clear() {
         orders = Collections.emptyList();
+        reviews = Collections.emptyMap();
         changes.postValue(true);
     }
 
@@ -88,6 +105,31 @@ final class SupabaseOrders implements BuyerOrderRepository {
                 row.optString("shopId"), parse(FulfillmentMethod.class, row.optString("fulfillmentMethod"), null),
                 payment == null ? PaymentStatus.UNKNOWN
                         : parse(PaymentStatus.class, payment.optString("status"), PaymentStatus.UNKNOWN));
+    }
+
+    /** At most one review per order: PostgREST gives an object (orderId is unique), but accept a list too. */
+    private static Review review(JSONObject row, Order order) {
+        JSONObject value = row.optJSONObject("Review");
+        JSONArray list = row.optJSONArray("Review");
+        if (value == null && list != null && list.length() > 0) value = list.optJSONObject(0);
+        if (value == null) return null;
+        JSONArray tags = new JSONArray();
+        JSONArray tagRows = value.optJSONArray("ReviewTag");
+        for (int i = 0; tagRows != null && i < tagRows.length(); i++) tags.put(tagRows.optJSONObject(i).optString("tag"));
+        List<JSONObject> images = new ArrayList<>();
+        JSONArray imageRows = value.optJSONArray("ReviewImage");
+        for (int i = 0; imageRows != null && i < imageRows.length(); i++) images.add(imageRows.optJSONObject(i));
+        images.sort((a, b) -> Integer.compare(a.optInt("position"), b.optInt("position")));
+        JSONArray urls = new JSONArray();
+        for (JSONObject image : images) urls.put(image.optString("imageUrl"));
+        try {
+            return Review.fromJson(new JSONObject().put("reviewId", value.optString("reviewId"))
+                    .put("orderId", order.orderId).put("customerName", order.customerName)
+                    .put("rating", value.optInt("rating")).put("comment", value.optString("comment"))
+                    .put("createdAt", value.optLong("createdAt")).put("tags", tags).put("imageUris", urls));
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static OrderItem item(JSONObject row) {
@@ -254,8 +296,52 @@ final class SupabaseOrders implements BuyerOrderRepository {
     }
     @Override public long checkOrder(String voucherCode) { return device().checkOrder(voucherCode); }
 
-    // shortcut: reviews stay on the buyer's device until phase 3d, so a seller on another device sees none.
-    @Override public boolean hasReview(String orderId) { return device().hasReview(orderId); }
-    @Override public Review getReview(String orderId) { return device().getReview(orderId); }
-    @Override public void submitReview(Review review) { device().storeReview(getMyOrder(review.orderId), review); }
+    // ---------------------------------------------------------------- reviews
+
+    @Override public boolean hasReview(String orderId) { return reviews.containsKey(orderId); }
+    @Override public Review getReview(String orderId) { return reviews.get(orderId); }
+
+    /**
+     * Blocks. Photos still on the device are shrunk and uploaded to the buyer's folder of the "reviews"
+     * bucket, then submit-review saves the review and tells the shop. On a refusal or a failure the photos
+     * just uploaded are removed again; once sent, the copies on the device are deleted.
+     */
+    @Override public void submitReview(Review review) {
+        if (getMyOrder(review.orderId) == null) throw new IllegalStateException("Chỉ có thể đánh giá đơn đã hoàn thành");
+        List<String> uploaded = new ArrayList<>();
+        JSONArray urls = new JSONArray();
+        try {
+            for (String image : review.imageUris) {
+                if (image.startsWith("content://") || image.startsWith("file://")) {
+                    String url = client.uploadJpeg(REVIEW_BUCKET, me() + "/" + UUID.randomUUID() + ".jpg",
+                            SupabaseCatalog.jpeg(context, image));
+                    uploaded.add(url);
+                    urls.put(url);
+                } else {
+                    urls.put(image);
+                }
+            }
+            client.function("submit-review", SupabaseClient.object("orderId", review.orderId,
+                    "rating", review.rating, "comment", review.comment,
+                    "tags", new JSONArray(review.tags), "imageUrls", urls));
+        } catch (RuntimeException e) {
+            for (String url : uploaded) dropUpload(url);
+            if (e instanceof SupabaseClient.Failure && ((SupabaseClient.Failure) e).status == 400)
+                throw new IllegalStateException(e.getMessage(), e);
+            throw e;
+        }
+        for (String image : review.imageUris) AppImageStorage.deleteInternalFileIfManaged(context, image);
+        resync();
+    }
+
+    /** Best effort: a photo that stays behind only takes space in the bucket. */
+    private void dropUpload(String url) {
+        String prefix = client.publicUrl(REVIEW_BUCKET, "");
+        if (!url.startsWith(prefix)) return;
+        try {
+            client.deleteObject(REVIEW_BUCKET, url.substring(prefix.length()));
+        } catch (SupabaseClient.Failure ignored) {
+            // shortcut: a photo whose delete failed stays in the bucket; clean the bucket by hand if it grows.
+        }
+    }
 }

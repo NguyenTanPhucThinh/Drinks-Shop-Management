@@ -123,11 +123,14 @@ public final class SupabaseCatalog {
     private String uploaded(String shopId, String image) {
         if (image == null || !(image.startsWith("content://") || image.startsWith("file://"))) return image;
         if (shopId == null || shopId.isEmpty()) throw new IllegalArgumentException("Không rõ quán của ảnh");
-        return client.uploadJpeg(BUCKET, shopId + "/" + UUID.randomUUID() + ".jpg", jpeg(image));
+        return client.uploadJpeg(BUCKET, shopId + "/" + UUID.randomUUID() + ".jpg", jpeg(context, image));
     }
 
-    /** Longest side at most MAX_SIDE, transparent parts white (QR codes are often PNG), JPEG quality 85. */
-    private byte[] jpeg(String image) {
+    /**
+     * Longest side at most MAX_SIDE, transparent parts white (QR codes are often PNG), JPEG quality 85.
+     * Also used by SupabaseOrders for review photos.
+     */
+    static byte[] jpeg(android.content.Context context, String image) {
         android.net.Uri uri = android.net.Uri.parse(image);
         android.content.ContentResolver resolver = context.getContentResolver();
         try {
