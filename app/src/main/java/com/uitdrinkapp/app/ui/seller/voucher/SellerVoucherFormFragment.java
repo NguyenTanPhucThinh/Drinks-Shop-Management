@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.voucher;
 
+import com.uitdrinkapp.app.utils.Background;
 import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -134,17 +135,27 @@ public final class SellerVoucherFormFragment extends Fragment {
             }
         }
         RepositoryProvider repositories = RepositoryProvider.get(requireContext());
-        try {
-            repositories.sellerVouchers().save(repositories.sellerShopId(), voucherId, code, selectedType, amount,
-                    value(binding.etSellerVoucherMinimum), value(binding.etSellerVoucherMaximum),
-                    start, end, value(binding.etSellerVoucherTerms), binding.switchSellerVoucherActive.isChecked());
-        } catch (IllegalArgumentException duplicateCode) {
-            binding.etSellerVoucherCode.setError(getString(R.string.seller_voucher_duplicate));
-            binding.etSellerVoucherCode.requestFocus();
-            return;
-        }
-        Toast.makeText(requireContext(), R.string.seller_voucher_saved, Toast.LENGTH_SHORT).show();
-        goBack();
+        String shopId = repositories.sellerShopId(), type = selectedType;
+        String minimum = value(binding.etSellerVoucherMinimum), maximum = value(binding.etSellerVoucherMaximum);
+        String terms = value(binding.etSellerVoucherTerms);
+        boolean active = binding.switchSellerVoucherActive.isChecked();
+        binding.btnSellerVoucherSave.setEnabled(false);
+        Background.run(() -> repositories.sellerVouchers().save(shopId, voucherId, code, type, amount,
+                minimum, maximum, start, end, terms, active), (saved, error) -> {
+            if (binding == null) return;
+            binding.btnSellerVoucherSave.setEnabled(true);
+            if (error instanceof IllegalArgumentException) {
+                binding.etSellerVoucherCode.setError(getString(R.string.seller_voucher_duplicate));
+                binding.etSellerVoucherCode.requestFocus();
+                return;
+            }
+            if (error != null) {
+                Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Toast.makeText(requireContext(), R.string.seller_voucher_saved, Toast.LENGTH_SHORT).show();
+            goBack();
+        });
     }
 
     private String value(EditText field) { return field.getText() == null ? "" : field.getText().toString().trim(); }

@@ -19,6 +19,7 @@ import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentProfileBinding;
 import com.uitdrinkapp.app.ui.common.ChangePasswordDialog;
 
+import com.uitdrinkapp.app.utils.Background;
 import com.uitdrinkapp.app.utils.ThemeManager;
 
 public class ProfileFragment extends Fragment {
@@ -66,10 +67,17 @@ public class ProfileFragment extends Fragment {
             }
             binding.tilProfileName.setError(null);
 
-            auth.updateProfile(name, phone);
-            binding.tvProfileHeaderName.setText(name);
-
-            ((MainActivity) requireActivity()).showMessage(R.string.vy_profile_saved);
+            binding.btnProfileSave.setEnabled(false);
+            Background.run(() -> auth.updateProfile(name, phone), (saved, error) -> {
+                if (binding == null) return;
+                binding.btnProfileSave.setEnabled(true);
+                if (error != null) {
+                    binding.tilProfileName.setError(Background.messageOf(error));
+                    return;
+                }
+                binding.tvProfileHeaderName.setText(name);
+                ((MainActivity) requireActivity()).showMessage(R.string.vy_profile_saved);
+            });
         });
 
         binding.btnProfileLogout.setOnClickListener(clicked -> {

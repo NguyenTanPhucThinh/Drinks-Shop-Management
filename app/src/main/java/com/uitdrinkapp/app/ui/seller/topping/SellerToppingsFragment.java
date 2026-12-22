@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.topping;
 
+import com.uitdrinkapp.app.utils.Background;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -35,6 +36,11 @@ public final class SellerToppingsFragment extends Fragment {
         binding.btnToppingsBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         binding.btnToppingAdd.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.sellerToppingFormFragment));
+        showToppings();
+    }
+
+    private void showToppings() {
+        binding.llToppings.removeAllViews();
         List<Topping> toppings = products.getAllToppings(RepositoryProvider.get(requireContext()).sellerShopId());
         binding.tvToppingsCount.setText(getString(R.string.topping_count, toppings.size()));
         binding.llToppingsEmpty.setVisibility(toppings.isEmpty() ? View.VISIBLE : View.GONE);
@@ -50,13 +56,19 @@ public final class SellerToppingsFragment extends Fragment {
         row.swToppingAvailable.setContentDescription(
                 getString(R.string.topping_switch_description, topping.getName()));
         row.swToppingAvailable.setOnCheckedChangeListener((button, checked) -> {
-            try {
-                products.saveTopping(new Topping(topping.getId(), topping.getName(), topping.getPrice(),
-                        checked, topping.getShopId()));
-                showStatus(row, checked);
-            } catch (IllegalStateException ex) {
-                Toast.makeText(requireContext(), R.string.topping_save_failed, Toast.LENGTH_SHORT).show();
-            }
+            Topping changed = new Topping(topping.getId(), topping.getName(), topping.getPrice(),
+                    checked, topping.getShopId());
+            button.setEnabled(false);
+            Background.run(() -> { products.saveTopping(changed); return null; }, (ignored, error) -> {
+                if (binding == null) return;
+                button.setEnabled(true);
+                if (error == null) {
+                    showStatus(row, checked);
+                    return;
+                }
+                Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                showToppings(); // puts the switch back as it is saved
+            });
         });
         row.btnToppingEdit.setContentDescription(
                 getString(R.string.topping_edit_description, topping.getName()));

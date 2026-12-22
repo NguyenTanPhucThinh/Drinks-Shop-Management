@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.product;
 
+import com.uitdrinkapp.app.utils.Background;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
@@ -135,15 +136,18 @@ public final class ProductManagementFragment extends Fragment {
                 .setTitle(R.string.thien_seller_product_delete_title)
                 .setMessage(getString(R.string.thien_seller_product_delete_body, target.getName()))
                 .setNegativeButton(R.string.thien_seller_product_cancel, null)
-                .setPositiveButton(R.string.thien_seller_product_delete_confirm, (dialog, which) -> {
-                    Product fresh = catalog.getProductForSeller(id);
-                    if (fresh == null || !catalog.deleteProduct(id)) {
-                        new AlertDialog.Builder(requireContext())
-                                .setMessage(R.string.thien_seller_product_delete_failed)
-                                .setPositiveButton(android.R.string.ok, null).show();
-                    }
-                    refresh();
-                }).show();
+                .setPositiveButton(R.string.thien_seller_product_delete_confirm, (dialog, which) ->
+                        Background.run(() -> catalog.getProductForSeller(id) != null && catalog.deleteProduct(id),
+                                (deleted, error) -> {
+                                    if (binding == null) return;
+                                    if (!Boolean.TRUE.equals(deleted)) {
+                                        new AlertDialog.Builder(requireContext())
+                                                .setMessage(error != null ? Background.messageOf(error)
+                                                        : getString(R.string.thien_seller_product_delete_failed))
+                                                .setPositiveButton(android.R.string.ok, null).show();
+                                    }
+                                    refresh();
+                                })).show();
     }
 
     private void showCategories() {
@@ -178,27 +182,34 @@ public final class ProductManagementFragment extends Fragment {
         // Set here so that a refused name or delete keeps the dialog open.
         dialog.setOnShowListener(shown -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                try {
-                    catalog.saveCategory(new Category(editing == null ? "category_" + UUID.randomUUID()
-                            : editing.getId(), name.getText().toString(), shopId()));
+                Category saved = new Category(editing == null ? "category_" + UUID.randomUUID()
+                        : editing.getId(), name.getText().toString(), shopId());
+                Background.run(() -> { catalog.saveCategory(saved); return null; }, (ignored, error) -> {
+                    if (binding == null) return;
+                    if (error != null) {
+                        name.setError(error instanceof IllegalArgumentException
+                                ? getString(R.string.seller_category_invalid) : Background.messageOf(error));
+                        return;
+                    }
                     dialog.dismiss();
                     buildCategoryChips();
                     refresh();
-                } catch (IllegalArgumentException invalidName) {
-                    name.setError(getString(R.string.seller_category_invalid));
-                }
+                });
             });
-            if (editing != null) dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
-                if (!catalog.deleteCategory(editing.getId())) {
-                    name.setError(getString(R.string.seller_category_in_use));
-                    name.requestFocus();
-                    return;
-                }
-                if (editing.getId().equals(category)) category = SellerProductUiPolicy.ALL;
-                dialog.dismiss();
-                buildCategoryChips();
-                refresh();
-            });
+            if (editing != null) dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v ->
+                    Background.run(() -> catalog.deleteCategory(editing.getId()), (deleted, error) -> {
+                        if (binding == null) return;
+                        if (!Boolean.TRUE.equals(deleted)) {
+                            name.setError(error != null ? Background.messageOf(error)
+                                    : getString(R.string.seller_category_in_use));
+                            name.requestFocus();
+                            return;
+                        }
+                        if (editing.getId().equals(category)) category = SellerProductUiPolicy.ALL;
+                        dialog.dismiss();
+                        buildCategoryChips();
+                        refresh();
+                    }));
         });
         dialog.show();
     }

@@ -21,6 +21,7 @@ import com.uitdrinkapp.app.data.repository.AuthRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentRegisterBinding;
 import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
+import com.uitdrinkapp.app.utils.Background;
 
 public class RegisterFragment extends Fragment {
     private FragmentRegisterBinding binding;
@@ -78,21 +79,25 @@ public class RegisterFragment extends Fragment {
             if (!valid) return;
 
             String fullName = username.isEmpty() ? email : username;
+            User.Role role = selectedRole;
 
-            if (!auth.register(fullName, email, phone, password, selectedRole)) {
-                binding.tilRegisterEmail.setError(getString(selectedRole == User.Role.SELLER
-                        ? R.string.vy_error_email_exists_seller : R.string.vy_error_email_exists_buyer));
-                return;
-            }
-
-            if (selectedRole == User.Role.SELLER) {
-                startActivity(new Intent(requireContext(), SellerMainActivity.class));
-                requireActivity().finish();
-                return;
-            }
-
-            NavHostFragment.findNavController(this).navigate(R.id.homeFragment, null,
-                    new NavOptions.Builder().setPopUpTo(R.id.loginFragment, true).build());
+            binding.btnRegister.setEnabled(false);
+            Background.run(() -> auth.register(fullName, email, phone, password, role), (created, error) -> {
+                if (binding == null) return;
+                binding.btnRegister.setEnabled(true);
+                if (error != null) {
+                    binding.tilRegisterEmail.setError(Background.messageOf(error));
+                } else if (!Boolean.TRUE.equals(created)) {
+                    binding.tilRegisterEmail.setError(getString(role == User.Role.SELLER
+                            ? R.string.vy_error_email_exists_seller : R.string.vy_error_email_exists_buyer));
+                } else if (role == User.Role.SELLER) {
+                    startActivity(new Intent(requireContext(), SellerMainActivity.class));
+                    requireActivity().finish();
+                } else {
+                    NavHostFragment.findNavController(this).navigate(R.id.homeFragment, null,
+                            new NavOptions.Builder().setPopUpTo(R.id.loginFragment, true).build());
+                }
+            });
         });
 
         View.OnClickListener socialClickListener = v ->

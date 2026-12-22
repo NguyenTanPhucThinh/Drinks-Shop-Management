@@ -25,6 +25,7 @@ import com.uitdrinkapp.app.data.repository.ShopRepository;
 import com.uitdrinkapp.app.databinding.FragmentSellerProfileBinding;
 import com.uitdrinkapp.app.ui.common.ChangePasswordDialog;
 
+import com.uitdrinkapp.app.utils.Background;
 import com.uitdrinkapp.app.utils.ThemeManager;
 
 import java.util.Calendar;
@@ -96,10 +97,17 @@ public final class SellerProfileFragment extends Fragment {
             }
 
             // The email here is the shop's contact one; the login email does not change.
-            shopRepo.updateShopInfo(shopId, name, address, hours, phone, email);
-            auth.updateProfile(name, phone);
-            binding.tvSellerHeaderShopName.setText(name);
-            Toast.makeText(requireContext(), "Đã lưu hồ sơ quán", Toast.LENGTH_SHORT).show();
+            binding.btnSellerSaveProfile.setEnabled(false);
+            Background.run(() -> {
+                shopRepo.updateShopInfo(shopId, name, address, hours, phone, email);
+                return auth.updateProfile(name, phone);
+            }, (saved, error) -> {
+                if (binding == null) return;
+                binding.btnSellerSaveProfile.setEnabled(true);
+                if (error == null) binding.tvSellerHeaderShopName.setText(name);
+                Toast.makeText(requireContext(), error == null ? "Đã lưu hồ sơ quán"
+                        : Background.messageOf(error), Toast.LENGTH_SHORT).show();
+            });
         });
 
         binding.btnSellerLogout.setOnClickListener(v -> {

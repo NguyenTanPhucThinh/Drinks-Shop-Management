@@ -1,6 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
+
+// Supabase URL and publishable key come from local.properties (not committed). Left out, the app keeps its data on the device.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+fun localProperty(name: String) = "\"" + localProperties.getProperty(name, "").trim() + "\""
 
 android {
     namespace = "com.uitdrinkapp.app"
@@ -17,7 +26,9 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.uitdrinkapp.app.LocalDataRunner"
+        buildConfigField("String", "SUPABASE_URL", localProperty("SUPABASE_URL"))
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", localProperty("SUPABASE_PUBLISHABLE_KEY"))
     }
 
     buildTypes {
@@ -29,6 +40,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

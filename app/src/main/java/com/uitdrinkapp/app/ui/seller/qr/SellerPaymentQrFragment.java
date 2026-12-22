@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.qr;
 
+import com.uitdrinkapp.app.utils.Background;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -121,14 +122,20 @@ public final class SellerPaymentQrFragment extends Fragment {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        paymentQrRepository.savePaymentQr(
-                new ShopPaymentQR(shopId, provider, imageToSave, System.currentTimeMillis()));
-        clearDraftReference(provider);
-        renderProvider(provider);
-        Toast.makeText(requireContext(),
-                provider == PaymentQrProvider.MOMO
-                        ? R.string.khang_qr_saved_momo : R.string.khang_qr_saved_zalopay,
-                Toast.LENGTH_SHORT).show();
+        ShopPaymentQR qr = new ShopPaymentQR(shopId, provider, imageToSave, System.currentTimeMillis());
+        Background.run(() -> paymentQrRepository.savePaymentQr(qr), (saved, error) -> {
+            if (binding == null) return;
+            if (error != null) {
+                Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            clearDraftReference(provider);
+            renderProvider(provider);
+            Toast.makeText(requireContext(),
+                    provider == PaymentQrProvider.MOMO
+                            ? R.string.khang_qr_saved_momo : R.string.khang_qr_saved_zalopay,
+                    Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void confirmDelete(PaymentQrProvider provider) {
@@ -140,11 +147,14 @@ public final class SellerPaymentQrFragment extends Fragment {
                 .setNegativeButton(R.string.khang_banner_form_cancel, null)
                 .setPositiveButton(R.string.khang_qr_delete, (dialog, which) -> {
                     discardDraftFile(provider);
-                    paymentQrRepository.deletePaymentQr(RepositoryProvider.get(requireContext()).sellerShopId(), provider);
-                    renderProvider(provider);
-                    Toast.makeText(requireContext(),
-                            getString(R.string.khang_qr_deleted, providerTitle),
-                            Toast.LENGTH_SHORT).show();
+                    String shopId = RepositoryProvider.get(requireContext()).sellerShopId();
+                    Background.run(() -> paymentQrRepository.deletePaymentQr(shopId, provider), (deleted, error) -> {
+                        if (binding == null) return;
+                        renderProvider(provider);
+                        Toast.makeText(requireContext(), error != null ? Background.messageOf(error)
+                                        : getString(R.string.khang_qr_deleted, providerTitle),
+                                Toast.LENGTH_SHORT).show();
+                    });
                 })
                 .show();
     }

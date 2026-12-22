@@ -1,15 +1,27 @@
 package com.uitdrinkapp.app.data.repository;
 
 import android.content.Context;
+import com.uitdrinkapp.app.BuildConfig;
+import com.uitdrinkapp.app.data.remote.SupabaseClient;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.SellerVoucher;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.ShopSession;
 import com.uitdrinkapp.app.data.model.User;
+import com.uitdrinkapp.app.utils.Background;
 import java.util.List;
 
 public final class RepositoryProvider {
     private static RepositoryProvider instance;
+    private static boolean localOnly;
+
+    /** Instrumented tests call this before any repository exists, so they keep using the data on the device. */
+    public static void useLocalData() { localOnly = true; }
+
+    /** Supabase when local.properties gives its URL and key; otherwise everything stays on the device. */
+    private static boolean useSupabase() {
+        return !localOnly && !BuildConfig.SUPABASE_URL.isEmpty() && !BuildConfig.SUPABASE_PUBLISHABLE_KEY.isEmpty();
+    }
 
     private final Context context;
     private final ProductRepository products;
@@ -22,20 +34,48 @@ public final class RepositoryProvider {
     private final NotificationRepository notifications;
     private final ShopSessionRepository sessions;
     private final AuthRepository auth;
+    private final SellerVoucherRepository sellerVouchers;
+    /** Null when the app keeps its data on the device. */
+    private final SupabaseCatalog catalog;
 
     private RepositoryProvider(Context context) {
         this.context = context;
-        products = new LocalProductRepository(context);
         vouchers = new FakeVoucherRepository(context);
-        banners = new LocalBannerRepository(context);
-        paymentQrs = new LocalPaymentQrRepository(context);
         home = new FakeHomeRepository();
-        auth = new LocalAuthRepository(context, () -> sessions().clearSession());
-        shops = new FakeShopRepository(context, auth::findById);
+        // Sign-in and the catalog (shops, menu, banners, payment QR, vouchers) are on Supabase;
+        // tables, orders and notifications still live on the device.
+        Background.runInline(!useSupabase());
+        if (useSupabase()) {
+            SupabaseClient client = new SupabaseClient(context,
+                    BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY);
+            catalog = new SupabaseCatalog(context, client);
+            auth = new SupabaseAuthRepository(context, client, catalog::refresh, () -> {
+                sessions().clearSession();
+                catalog.clear();
+            });
+            products = catalog.products;
+            banners = catalog.banners;
+            paymentQrs = catalog.paymentQrs;
+            shops = catalog.shops;
+            sellerVouchers = catalog.vouchers;
+        } else {
+            catalog = null;
+            auth = new LocalAuthRepository(context, () -> sessions().clearSession());
+            products = new LocalProductRepository(context);
+            banners = new LocalBannerRepository(context);
+            paymentQrs = new LocalPaymentQrRepository(context);
+            shops = new FakeShopRepository(context, auth::findById);
+            sellerVouchers = LocalSellerVoucherRepository.getInstance(context);
+        }
         tables = new LocalTableRepository(context);
         sessions = new PreferencesShopSessionRepository(context, shops, tables);
         notifications = new FakeNotificationRepository(context, "notification_store_v1",
                 this::vouchersFor);
+        if (catalog != null && auth.isLoggedIn()) {
+            // Signed in before the catalog was on Supabase: signing in again loads it.
+            if (!catalog.hasSnapshot()) auth.logout();
+            else Background.run(() -> { catalog.refresh(); return null; }, (ignored, error) -> { });
+        }
     }
 
     /** Vouchers the recipient may hear about: the seller's own, or those of the shop the buyer is at. */
@@ -78,5 +118,11 @@ public final class RepositoryProvider {
     /** Buyer cart and orders; sellers read the same instance as its OrderRepository supertype. */
     // Lazy: this repository calls get() in its constructor, so creating it above would recurse.
     public BuyerOrderRepository orders() { return LocalBuyerOrderRepository.getInstance(context); }
-    public SellerVoucherRepository sellerVouchers() { return LocalSellerVoucherRepository.getInstance(context); }
+    public SellerVoucherRepository sellerVouchers() { return sellerVouchers; }
+
+    /**
+     * Downloads the catalog again (eager loading, see SupabaseCatalog). Blocks: call it through
+     * utils.Background. Does nothing when the data is on the device.
+     */
+    public void refreshCatalog() { if (catalog != null) catalog.refresh(); }
 }

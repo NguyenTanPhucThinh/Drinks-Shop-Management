@@ -1,5 +1,7 @@
 package com.uitdrinkapp.app.ui.seller.topping;
 
+import com.uitdrinkapp.app.data.remote.SupabaseClient;
+import com.uitdrinkapp.app.utils.Background;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -63,15 +65,20 @@ public final class SellerToppingFormFragment extends Fragment {
                 price < 0L ? R.string.topping_price_error : 0);
         if (name.isEmpty() || price < 0L) return;
         binding.btnToppingFormSave.setEnabled(false); // A second tap would leave the next screen too.
-        try {
-            products.saveTopping(editing == null
-                    ? new Topping("seller_top_" + UUID.randomUUID(), name, price, true, shopId)
-                    : new Topping(editing.getId(), name, price, editing.isAvailable(), shopId));
+        Topping topping = editing == null
+                ? new Topping("seller_top_" + UUID.randomUUID(), name, price, true, shopId)
+                : new Topping(editing.getId(), name, price, editing.isAvailable(), shopId);
+        Background.run(() -> { products.saveTopping(topping); return null; }, (ignored, error) -> {
+            if (binding == null) return;
+            if (error != null) {
+                binding.btnToppingFormSave.setEnabled(true);
+                Toast.makeText(requireContext(), error instanceof SupabaseClient.Failure
+                        ? Background.messageOf(error) : getString(R.string.topping_save_failed),
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
             NavHostFragment.findNavController(this).popBackStack();
-        } catch (IllegalStateException ex) {
-            binding.btnToppingFormSave.setEnabled(true);
-            Toast.makeText(requireContext(), R.string.topping_save_failed, Toast.LENGTH_SHORT).show();
-        }
+        });
     }
 
     /** 0 clears the error. */
