@@ -151,7 +151,7 @@ final class SupabaseTables implements TableRepository {
         return JoinShopService.Result.JOINED;
     }
 
-    /** A sitting closed on the server (the seller cleared the table) is marked ended; MainActivity then leaves. */
+    /** A sitting closed on the server (seller cleared the table, or 2 idle hours) is marked ended; MainActivity then leaves. */
     private void checkSession() {
         String id = prefs.getString(KEY_SESSION, null);
         if (id == null || prefs.getBoolean(KEY_ENDED, false)) return;

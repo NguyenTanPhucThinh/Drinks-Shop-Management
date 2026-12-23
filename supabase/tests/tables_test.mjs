@@ -125,6 +125,35 @@ const first = (await send('POST', '/functions/v1/join-table', buyer.tok, { shopC
 r = await send('GET', `/rest/v1/TableSession?select=id,leftAt&customerId=eq.${buyer.id}&leftAt=is.null`, buyer.tok)
 check('mỗi khách chỉ có một phiên mở', r.json.length === 1 && r.json[0].id === first, JSON.stringify(r))
 
+// Tự đóng phiên sau 2 tiếng không hoạt động (migration 20261223060000). Gọi thẳng hàm thay vì chờ cron.
+const H3 = 3 * 60 * 60 * 1000, M30 = 30 * 60 * 1000
+const leftAt = (id) => sql(`select coalesce("leftAt"::text, 'mở') from public."TableSession" where id = '${id}'`)
+const closeIdle = () => sql('select private.close_idle_table_sessions()')
+const order = (sid, status, ago) => sql(`insert into public."Order"("orderId","shopId","customerId","createdAt","fulfillmentMethod",
+  "tableSessionId","tableNumber","customerName","paymentMethod",subtotal,status) values ('DH${randomBytes(4).toString('hex').toUpperCase()}',
+  '${seller.shop.id}','${buyer.id}',(extract(epoch from now())*1000)::bigint - ${ago},'AT_COUNTER','${sid}','05','Khách','CASH',10000,'${status}')`)
+const sitFor = async (ago) => {
+  const id = (await send('POST', '/functions/v1/join-table', buyer.tok, { shopCode: seller.shop.code, tableNumber: '05' })).json.id
+  sql(`update public."TableSession" set "joinedAt" = "joinedAt" - ${ago} where id = '${id}'`)
+  return id
+}
+let sid = await sitFor(H3)
+closeIdle()
+check('vào bàn 3 tiếng không gọi món: phiên tự đóng', leftAt(sid) !== 'mở', leftAt(sid))
+sid = await sitFor(H3); order(sid, 'COMPLETED', M30)
+closeIdle()
+check('vào bàn 3 tiếng nhưng vừa đặt đơn 30 phút trước: giữ phiên', leftAt(sid) === 'mở', leftAt(sid))
+sql(`update public."Order" set "createdAt" = "createdAt" - ${H3} where "tableSessionId" = '${sid}'`)
+closeIdle()
+check('đơn cuối đã xong từ hơn 2 tiếng trước: phiên tự đóng', leftAt(sid) !== 'mở', leftAt(sid))
+sid = await sitFor(H3); order(sid, 'PREPARING', H3)
+closeIdle()
+check('quá 2 tiếng nhưng còn đơn đang pha: giữ phiên', leftAt(sid) === 'mở', leftAt(sid))
+check('job cron đã được hẹn mỗi 5 phút',
+  sql(`select schedule from cron.job where jobname = 'close-idle-table-sessions'`) === '*/5 * * * *')
+r = await send('POST', '/rest/v1/rpc/close_idle_table_sessions', buyer.tok, {})
+check('app không tự gọi được hàm đóng phiên', r.status >= 400, JSON.stringify(r))
+
 for (const rt of [sellerRt, otherRt, buyerRt, buyer2Rt]) rt.close()
 console.log(failed ? `${failed} ca FAIL` : 'Tất cả OK')
-process.exit(0)
+process.exit(failed ? 1 : 0)
