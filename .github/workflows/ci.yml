@@ -124,9 +124,10 @@ jobs:
 
           if [ "$FAIL" = 0 ]; then
             echo "== Bước 2: Bấm ngẫu nhiên 500 thao tác =="
-            # -s 42: seed cố định để lặp lại đúng chuỗi thao tác khi debug
-            adb shell monkey -p "$PKG" -s 42 --throttle 300 --pct-syskeys 0 -v 500 > smoke-results/monkey.txt 2>&1
-            if grep -qE '// CRASH|// NOT RESPONDING|Monkey aborted' smoke-results/monkey.txt; then
+            # -s 42: seed cố định để lặp lại đúng chuỗi thao tác khi debug.
+            # --ignore-*: app hệ thống của máy ảo (Google Search) đôi khi tự crash; monkey vẫn ghi lại, chỉ tính lỗi của app mình.
+            adb shell monkey -p "$PKG" -s 42 --throttle 300 --pct-syskeys 0 --ignore-crashes --ignore-timeouts -v 500 > smoke-results/monkey.txt 2>&1
+            if grep -qE "// (CRASH|NOT RESPONDING): $PKG " smoke-results/monkey.txt; then
               echo "::error::App bị crash hoặc treo (ANR) khi chạy thử. Xem monkey.txt và logcat.txt trong artifact smoke-results."
               FAIL=1
             fi
