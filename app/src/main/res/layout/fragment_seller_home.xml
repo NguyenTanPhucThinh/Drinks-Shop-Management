@@ -34,38 +34,6 @@
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
-                <!-- Trạng thái mở cửa + công tắc nằm cạnh nhau dưới tên quán -->
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_thien_warning_pill"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="3dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Đang mở cửa"
-                            android:textColor="@color/seller_nav_active"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <Switch
-                        android:id="@+id/switch_shop_status"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:checked="true" />
-                </LinearLayout>
             </LinearLayout>
 
             <!-- Chuông thông báo nhỏ (thay cho tab thông báo ở thanh điều hướng) -->
@@ -247,6 +215,8 @@
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <include layout="@layout/view_skeleton_list" android:id="@+id/skeleton_seller_home" />
 
         <TextView
             android:id="@+id/tv_seller_home_orders_empty"

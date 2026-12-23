@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.product;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import com.uitdrinkapp.app.utils.Background;
 import android.content.Intent;
 import android.net.Uri;
@@ -223,11 +224,11 @@ public final class ProductEditorDialogFragment extends DialogFragment {
                 binding.etThienEditorDescription.getText().toString().trim(), category,
                 prices, temps, sugars,
                 binding.swThienEditorVisible.isChecked());
-        binding.btnThienEditorSave.setEnabled(false);
+        Buttons.busy(binding.btnThienEditorSave, true);
         Background.run(() -> { catalog.saveProduct(updated); return null; }, (ignored, error) -> {
             if (binding == null) return;
             if (error != null) {
-                binding.btnThienEditorSave.setEnabled(true);
+                Buttons.busy(binding.btnThienEditorSave, false);
                 showError(Background.messageOf(error));
                 return;
             }

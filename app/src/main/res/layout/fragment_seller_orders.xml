@@ -99,6 +99,7 @@
             android:paddingEnd="@dimen/screen_padding"
             android:paddingBottom="@dimen/spacing_16"
             android:clipToPadding="false" />
+        <include layout="@layout/view_skeleton_list" android:id="@+id/skeleton_seller_orders" />
         <TextView
             android:id="@+id/tv_thien_seller_orders_empty"
             android:layout_width="match_parent"

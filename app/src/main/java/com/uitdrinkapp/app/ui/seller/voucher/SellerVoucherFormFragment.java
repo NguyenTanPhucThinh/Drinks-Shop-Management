@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.voucher;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import com.uitdrinkapp.app.utils.Background;
 import android.app.DatePickerDialog;
 import android.os.Bundle;
@@ -139,11 +140,11 @@ public final class SellerVoucherFormFragment extends Fragment {
         String minimum = value(binding.etSellerVoucherMinimum), maximum = value(binding.etSellerVoucherMaximum);
         String terms = value(binding.etSellerVoucherTerms);
         boolean active = binding.switchSellerVoucherActive.isChecked();
-        binding.btnSellerVoucherSave.setEnabled(false);
+        Buttons.busy(binding.btnSellerVoucherSave, true);
         Background.run(() -> repositories.sellerVouchers().save(shopId, voucherId, code, type, amount,
                 minimum, maximum, start, end, terms, active), (saved, error) -> {
             if (binding == null) return;
-            binding.btnSellerVoucherSave.setEnabled(true);
+            Buttons.busy(binding.btnSellerVoucherSave, false);
             if (error instanceof IllegalArgumentException) {
                 binding.etSellerVoucherCode.setError(getString(R.string.seller_voucher_duplicate));
                 binding.etSellerVoucherCode.requestFocus();

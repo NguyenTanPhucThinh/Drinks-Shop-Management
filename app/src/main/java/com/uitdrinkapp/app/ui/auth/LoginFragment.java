@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.auth;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -67,10 +68,10 @@ public class LoginFragment extends Fragment {
             if (!valid) return;
 
             User.Role role = isSellerMode ? User.Role.SELLER : User.Role.BUYER;
-            binding.btnLogin.setEnabled(false);
+            Buttons.busy(binding.btnLogin, true);
             Background.run(() -> auth.login(email, password, role), (user, error) -> {
                 if (binding == null) return;
-                binding.btnLogin.setEnabled(true);
+                Buttons.busy(binding.btnLogin, false);
                 if (error != null) {
                     binding.tilLoginPassword.setError(Background.messageOf(error));
                 } else if (user == null) {

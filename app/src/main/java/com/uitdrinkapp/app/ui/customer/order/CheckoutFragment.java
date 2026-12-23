@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.customer.order;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -138,11 +139,11 @@ public final class CheckoutFragment extends Fragment {
         PaymentQrProvider provider = paymentMethod != PaymentMethod.EWALLET ? null
                 : binding.rbKhangZalopay.isChecked() ? PaymentQrProvider.ZALOPAY : PaymentQrProvider.MOMO;
         String chosenVoucher = voucher;
-        binding.btnThienPlaceOrder.setEnabled(false); // a second tap would place the order twice
+        Buttons.busy(binding.btnThienPlaceOrder, true); // a second tap would place the order twice
         Background.run(() -> repo.placeOrderWithDetails(chosenVoucher, customerName, paymentMethod, fulfillment,
                 customerPhone, note, shownTotal, provider), (newOrder, error) -> {
             if (binding == null) return;
-            binding.btnThienPlaceOrder.setEnabled(true);
+            Buttons.busy(binding.btnThienPlaceOrder, false);
             if (error != null) {
                 // Without the network the order may or may not have reached the shop.
                 showRefusal(error instanceof IllegalStateException ? (IllegalStateException) error

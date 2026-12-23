@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.customer.review;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -116,7 +117,7 @@ public final class ReviewFragment extends Fragment {
         binding.btnThienReviewImage.setVisibility(View.GONE);
         ReviewPhotos.show(binding.hsvThienReviewImages, binding.llThienReviewImages, review.imageUris, null);
         binding.btnThienSendReview.setText(R.string.thien_review_already_sent);
-        binding.btnThienSendReview.setEnabled(false);
+        Buttons.busy(binding.btnThienSendReview, true);
     }
     private void addPhotos(List<Uri> picked) {
         if (picked == null || getContext() == null) return;
@@ -165,7 +166,7 @@ public final class ReviewFragment extends Fragment {
         binding.btnThienSendReview.setEnabled(false); // photos upload first, so this can take a while
         Background.run(() -> { repo.submitReview(review); return null; }, (ignored, error) -> {
             if (binding == null) return;
-            binding.btnThienSendReview.setEnabled(true);
+            Buttons.busy(binding.btnThienSendReview, false);
             if (error instanceof IllegalStateException || error instanceof IllegalArgumentException) {
                 // On device data the reason is always the same; the server says what was wrong.
                 String reason = error.getMessage();

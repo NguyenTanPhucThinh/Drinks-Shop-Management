@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.history;
 
+import com.uitdrinkapp.app.ui.common.Skeleton;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -152,7 +153,9 @@ public final class SellerSalesHistoryFragment extends Fragment {
         adapter.submit(rows);
 
         boolean empty = visibleOrders.isEmpty();
-        binding.tvSellerHistoryEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        boolean loading = !repository.isLoaded();
+        Skeleton.show(binding.skeletonSellerHistory.getRoot(), loading);
+        binding.tvSellerHistoryEmpty.setVisibility(empty && !loading ? View.VISIBLE : View.GONE);
         binding.tvSellerHistoryEmpty.setText(query.isEmpty()
                 ? R.string.seller_history_empty : R.string.seller_history_no_search_results);
         binding.btnSellerHistoryClearSearch.setVisibility(empty && !query.isEmpty()

@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.banner;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import com.uitdrinkapp.app.utils.Background;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -254,10 +255,10 @@ public final class SellerBannerFragment extends Fragment {
                 subtitle,
                 formActive,
                 sortOrder);
-        binding.btnBannerSave.setEnabled(false);
+        Buttons.busy(binding.btnBannerSave, true);
         Background.run(() -> bannerRepository.saveBanner(toSave), (saved, error) -> {
             if (binding == null) return;
-            binding.btnBannerSave.setEnabled(true);
+            Buttons.busy(binding.btnBannerSave, false);
             if (error != null) {
                 Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
                 return;

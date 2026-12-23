@@ -57,12 +57,22 @@ final class SupabaseTables implements TableRepository {
     void resync() {
         User user = currentUser.get();
         if (user == null) return;
-        if (user.role == User.Role.SELLER) loadTables(); else checkSession();
+        try {
+            if (user.role == User.Role.SELLER) loadTables(); else checkSession();
+        } finally {
+            if (!loaded) { loaded = true; changes.postValue(true); }
+        }
     }
+
+    /** False until the first load from the server ends (even if it failed); screens show a skeleton meanwhile. */
+    @Override public boolean isLoaded() { return loaded; }
+    private volatile boolean loaded;
+
 
     /** Signed out: nothing of this account stays in memory. */
     void clear() {
         tables = Collections.emptyList();
+        loaded = false;
         sessions.clearSession();
         changes.postValue(true);
     }

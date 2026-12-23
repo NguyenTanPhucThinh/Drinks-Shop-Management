@@ -86,7 +86,13 @@ final class SupabaseOrders implements BuyerOrderRepository {
     /** Reloads every order this account sees. Blocks. */
     void resync() {
         if (currentUser.get() == null) return;
-        JSONArray rows = (JSONArray) client.rest("GET", QUERY, null);
+        JSONArray rows;
+        try {
+            rows = (JSONArray) client.rest("GET", QUERY, null);
+        } catch (RuntimeException e) {
+            if (!loaded) { loaded = true; changes.postValue(true); } // offline: show an empty list, not a skeleton forever
+            throw e;
+        }
         List<Order> result = new ArrayList<>();
         Map<String, Review> byOrder = new HashMap<>();
         for (int i = 0; i < rows.length(); i++) {
@@ -97,11 +103,17 @@ final class SupabaseOrders implements BuyerOrderRepository {
         }
         orders = Collections.unmodifiableList(result);
         reviews = Collections.unmodifiableMap(byOrder);
+        loaded = true;
         changes.postValue(true);
     }
 
+    /** False until the first load from the server ends (even if it failed); screens show a skeleton meanwhile. */
+    @Override public boolean isLoaded() { return loaded; }
+    private volatile boolean loaded;
+
     /** Signed out: nothing of this account stays in memory. */
     void clear() {
+        loaded = false;
         orders = Collections.emptyList();
         reviews = Collections.emptyMap();
         changes.postValue(true);

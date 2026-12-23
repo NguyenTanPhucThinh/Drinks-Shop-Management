@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.auth;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -81,10 +82,10 @@ public class RegisterFragment extends Fragment {
             String fullName = username.isEmpty() ? email : username;
             User.Role role = selectedRole;
 
-            binding.btnRegister.setEnabled(false);
+            Buttons.busy(binding.btnRegister, true);
             Background.run(() -> auth.register(fullName, email, phone, password, role), (created, error) -> {
                 if (binding == null) return;
-                binding.btnRegister.setEnabled(true);
+                Buttons.busy(binding.btnRegister, false);
                 if (error != null) {
                     binding.tilRegisterEmail.setError(Background.messageOf(error));
                 } else if (!Boolean.TRUE.equals(created)) {

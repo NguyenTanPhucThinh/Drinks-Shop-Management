@@ -26,6 +26,9 @@ public interface OrderRepository {
     /** Fires on the main thread when orders change, also on another device. Orders on the device never do. */
     default LiveData<Boolean> changes() { return NO_CHANGES; }
 
+    /** False while the first load from the server is still running; data on the device is always loaded. */
+    default boolean isLoaded() { return true; }
+
     LiveData<Boolean> NO_CHANGES = new MutableLiveData<>(true);
 
     default OrderStatistics getStatistics(String shopId) {

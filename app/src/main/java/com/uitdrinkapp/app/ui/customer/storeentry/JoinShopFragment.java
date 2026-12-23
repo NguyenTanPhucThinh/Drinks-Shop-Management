@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.customer.storeentry;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -200,7 +201,7 @@ public final class JoinShopFragment extends Fragment {
         binding.tilTableNumber.setError(table.isEmpty() ? getString(R.string.vy_error_required) : null);
         if (code.isEmpty() || table.isEmpty()) return;
         submitting = true;
-        binding.btnJoin.setEnabled(false);
+        Buttons.busy(binding.btnJoin, true);
         // A shop opened since the last refresh is only known after this one.
         Background.run(() -> {
             repositories.refreshCatalog();
@@ -208,7 +209,7 @@ public final class JoinShopFragment extends Fragment {
         }, (result, error) -> {
             if (binding == null) return;
             submitting = false;
-            binding.btnJoin.setEnabled(true);
+            Buttons.busy(binding.btnJoin, false);
             if (error != null) {
                 String message = Background.messageOf(error);
                 binding.tilShopCode.setError(message);

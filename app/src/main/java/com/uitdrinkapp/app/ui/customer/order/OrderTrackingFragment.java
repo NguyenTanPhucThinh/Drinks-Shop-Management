@@ -1,5 +1,7 @@
 package com.uitdrinkapp.app.ui.customer.order;
 
+import com.uitdrinkapp.app.ui.common.Skeleton;
+import com.uitdrinkapp.app.ui.common.Buttons;
 import com.uitdrinkapp.app.utils.Background;
 
 import android.app.AlertDialog;
@@ -47,10 +49,10 @@ public final class OrderTrackingFragment extends Fragment {
                 .setMessage(cancelMessage())
                 .setNegativeButton(R.string.thien_close, null)
                 .setPositiveButton(R.string.thien_cancel_order, (dialog, which) -> {
-                    binding.btnThienCancelOrder.setEnabled(false);
+                    Buttons.busy(binding.btnThienCancelOrder, true);
                     Background.run(() -> repo.cancelOrder(orderId), (cancelled, error) -> {
                         if (binding == null) return;
-                        binding.btnThienCancelOrder.setEnabled(true);
+                        Buttons.busy(binding.btnThienCancelOrder, false);
                         if (error != null) {
                             Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
                         } else if (!cancelled) {
@@ -77,7 +79,9 @@ public final class OrderTrackingFragment extends Fragment {
         Order order = orderId == null ? null : repo.getMyOrder(orderId);
         boolean found = order != null;
         binding.thienTrackingContent.setVisibility(found ? View.VISIBLE : View.GONE);
-        binding.tvThienTrackingNotFound.setVisibility(found ? View.GONE : View.VISIBLE);
+        boolean loading = !found && !repo.isLoaded();
+        Skeleton.show(binding.skeletonTracking.getRoot(), loading);
+        binding.tvThienTrackingNotFound.setVisibility(found || loading ? View.GONE : View.VISIBLE);
         if (!found) return;
         binding.tvThienTrackingId.setText(getString(R.string.thien_order_label, order.orderId));
         binding.tvThienTrackingTime.setText(OrderUiFormat.date(order.createdAt));

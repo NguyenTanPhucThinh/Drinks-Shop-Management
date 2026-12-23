@@ -49,8 +49,14 @@ final class SupabaseNotifications implements NotificationRepository {
         User user = currentUser.get();
         if (user == null) return;
         // The same login's other profile may see more rows; keep only the signed-in profile's.
-        JSONArray rows = (JSONArray) client.rest("GET", "/rest/v1/Notification?select=*&recipientId=eq."
-                + user.id + "&order=createdAt.desc&limit=200", null);
+        JSONArray rows;
+        try {
+            rows = (JSONArray) client.rest("GET", "/rest/v1/Notification?select=*&recipientId=eq."
+                    + user.id + "&order=createdAt.desc&limit=200", null);
+        } catch (RuntimeException e) {
+            if (!loaded) { loaded = true; changes.postValue(true); } // offline: show what is on the device
+            throw e;
+        }
         List<Notification> loaded = new ArrayList<>();
         for (int i = 0; i < rows.length(); i++) loaded.add(Notification.fromJson(rows.optJSONObject(i)));
         List<Notification> arrived = new ArrayList<>();
@@ -60,6 +66,7 @@ final class SupabaseNotifications implements NotificationRepository {
             for (Notification n : loaded) seen.add(n.notificationId);
             server = Collections.unmodifiableList(loaded);
         }
+        this.loaded = true;
         changes.postValue(true);
         for (Notification n : arrived) onArrived.accept(n);
     }
@@ -67,10 +74,16 @@ final class SupabaseNotifications implements NotificationRepository {
     synchronized void clear() {
         server = Collections.emptyList();
         seen = null;
+        loaded = false;
         changes.postValue(true);
     }
 
     @Override public LiveData<Boolean> changes() { return changes; }
+
+    /** False until the first load from the server ends (even if it failed); screens show a skeleton meanwhile. */
+    @Override public boolean isLoaded() { return loaded; }
+    private volatile boolean loaded;
+
 
     @Override public void add(Notification notification) { device.add(notification); }
 

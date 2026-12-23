@@ -15,4 +15,6 @@ public interface NotificationRepository {
 
     /** Fires on the main thread when notices arrive from another device. Notices on the device never do. */
     default LiveData<Boolean> changes() { return OrderRepository.NO_CHANGES; }
+    /** False while the first load from the server is still running. */
+    default boolean isLoaded() { return true; }
 }

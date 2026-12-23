@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.orders;
 
+import com.uitdrinkapp.app.ui.common.Skeleton;
 import com.uitdrinkapp.app.utils.Background;
 
 import android.app.AlertDialog;
@@ -102,7 +103,9 @@ public final class OrderManagementFragment extends Fragment {
         paintFilter(binding.btnThienSellerFilterNew, filter == SellerOrderUiPolicy.Filter.NEW);
         paintFilter(binding.btnThienSellerFilterPreparing, filter == SellerOrderUiPolicy.Filter.PREPARING);
         adapter.submit(visible);
-        binding.tvThienSellerOrdersEmpty.setVisibility(visible.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean loading = !orders.isLoaded();
+        Skeleton.show(binding.skeletonSellerOrders.getRoot(), loading);
+        binding.tvThienSellerOrdersEmpty.setVisibility(visible.isEmpty() && !loading ? View.VISIBLE : View.GONE);
     }
 
     private void paintFilter(MaterialButton button, boolean selected) {

@@ -41,6 +41,7 @@ public final class SupabaseRealtime {
     private ScheduledFuture<?> heartbeat;
     private String token = "";
     private int ref;
+    private volatile boolean reloaded; // since start(): at least one reload was tried
 
     public SupabaseRealtime(SupabaseClient client, Runnable onChange, String... tables) {
         this.client = client;
@@ -51,6 +52,7 @@ public final class SupabaseRealtime {
     /** Connects, or reconnects as the account now signed in. */
     public synchronized void start() {
         running = true;
+        reloaded = false;
         disconnect();
         worker.execute(this::connect);
     }
@@ -78,6 +80,8 @@ public final class SupabaseRealtime {
     private synchronized void retry(WebSocket failed) {
         if (failed != socket) return; // an old socket, already replaced
         disconnect();
+        // No network from the start: reload once anyway, so screens stop showing the skeleton.
+        if (running && !reloaded) changed();
         if (running) worker.schedule(this::connect, RETRY_SECONDS, TimeUnit.SECONDS);
     }
 
@@ -136,6 +140,7 @@ public final class SupabaseRealtime {
     }
 
     private void changed() {
+        reloaded = true;
         if (!changePending.compareAndSet(false, true)) return;
         worker.execute(() -> {
             changePending.set(false);

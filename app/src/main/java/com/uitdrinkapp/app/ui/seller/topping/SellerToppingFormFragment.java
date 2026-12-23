@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.topping;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import com.uitdrinkapp.app.data.remote.SupabaseClient;
 import com.uitdrinkapp.app.utils.Background;
 import android.os.Bundle;
@@ -64,14 +65,14 @@ public final class SellerToppingFormFragment extends Fragment {
         showError(binding.etToppingPrice, binding.tvToppingPriceError,
                 price < 0L ? R.string.topping_price_error : 0);
         if (name.isEmpty() || price < 0L) return;
-        binding.btnToppingFormSave.setEnabled(false); // A second tap would leave the next screen too.
+        Buttons.busy(binding.btnToppingFormSave, true); // A second tap would leave the next screen too.
         Topping topping = editing == null
                 ? new Topping("seller_top_" + UUID.randomUUID(), name, price, true, shopId)
                 : new Topping(editing.getId(), name, price, editing.isAvailable(), shopId);
         Background.run(() -> { products.saveTopping(topping); return null; }, (ignored, error) -> {
             if (binding == null) return;
             if (error != null) {
-                binding.btnToppingFormSave.setEnabled(true);
+                Buttons.busy(binding.btnToppingFormSave, false);
                 Toast.makeText(requireContext(), error instanceof SupabaseClient.Failure
                         ? Background.messageOf(error) : getString(R.string.topping_save_failed),
                         Toast.LENGTH_SHORT).show();

@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.profile;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.app.TimePickerDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -97,13 +98,13 @@ public final class SellerProfileFragment extends Fragment {
             }
 
             // The email here is the shop's contact one; the login email does not change.
-            binding.btnSellerSaveProfile.setEnabled(false);
+            Buttons.busy(binding.btnSellerSaveProfile, true);
             Background.run(() -> {
                 shopRepo.updateShopInfo(shopId, name, address, hours, phone, email);
                 return auth.updateProfile(name, phone);
             }, (saved, error) -> {
                 if (binding == null) return;
-                binding.btnSellerSaveProfile.setEnabled(true);
+                Buttons.busy(binding.btnSellerSaveProfile, false);
                 if (error == null) binding.tvSellerHeaderShopName.setText(name);
                 Toast.makeText(requireContext(), error == null ? "Đã lưu hồ sơ quán"
                         : Background.messageOf(error), Toast.LENGTH_SHORT).show();

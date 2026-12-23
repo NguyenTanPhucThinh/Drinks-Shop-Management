@@ -19,4 +19,6 @@ public interface TableRepository {
     DiningTable save(DiningTable table);
     /** Fires on the main thread when an observer starts and after every save. */
     LiveData<Boolean> changes();
+    /** False while the first load from the server is still running. */
+    default boolean isLoaded() { return true; }
 }

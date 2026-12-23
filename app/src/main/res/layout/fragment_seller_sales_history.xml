@@ -145,6 +145,7 @@
             android:gravity="center"
             android:orientation="vertical"
             android:padding="@dimen/spacing_24">
+            <include layout="@layout/view_skeleton_list" android:id="@+id/skeleton_seller_history" />
             <TextView
                 android:id="@+id/tv_seller_history_empty"
                 android:layout_width="match_parent"

@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.customer.profile;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -67,10 +68,10 @@ public class ProfileFragment extends Fragment {
             }
             binding.tilProfileName.setError(null);
 
-            binding.btnProfileSave.setEnabled(false);
+            Buttons.busy(binding.btnProfileSave, true);
             Background.run(() -> auth.updateProfile(name, phone), (saved, error) -> {
                 if (binding == null) return;
-                binding.btnProfileSave.setEnabled(true);
+                Buttons.busy(binding.btnProfileSave, false);
                 if (error != null) {
                     binding.tilProfileName.setError(Background.messageOf(error));
                     return;

@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.table;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -84,14 +85,14 @@ public final class SellerTableFormFragment extends Fragment {
             showNumberError(getString(R.string.table_in_use));
             return;
         }
-        binding.btnTableFormSave.setEnabled(false); // A second tap would leave the next screen too.
+        Buttons.busy(binding.btnTableFormSave, true); // A second tap would leave the next screen too.
         String area = binding.etSellerTableArea.getText().toString();
         DiningTable table = editing != null ? editing.withDetails(number(), area)
                 : new DiningTable("", RepositoryProvider.get(requireContext()).sellerShopId(), number(), area, DiningTable.Status.AVAILABLE);
         Background.run(() -> tables.save(table), (saved, error) -> {
             if (binding == null) return;
             if (error != null) {
-                binding.btnTableFormSave.setEnabled(true);
+                Buttons.busy(binding.btnTableFormSave, false);
                 showNumberError(Background.messageOf(error));
                 return;
             }
