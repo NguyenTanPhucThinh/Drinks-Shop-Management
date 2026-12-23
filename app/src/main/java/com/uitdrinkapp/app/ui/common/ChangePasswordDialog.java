@@ -58,7 +58,11 @@ public final class ChangePasswordDialog {
                 return null;
             }, (unused, error) -> {
                 ok.setEnabled(true);
-                if (error != null) { current.setError(Background.messageOf(error)); return; }
+                if (error != null) {
+                    (ForgotPasswordDialog.isNewPasswordError(error) ? fresh : current)
+                            .setError(Background.messageOf(error));
+                    return;
+                }
                 dialog.dismiss();
                 if (fragment.getView() != null) {
                     Toast.makeText(context, R.string.forgot_done_signed_in, Toast.LENGTH_LONG).show();
