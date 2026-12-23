@@ -18,6 +18,17 @@
     <string name="home_unavailable">Chức năng chưa triển khai</string>
     <string name="google_unavailable">Đăng nhập Google cần kết nối máy chủ.</string>
     <string name="google_no_account">Máy chưa có tài khoản Google. Thêm tài khoản trong Cài đặt rồi thử lại.</string>
+    <string name="forgot_title">Đặt lại mật khẩu</string>
+    <string name="forgot_step_email">Nhập email đã đăng ký. Chúng tôi sẽ gửi mã gồm 6 chữ số tới email này.</string>
+    <string name="forgot_step_code">Đã gửi mã tới %1$s. Kiểm tra cả thư mục Spam. Mật khẩu mới dùng cho cả hai vai trò.</string>
+    <string name="forgot_hint_email">Email</string>
+    <string name="forgot_hint_code">Mã trong email</string>
+    <string name="forgot_hint_password">Mật khẩu mới (ít nhất 6 ký tự)</string>
+    <string name="forgot_send">Gửi mã</string>
+    <string name="forgot_save">Đổi mật khẩu</string>
+    <string name="forgot_done">Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.</string>
+    <string name="forgot_done_signed_in">Đã đổi mật khẩu.</string>
+    <string name="forgot_unavailable">Đặt lại mật khẩu cần kết nối máy chủ.</string>
     <string name="google_failed">Không đăng nhập Google được: %1$s</string>
     <string name="home_tab_home">Trang chủ</string>
     <string name="home_tab_menu">Đặt hàng</string>

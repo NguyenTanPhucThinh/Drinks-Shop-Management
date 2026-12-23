@@ -75,6 +75,30 @@ public final class SupabaseClient {
         return user == null ? "" : user.optString("email");
     }
 
+    /** Sets the signed-in account's password. */
+    public void updatePassword(String newPassword) {
+        send("PUT", "/auth/v1/user", accessToken(), object("password", newPassword));
+    }
+
+    /** Emails a recovery code; Supabase answers the same whether or not the email has an account. */
+    public void sendRecoveryCode(String email) {
+        send("POST", "/auth/v1/recover", null, object("email", email));
+    }
+
+    /**
+     * Checks the emailed code, then sets the new password. Signed out, it leaves no session so the user signs in
+     * on the chosen tab; signed in (same account, the email is locked), it keeps the fresh session.
+     */
+    public void resetPassword(String email, String code, String newPassword) {
+        boolean signedIn = hasSession();
+        saveSession(send("POST", "/auth/v1/verify", null, object("type", "recovery", "email", email, "token", code)));
+        try {
+            updatePassword(newPassword);
+        } finally {
+            if (!signedIn) clearSession();
+        }
+    }
+
     /** @return false when the email already has an account (the password is then not checked). */
     public boolean signUp(String email, String password) {
         JSONObject result;
@@ -196,6 +220,10 @@ public final class SupabaseClient {
                 return new Failure(status, code, "Email không hợp lệ.");
             case "provider_disabled":
                 return new Failure(status, code, "Máy chủ chưa bật đăng nhập bằng Google.");
+            case "otp_expired":
+                return new Failure(status, code, "Mã sai hoặc đã hết hạn. Gửi lại mã rồi thử lại.");
+            case "same_password":
+                return new Failure(status, code, "Mật khẩu mới phải khác mật khẩu cũ.");
             case "weak_password":
                 return new Failure(status, code, "Mật khẩu quá yếu, hãy dùng mật khẩu dài hơn.");
             case "23505": // Postgres unique_violation

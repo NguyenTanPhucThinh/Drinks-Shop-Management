@@ -65,7 +65,7 @@ public class ProfileFragment extends Fragment {
                 ThemeManager.showThemeSelectionDialog(requireContext(), this::updateThemeValueText));
 
         binding.btnProfileChangePassword.setOnClickListener(clicked ->
-                ChangePasswordDialog.show(requireContext()));
+                ChangePasswordDialog.show(this));
 
         binding.btnProfileSave.setOnClickListener(clicked -> {
             CharSequence nameValue = binding.etProfileName.getText();

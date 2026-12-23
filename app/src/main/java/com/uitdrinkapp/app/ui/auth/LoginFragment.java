@@ -92,6 +92,9 @@ public class LoginFragment extends Fragment {
         binding.btnLoginWechat.setOnClickListener(socialClick);
         binding.btnLoginFacebook.setOnClickListener(socialClick);
 
+        binding.tvLoginForgot.setOnClickListener(v -> ForgotPasswordDialog.show(this,
+                binding.etLoginEmail.getText() == null ? "" : binding.etLoginEmail.getText().toString().trim()));
+
         binding.tvLoginGoRegister.setOnClickListener(clicked ->
                 NavHostFragment.findNavController(this).navigate(R.id.registerFragment));
     }
