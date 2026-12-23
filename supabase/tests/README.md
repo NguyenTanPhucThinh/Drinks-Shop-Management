@@ -16,7 +16,7 @@ Mỗi script tự tạo tài khoản, quán, món mới nên chạy lại đư�
    ```powershell
    node supabase/tests/orders_test.mjs supabase/tests/local.env
    ```
-   Các script: `tables_test`, `orders_test`, `notifications_test`, `reviews_test`, `push_test`.
+   Các script: `tables_test`, `orders_test`, `notifications_test`, `reviews_test`, `push_test`, `pictures_test`.
    Mỗi script in `ALL OK` hoặc số ca `FAIL`.
 
 `local.env` chứa khoá của Supabase cục bộ, đã nằm trong `.gitignore`. Script đọc database qua

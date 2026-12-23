@@ -197,7 +197,8 @@ public final class SupabaseCatalog {
         Snapshot s = new Snapshot();
         for (JSONObject o : rows(raw.get("Shop"))) s.shops.add(new Shop(o.optString("id"), o.optString("ownerId"),
                 o.optString("code"), o.optString("name"), o.optString("address"), o.optString("hours"),
-                o.optString("description"), o.optString("phone"), o.optString("email")));
+                o.optString("description"), o.optString("phone"), o.optString("email"),
+                o.isNull("logoUrl") ? "" : o.optString("logoUrl")));
         for (JSONObject o : rows(raw.get("Category"))) {
             s.categories.add(new Category(o.optString("id"), o.optString("name"), o.optString("shopId")));
             s.categoryShop.put(o.optString("id"), o.optString("shopId"));
@@ -318,6 +319,21 @@ public final class SupabaseCatalog {
             write("PATCH", "Shop?id=" + eq(shopId), SupabaseClient.object("name", name.trim(),
                     "address", address.trim(), "hours", hours.trim(), "phone", phone.trim(), "email", email.trim()));
             refresh();
+        }
+        @Override public Shop updateLogo(String shopId, String image) {
+            Shop shop = findById(shopId);
+            if (shop == null) return null;
+            String url = uploaded(shopId, image);
+            try {
+                write("PATCH", "Shop?id=" + eq(shopId), SupabaseClient.object("logoUrl", url));
+            } catch (RuntimeException e) {
+                dropUpload(url);
+                throw e;
+            }
+            dropUpload(shop.getLogoUrl());
+            AppImageStorage.deleteInternalFileIfManaged(context, image); // copy now uploaded
+            refresh();
+            return findById(shopId);
         }
     }
 

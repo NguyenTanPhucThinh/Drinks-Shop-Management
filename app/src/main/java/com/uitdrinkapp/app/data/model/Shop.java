@@ -10,6 +10,8 @@ public final class Shop {
     private final String description;
     private final String phone;
     private final String email;
+    /** Address of the uploaded logo; empty when the shop has none. */
+    private final String logoUrl;
 
     public Shop(String id, String ownerId, String code, String name, String address, String hours) {
         this(id, ownerId, code, name, address, hours, "Trà sữa & cà phê", "", "");
@@ -17,6 +19,11 @@ public final class Shop {
 
     public Shop(String id, String ownerId, String code, String name, String address, String hours,
                 String description, String phone, String email) {
+        this(id, ownerId, code, name, address, hours, description, phone, email, "");
+    }
+
+    public Shop(String id, String ownerId, String code, String name, String address, String hours,
+                String description, String phone, String email, String logoUrl) {
         this.id = id;
         this.ownerId = ownerId;
         this.code = code;
@@ -26,6 +33,7 @@ public final class Shop {
         this.description = description;
         this.phone = phone;
         this.email = email;
+        this.logoUrl = logoUrl == null ? "" : logoUrl;
     }
 
     public String getId() { return id; }
@@ -38,4 +46,5 @@ public final class Shop {
     public String getDescription() { return description; }
     public String getPhone() { return phone; }
     public String getEmail() { return email; }
+    public String getLogoUrl() { return logoUrl; }
 }

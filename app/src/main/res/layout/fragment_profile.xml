@@ -41,6 +41,14 @@
                     android:contentDescription="@string/detail_image"
                     android:src="@drawable/ic_profile"
                     app:tint="@color/home_green" />
+
+                <ImageView
+                    android:id="@+id/iv_profile_avatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/detail_image"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <TextView

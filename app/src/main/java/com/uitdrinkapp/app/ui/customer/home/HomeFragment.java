@@ -1,6 +1,8 @@
 package com.uitdrinkapp.app.ui.customer.home;
 
 
+import com.uitdrinkapp.app.data.model.Shop;
+import com.uitdrinkapp.app.ui.common.ProfilePictures;
 import android.os.Bundle;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.User;
@@ -169,7 +171,9 @@ public final class HomeFragment extends Fragment {
         binding.cardShopInfo.setVisibility(session == null ? View.GONE : View.VISIBLE);
         binding.llHomeShopContent.setVisibility(session == null ? View.GONE : View.VISIBLE);
         if (session == null) return;
-        binding.tvShopName.setText(repositories.shops().findById(session.getShopId()).getName());
+        Shop shop = repositories.shops().findById(session.getShopId());
+        binding.tvShopName.setText(shop.getName());
+        ProfilePictures.show(binding.ivHomeShopLogo, shop.getLogoUrl());
         if (session.getTableNumber().isEmpty()) binding.tvShopStatus.setText(R.string.home_joined);
         else binding.tvShopStatus.setText(getString(R.string.home_joined_table, session.getTableNumber()));
     }

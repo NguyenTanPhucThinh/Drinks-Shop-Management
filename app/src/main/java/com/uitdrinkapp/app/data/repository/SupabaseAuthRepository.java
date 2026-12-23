@@ -2,11 +2,13 @@ package com.uitdrinkapp.app.data.repository;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import com.uitdrinkapp.app.data.local.AppImageStorage;
 import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.remote.SupabaseClient;
 import com.uitdrinkapp.app.data.remote.SupabaseClient.Failure;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.util.UUID;
 import java.util.function.Consumer;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -24,6 +26,7 @@ public final class SupabaseAuthRepository implements AuthRepository {
 
     private final SupabaseClient client;
     private final SharedPreferences prefs;
+    private final Context context;
     private final Runnable onLogout;
     private final Consumer<User> onSignIn;
 
@@ -36,6 +39,7 @@ public final class SupabaseAuthRepository implements AuthRepository {
         this.client = client;
         this.onSignIn = onSignIn;
         this.onLogout = onLogout;
+        this.context = context.getApplicationContext();
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
@@ -126,6 +130,37 @@ public final class SupabaseAuthRepository implements AuthRepository {
         return updated;
     }
 
+    private static final String AVATARS = "avatars";
+
+    /** Uploads to the profile's folder in the public "avatars" bucket; the old picture is removed after. */
+    @Override public User updateAvatar(String image) {
+        User user = getCurrentUser();
+        if (user == null) return null;
+        String url = client.uploadJpeg(AVATARS, user.id + "/" + UUID.randomUUID() + ".jpg",
+                SupabaseCatalog.jpeg(context, image));
+        JSONArray rows;
+        try {
+            rows = (JSONArray) client.rest("PATCH", "/rest/v1/User?id=eq." + encode(user.id),
+                    SupabaseClient.object("avatarUrl", url));
+        } catch (RuntimeException e) {
+            dropAvatar(url);
+            throw e;
+        }
+        if (rows == null || rows.length() == 0) { dropAvatar(url); return null; }
+        dropAvatar(user.avatarUrl);
+        AppImageStorage.deleteInternalFileIfManaged(context, image); // copy now uploaded
+        User updated = toUser(rows.optJSONObject(0));
+        remember(updated);
+        return updated;
+    }
+
+    /** Best effort, like SupabaseCatalog.dropUpload: a failed delete leaves the file in the bucket. */
+    private void dropAvatar(String url) {
+        String prefix = client.publicUrl(AVATARS, "");
+        if (url == null || !url.startsWith(prefix)) return;
+        try { client.deleteObject(AVATARS, url.substring(prefix.length())); } catch (Failure ignored) { }
+    }
+
     @Override public void logout() {
         // shortcut: the refresh token is not revoked on the server (it expires on its own); call /auth/v1/logout if that matters.
         client.clearSession();
@@ -141,14 +176,16 @@ public final class SupabaseAuthRepository implements AuthRepository {
 
     private void remember(User user) {
         prefs.edit().putString(KEY_PROFILE, SupabaseClient.object("id", user.id, "fullName", user.fullName,
-                "email", user.email, "phone", user.phone, "role", user.role.name()).toString()).apply();
+                "email", user.email, "phone", user.phone, "role", user.role.name(),
+                "avatarUrl", user.avatarUrl).toString()).apply();
     }
 
     private static User toUser(JSONObject row) {
         User.Role role = "SELLER".equals(row.optString("role")) ? User.Role.SELLER : User.Role.BUYER;
         // optString turns a JSON null into "null", so read phone by hand.
         String phone = row.isNull("phone") ? "" : row.optString("phone");
-        return new User(row.optString("id"), row.optString("fullName"), row.optString("email"), phone, role);
+        String avatar = row.isNull("avatarUrl") ? "" : row.optString("avatarUrl");
+        return new User(row.optString("id"), row.optString("fullName"), row.optString("email"), phone, role, avatar);
     }
 
     private static String roleName(User.Role role) {

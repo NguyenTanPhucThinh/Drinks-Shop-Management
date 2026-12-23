@@ -19,12 +19,21 @@ import com.uitdrinkapp.app.data.repository.AuthRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentProfileBinding;
 import com.uitdrinkapp.app.ui.common.ChangePasswordDialog;
+import com.uitdrinkapp.app.ui.common.ProfilePictures;
+import androidx.activity.result.ActivityResultLauncher;
 
 import com.uitdrinkapp.app.utils.Background;
 import com.uitdrinkapp.app.utils.ThemeManager;
 
 public class ProfileFragment extends Fragment {
     private FragmentProfileBinding binding;
+    private final ActivityResultLauncher<String> pickAvatar = ProfilePictures.picker(this,
+            () -> binding == null ? null : binding.tvChangeAvatar,
+            () -> binding == null ? null : binding.ivProfileAvatar,
+            (app, copied) -> {
+                User saved = RepositoryProvider.get(app).auth().updateAvatar(copied);
+                return saved == null || saved.avatarUrl.isEmpty() ? null : saved.avatarUrl;
+            });
 
     @Nullable
     @Override
@@ -48,6 +57,8 @@ public class ProfileFragment extends Fragment {
         binding.tvProfileHeaderName.setText(user.fullName);
         binding.etProfileEmail.setText(user.email);
         binding.etProfilePhone.setText(user.phone);
+        ProfilePictures.show(binding.ivProfileAvatar, user.avatarUrl);
+        binding.tvChangeAvatar.setOnClickListener(clicked -> pickAvatar.launch("image/*"));
 
         updateThemeValueText();
         binding.btnProfileTheme.setOnClickListener(clicked ->
