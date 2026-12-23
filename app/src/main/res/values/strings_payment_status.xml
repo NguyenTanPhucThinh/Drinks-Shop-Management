@@ -4,6 +4,7 @@
     <string name="payment_status_unpaid">Chưa xác nhận</string>
     <string name="payment_status_paid">Đã trả</string>
     <string name="payment_status_refunded">Đã hoàn tiền</string>
+    <string name="payment_status_not_refunded">Chưa hoàn tiền</string>
     <string name="payment_method_and_status">%1$s · %2$s</string>
     <string name="payment_mark_paid">Đã nhận tiền</string>
     <string name="payment_mark_refunded">Đã hoàn tiền</string>
