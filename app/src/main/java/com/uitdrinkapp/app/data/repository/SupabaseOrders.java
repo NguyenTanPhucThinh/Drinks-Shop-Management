@@ -130,7 +130,7 @@ final class SupabaseOrders implements BuyerOrderRepository {
         return new Order(row.optString("orderId"), row.optLong("createdAt"), row.optString("tableNumber"), items,
                 row.optLong("subtotal"), row.optLong("discount"), row.optString("voucherCode"),
                 parse(OrderStatus.class, row.optString("status"), OrderStatus.PENDING),
-                row.optString("customerName"), PaymentMethod.fromStorage(row.optString("paymentMethod")), false,
+                row.optString("customerName"), PaymentMethod.fromStorage(row.optString("paymentMethod")),
                 row.optString("customerPhone"), row.optString("note"), row.optString("customerId"),
                 row.optString("shopId"), parse(FulfillmentMethod.class, row.optString("fulfillmentMethod"), null),
                 payment == null ? PaymentStatus.UNKNOWN

@@ -62,7 +62,7 @@ public final class SellerReportService {
         long previousRevenue = 0;
 
         for (Order order : orders.getShopOrders(shopId)) {
-            if (order.status != OrderStatus.COMPLETED) continue;
+            if (order.status != OrderStatus.COMPLETED || !OrderStatistics.countsAsRevenue(order)) continue;
             if (order.createdAt >= previousStart.getTimeInMillis()
                     && order.createdAt < start.getTimeInMillis()) {
                 previousRevenue += order.totalAmount();

@@ -12,7 +12,7 @@ import static org.junit.Assert.*;
 public final class OrderPaymentTest {
     private static Order order(PaymentMethod method, OrderStatus status, PaymentStatus payment) {
         return new Order("DH1", 1L, "05", Collections.emptyList(), 50_000L, 0L, "", status, "An",
-                method, false, "", "", "buyer", "abc", null, payment);
+                method, "", "", "buyer", "abc", null, payment);
     }
 
     @Test public void onlyAnOrderWithAKnownMethodStartsUnpaid() {

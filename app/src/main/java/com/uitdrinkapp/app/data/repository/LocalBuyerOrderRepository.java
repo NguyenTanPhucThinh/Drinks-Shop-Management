@@ -274,7 +274,7 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         Order order = new Order(id, System.currentTimeMillis(), session.getTableNumber(),
                 snapshotOrderItems(cart), subtotal, discount,
                 discount == 0L ? "" : voucherCode, OrderStatus.PENDING,
-                customerName, paymentMethod, false, customerPhone, note, customerId,
+                customerName, paymentMethod, customerPhone, note, customerId,
                 session.getShopId(), fulfillmentMethod, OrderTransitions.initialPayment(paymentMethod));
         List<Order> orders = getOrders();
         orders.add(0, order);
@@ -295,7 +295,8 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         JSONObject oldBuyers = buyers();
         for (int i = 0; i < data.length(); i++) {
             JSONObject o = data.optJSONObject(i);
-            if (o == null) continue;
+            // Demo orders are dropped here and so leave storage at the next save.
+            if (o == null || o.optBoolean("isDemo", false)) continue;
             Order order = Order.fromJson(o);
             if (order.customerId.isEmpty())
                 order = order.withCustomerId(oldBuyers.optString(order.orderId));
