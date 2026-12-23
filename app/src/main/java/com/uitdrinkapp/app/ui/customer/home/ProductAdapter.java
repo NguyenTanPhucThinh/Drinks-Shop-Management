@@ -35,6 +35,11 @@ final class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> {
             Double stars = ratingOf.apply(product.getId());
             b.tvProductRating.setText(stars == null ? b.getRoot().getContext().getString(R.string.home_rating_none)
                     : b.getRoot().getContext().getString(R.string.home_rating, stars));
+            // Rated: bold amber pill; unrated: plain grey text.
+            b.tvProductRating.setBackgroundResource(stars == null ? 0 : R.drawable.bg_rating_pill);
+            b.tvProductRating.setTextColor(androidx.core.content.ContextCompat.getColor(b.getRoot().getContext(),
+                    stars == null ? R.color.text_secondary : R.color.rating_text));
+            b.tvProductRating.setTypeface(null, stars == null ? android.graphics.Typeface.NORMAL : android.graphics.Typeface.BOLD);
         }
         b.tvProductPrice.setText(b.getRoot().getContext().getString(R.string.home_price,
                 NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN")).format(product.getPrice())));
