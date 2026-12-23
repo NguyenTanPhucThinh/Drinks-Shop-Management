@@ -99,11 +99,7 @@ public final class HomeFragment extends Fragment {
         List<Product> all = repositories.products().getProducts(session.getShopId());
         List<Product> featured = new ArrayList<>();
         List<Product> recommended = new ArrayList<>();
-        List<String> featuredIds = repositories.home().getFeaturedProductIds();
-        for (String id : featuredIds)
-            for (Product p : all) if (p.getId().equals(id)) featured.add(p);
-        // Only the first shop has hand-picked drinks; any other shows its first ones.
-        if (featured.isEmpty()) featured.addAll(limit(all));
+        featured.addAll(limit(all));
         for (Product p : all) if (!featured.contains(p)) recommended.add(p);
         if (recommended.isEmpty()) recommended.addAll(all);
         binding.rvFeatured.setAdapter(new ProductAdapter(limit(featured), this::openProduct));

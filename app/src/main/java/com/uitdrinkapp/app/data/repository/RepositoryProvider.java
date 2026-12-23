@@ -32,7 +32,6 @@ public final class RepositoryProvider {
     private final VoucherRepository vouchers;
     private final BannerRepository banners;
     private final PaymentQrRepository paymentQrs;
-    private final HomeRepository home;
     private final ShopRepository shops;
     private final TableRepository tables;
     private final NotificationRepository notifications;
@@ -48,8 +47,7 @@ public final class RepositoryProvider {
 
     private RepositoryProvider(Context context) {
         this.context = context;
-        vouchers = new FakeVoucherRepository(context);
-        home = new FakeHomeRepository();
+        vouchers = new ActiveVoucherRepository(context);
         // Sign-in, the catalog (shops, menu, banners, payment QR, vouchers), tables, table sessions, orders and
         // order notices are on Supabase; the cart, voucher notices and reviews still live on the device.
         Background.runInline(!useSupabase());
@@ -162,7 +160,6 @@ public final class RepositoryProvider {
     public VoucherRepository vouchers() { return vouchers; }
     public BannerRepository banners() { return banners; }
     public PaymentQrRepository paymentQrs() { return paymentQrs; }
-    public HomeRepository home() { return home; }
     public ShopRepository shops() { return shops; }
     public TableRepository tables() { return tables; }
     public NotificationRepository notifications() { return notifications; }
