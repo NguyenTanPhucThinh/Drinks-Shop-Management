@@ -62,6 +62,19 @@ public final class SupabaseClient {
                 object("email", email, "password", password)));
     }
 
+    /**
+     * Signs in with an ID token from Google; a new email gets an account, a known one is linked by Supabase.
+     * @param nonce the raw nonce whose SHA-256 the token carries
+     * @return the account's email
+     */
+    public String signInWithIdToken(String provider, String idToken, String nonce) {
+        JSONObject session = (JSONObject) send("POST", "/auth/v1/token?grant_type=id_token", null,
+                object("provider", provider, "id_token", idToken, "nonce", nonce));
+        saveSession(session);
+        JSONObject user = session.optJSONObject("user");
+        return user == null ? "" : user.optString("email");
+    }
+
     /** @return false when the email already has an account (the password is then not checked). */
     public boolean signUp(String email, String password) {
         JSONObject result;
@@ -181,6 +194,8 @@ public final class SupabaseClient {
                 return new Failure(status, code, "Email này chưa được xác nhận. Mở thư xác nhận rồi đăng nhập lại.");
             case "email_address_invalid":
                 return new Failure(status, code, "Email không hợp lệ.");
+            case "provider_disabled":
+                return new Failure(status, code, "Máy chủ chưa bật đăng nhập bằng Google.");
             case "weak_password":
                 return new Failure(status, code, "Mật khẩu quá yếu, hãy dùng mật khẩu dài hơn.");
             case "23505": // Postgres unique_violation

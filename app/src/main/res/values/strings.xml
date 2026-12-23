@@ -16,6 +16,9 @@
     <string name="home_add_product">Thêm %1$s</string>
     <string name="home_price">%1$sđ</string>
     <string name="home_unavailable">Chức năng chưa triển khai</string>
+    <string name="google_unavailable">Đăng nhập Google cần kết nối máy chủ.</string>
+    <string name="google_no_account">Máy chưa có tài khoản Google. Thêm tài khoản trong Cài đặt rồi thử lại.</string>
+    <string name="google_failed">Không đăng nhập Google được: %1$s</string>
     <string name="home_tab_home">Trang chủ</string>
     <string name="home_tab_menu">Đặt hàng</string>
     <string name="home_tab_history">Lịch sử mua hàng</string>

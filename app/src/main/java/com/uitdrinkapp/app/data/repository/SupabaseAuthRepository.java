@@ -89,6 +89,28 @@ public final class SupabaseAuthRepository implements AuthRepository {
         return true;
     }
 
+    /**
+     * Google sign-in: opens the profile of the picked tab, creating it the first time (a seller also gets a shop).
+     * @param nonce the raw nonce whose SHA-256 was handed to Google
+     */
+    public User loginWithGoogle(String idToken, String nonce, String fullName, User.Role role) {
+        String email = client.signInWithIdToken("google", idToken, nonce);
+        User user;
+        try {
+            user = profile(role);
+            if (user == null) {
+                user = toUser((JSONObject) client.function("create-my-profile", SupabaseClient.object(
+                        "role", role.name(), "fullName", fullName == null || fullName.trim().isEmpty()
+                                ? email : fullName.trim(), "phone", "")));
+            }
+        } catch (RuntimeException e) {
+            client.clearSession();
+            throw e;
+        }
+        finishSignIn(user);
+        return user;
+    }
+
     private void finishSignIn(User user) {
         try {
             onSignIn.accept(user);
