@@ -163,4 +163,8 @@
     <string name="menu_empty">Không tìm thấy đồ uống phù hợp</string>
     <string name="loading">Đang tải…</string>
     <string name="processing">Đang xử lý…</string>
+    <string name="notif_clear_read">Xoá đã đọc</string>
+    <string name="notif_cleared">Đã xoá %d thông báo đã đọc</string>
+    <string name="notif_none_read">Chưa có thông báo đã đọc để xoá</string>
+    <string name="notif_deleted">Đã xoá thông báo</string>
 </resources>

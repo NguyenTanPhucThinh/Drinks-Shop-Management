@@ -53,4 +53,27 @@ public final class FakeNotificationRepositoryTest {
         assertEquals(1, repository.getUnreadCount(BUYER, "other"));
         assertEquals(1, repository.getUnreadCount(Notification.RecipientType.SELLER, "me"));
     }
+
+    @Test public void clearReadKeepsUnreadAndOtherRecipients() {
+        add("a", BUYER, "me");
+        add("b", BUYER, "me");
+        add("c", BUYER, "other");
+        repository.markAsRead("a");
+        repository.markAsRead("c");
+        assertEquals(1, repository.deleteRead(BUYER, "me"));
+        assertEquals(1, repository.getNotifications(BUYER, "me").size());
+        assertEquals(1, repository.getNotifications(BUYER, "other").size());
+        repository.delete("b");
+        assertEquals(0, repository.getNotifications(BUYER, "me").size());
+    }
+
+    @Test public void deletedVoucherNoticeDoesNotComeBack() {
+        FakeNotificationRepository withVoucher = new FakeNotificationRepository((type, id) ->
+                Collections.singletonList(new SellerVoucher("v1", "abc", "NEW", "Giảm tiền", "5000",
+                        "", "", "", "", "", true, false)));
+        String id = withVoucher.getNotifications(BUYER, "me").get(0).notificationId;
+        withVoucher.delete(id);
+        assertEquals(0, withVoucher.getNotifications(BUYER, "me").size());
+        assertEquals(0, withVoucher.getUnreadCount(BUYER, "me"));
+    }
 }

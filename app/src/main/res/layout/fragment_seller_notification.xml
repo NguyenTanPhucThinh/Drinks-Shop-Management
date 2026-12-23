@@ -34,6 +34,20 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tv_seller_notif_clear_read"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="@dimen/home_touch_target"
+            android:paddingHorizontal="@dimen/spacing_8"
+            android:text="@string/notif_clear_read"
+            android:textColor="@color/seller_nav_active"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+        <TextView
             android:id="@+id/tv_seller_notif_read_all"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

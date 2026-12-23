@@ -1,6 +1,7 @@
 package com.uitdrinkapp.app.ui.customer.notification;
 
 import com.uitdrinkapp.app.ui.common.Skeleton;
+import com.uitdrinkapp.app.ui.common.SwipeToDelete;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -51,6 +52,20 @@ public class NotificationFragment extends Fragment {
                     .markAllAsRead(Notification.RecipientType.BUYER, currentUserId());
             load();
         });
+        binding.tvNotifClearRead.setOnClickListener(v -> {
+            int count = RepositoryProvider.get(requireContext()).notifications()
+                    .deleteRead(Notification.RecipientType.BUYER, currentUserId());
+            Toast.makeText(requireContext(), count == 0 ? getString(R.string.notif_none_read)
+                    : getString(R.string.notif_cleared, count), Toast.LENGTH_SHORT).show();
+            load();
+        });
+        SwipeToDelete.attach(binding.rvNotif,
+                position -> ((NotificationRowAdapter) binding.rvNotif.getAdapter()).idAt(position),
+                id -> {
+                    RepositoryProvider.get(requireContext()).notifications().delete(id);
+                    Toast.makeText(requireContext(), R.string.notif_deleted, Toast.LENGTH_SHORT).show();
+                    load();
+                });
         load();
         // New notices from another device show at once.
         RepositoryProvider.get(requireContext()).notifications().changes()

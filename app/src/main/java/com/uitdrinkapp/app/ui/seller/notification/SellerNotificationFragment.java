@@ -21,6 +21,7 @@ import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.OrderRepository;
+import com.uitdrinkapp.app.ui.common.SwipeToDelete;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentSellerNotificationBinding;
 
@@ -58,6 +59,18 @@ public final class SellerNotificationFragment extends Fragment {
         binding.btnSellerNotifBack.setOnClickListener(v -> requireActivity().onBackPressed());
         binding.tvSellerNotifReadAll.setOnClickListener(v -> {
             repositories.notifications().markAllAsRead(Notification.RecipientType.SELLER, sellerId);
+            refreshNotifications();
+        });
+
+        binding.tvSellerNotifClearRead.setOnClickListener(v -> {
+            int count = repositories.notifications().deleteRead(Notification.RecipientType.SELLER, sellerId);
+            Toast.makeText(requireContext(), count == 0 ? getString(R.string.notif_none_read)
+                    : getString(R.string.notif_cleared, count), Toast.LENGTH_SHORT).show();
+            refreshNotifications();
+        });
+        SwipeToDelete.attach(binding.rvSellerNotifications, position -> adapter.idAt(position), id -> {
+            repositories.notifications().delete(id);
+            Toast.makeText(requireContext(), R.string.notif_deleted, Toast.LENGTH_SHORT).show();
             refreshNotifications();
         });
 

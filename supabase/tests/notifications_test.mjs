@@ -97,6 +97,15 @@ r = await send('PATCH', `/rest/v1/Notification?recipientId=eq.${buyer.id}&isRead
 check('khách đánh dấu tất cả đã đọc', sql(`select count(*) from public."Notification" where "recipientId"='${buyer.id}' and not "isRead"`) === '0', JSON.stringify(r))
 r = await send('POST', '/rest/v1/Notification', buyer.tok, { recipientId: seller.id, recipientType: 'SELLER', category: 'ORDER', type: 'GENERAL', title: 'giả', body: 'giả' })
 check('app không tự tạo được thông báo', r.status >= 400, JSON.stringify(r))
+// Như SupabaseNotifications.sendDelete.
+const DEL = (ids) => `/rest/v1/Notification?notificationId=in.(${ids.join(',')})`
+await send('DELETE', DEL([placed.notificationId]), other.tok)
+check('người khác không xoá được thông báo của chủ quán', sql(`select count(*) from public."Notification" where "notificationId"='${placed.notificationId}'`) === '1', '')
+r = await send('DELETE', DEL([placed.notificationId]), seller.tok)
+check('chủ quán xoá thông báo của mình', r.status < 300 && sql(`select count(*) from public."Notification" where "notificationId"='${placed.notificationId}'`) === '0', JSON.stringify(r))
+const buyerIds = sql(`select string_agg("notificationId", ',') from public."Notification" where "recipientId"='${buyer.id}'`).split(',')
+r = await send('DELETE', DEL(buyerIds), buyer.tok)
+check('khách xoá nhiều thông báo một lần', r.status < 300 && sql(`select count(*) from public."Notification" where "recipientId"='${buyer.id}'`) === '0', JSON.stringify(r))
 
 for (const x of [sellerRt, otherRt, buyerRt, buyer2Rt]) x.close()
 console.log(failed ? `${failed} FAIL` : 'ALL OK')
