@@ -111,4 +111,5 @@
     <color name="voucher_primary">#FF7A38</color>
     <color name="voucher_badge_background">#3D271B</color>
     <color name="voucher_switch_inactive">#54483E</color>
+    <color name="rating_text">#F5A623</color> <!-- Star rating on Home; darker in light mode so it stays readable -->
 </resources>

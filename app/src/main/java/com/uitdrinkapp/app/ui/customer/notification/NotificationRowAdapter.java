@@ -39,6 +39,11 @@ public final class NotificationRowAdapter extends RecyclerView.Adapter<RecyclerV
         this.listener = listener;
     }
 
+    /** The notice id at a position; empty for a date header. */
+    public String idAt(int position) {
+        return position < 0 || position >= rows.size() ? "" : rows.get(position).id;
+    }
+
     @Override public int getItemViewType(int position) {
         return rows.get(position).isDateHeader ? TYPE_DATE : TYPE_ITEM;
     }

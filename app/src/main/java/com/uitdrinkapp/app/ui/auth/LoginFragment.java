@@ -85,9 +85,15 @@ public class LoginFragment extends Fragment {
 
         View.OnClickListener socialClick = v -> android.widget.Toast
                 .makeText(requireContext(), R.string.home_unavailable, android.widget.Toast.LENGTH_SHORT).show();
-        binding.btnLoginGoogle.setOnClickListener(socialClick);
+        binding.btnLoginGoogle.setOnClickListener(v -> {
+            User.Role role = isSellerMode ? User.Role.SELLER : User.Role.BUYER;
+            GoogleSignIn.start(this, v, role, user -> openHome(role));
+        });
         binding.btnLoginWechat.setOnClickListener(socialClick);
         binding.btnLoginFacebook.setOnClickListener(socialClick);
+
+        binding.tvLoginForgot.setOnClickListener(v -> ForgotPasswordDialog.show(this,
+                binding.etLoginEmail.getText() == null ? "" : binding.etLoginEmail.getText().toString().trim()));
 
         binding.tvLoginGoRegister.setOnClickListener(clicked ->
                 NavHostFragment.findNavController(this).navigate(R.id.registerFragment));

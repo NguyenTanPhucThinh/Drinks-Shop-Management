@@ -14,6 +14,16 @@ serve(async (tx, uid, body) => {
   if (!table) throw new Refusal('Quán chưa có bàn này', 400, 'TABLE_NOT_FOUND')
   if (!table.active) throw new Refusal('Bàn này đang tạm ngưng', 400, 'TABLE_PAUSED')
 
+  // Đơn chờ phải ở lại bàn đã gọi, để quy tắc dọn bàn của clear-table còn chặn được.
+  const [waiting] = await tx`
+    select t."tableNumber" from public."Order" o
+    join public."TableSession" s on s.id = o."tableSessionId"
+    join public."DiningTable" t on t.id = s."tableId"
+    where s."customerId" = ${buyer.id} and s."leftAt" is null and s."tableId" <> ${table.id}
+      and o.status in ('PENDING', 'ACCEPTED')
+    limit 1`
+  if (waiting) throw new Refusal(`Bạn còn đơn đang chờ ở bàn ${waiting.tableNumber}`, 400, 'WAITING_ORDERS')
+
   const now = Date.now()
   await tx`update public."TableSession" set "leftAt" = ${now} where "customerId" = ${buyer.id} and "leftAt" is null`
   const [session] = await tx`

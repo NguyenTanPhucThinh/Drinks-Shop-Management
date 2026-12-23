@@ -34,6 +34,8 @@ android {
         buildConfigField("String", "FIREBASE_APP_ID", localProperty("FIREBASE_APP_ID"))
         buildConfigField("String", "FIREBASE_PROJECT_ID", localProperty("FIREBASE_PROJECT_ID"))
         buildConfigField("String", "FIREBASE_SENDER_ID", localProperty("FIREBASE_SENDER_ID"))
+        // Google sign-in: the Web OAuth client ID that Supabase's Google provider also uses; empty means no Google button.
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", localProperty("GOOGLE_WEB_CLIENT_ID"))
     }
 
     buildTypes {
@@ -66,6 +68,9 @@ dependencies {
     implementation(libs.okhttp) // WebSocket for Supabase Realtime
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging) // push notifications when the app is closed
+    implementation(libs.credentials) // Google sign-in through Credential Manager
+    implementation(libs.credentials.play.services)
+    implementation(libs.googleid)
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.material)

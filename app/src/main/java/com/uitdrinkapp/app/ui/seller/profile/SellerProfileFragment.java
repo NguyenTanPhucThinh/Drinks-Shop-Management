@@ -90,7 +90,7 @@ public final class SellerProfileFragment extends Fragment {
         binding.etSellerHours.setOnClickListener(v -> showOpeningTimePicker());
 
         binding.btnSellerChangePassword.setOnClickListener(v ->
-                ChangePasswordDialog.show(requireContext()));
+                ChangePasswordDialog.show(this));
 
         binding.btnSellerSaveProfile.setOnClickListener(v -> {
             String name = binding.etSellerShopName.getText().toString().trim();

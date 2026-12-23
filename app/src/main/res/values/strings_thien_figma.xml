@@ -4,6 +4,11 @@
   <string name="thien_figma_013">Giỏ hàng</string>
   <string name="thien_figma_014">Thanh toán</string>
   <string name="thien_figma_015">Theo dõi đơn</string>
+  <string name="order_step_1">1</string>
+  <string name="order_step_2">2</string>
+  <string name="order_step_3">3</string>
+  <string name="order_step_done">✓</string>
+  <string name="order_step_arrow">›</string>
   <string name="thien_figma_017">Tất cả</string>
   <string name="thien_figma_018">Trà sữa</string>
   <string name="thien_figma_019">Trà trái cây</string>

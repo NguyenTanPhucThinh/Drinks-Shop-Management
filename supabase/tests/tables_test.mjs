@@ -125,6 +125,23 @@ const first = (await send('POST', '/functions/v1/join-table', buyer.tok, { shopC
 r = await send('GET', `/rest/v1/TableSession?select=id,leftAt&customerId=eq.${buyer.id}&leftAt=is.null`, buyer.tok)
 check('mỗi khách chỉ có một phiên mở', r.json.length === 1 && r.json[0].id === first, JSON.stringify(r))
 
+// Đơn chờ không thoát được quy tắc dọn bàn khi khách đổi bàn.
+const table2 = 'table_' + randomUUID()
+await send('POST', '/rest/v1/DiningTable', seller.tok, { id: table2, shopId: seller.shop.id, tableNumber: '06', area: '', active: true })
+const waitId = 'order_' + randomUUID()
+sql(`insert into public."Order" ("orderId","shopId","customerId","fulfillmentMethod","tableSessionId","tableNumber","customerName","paymentMethod",subtotal,status)
+     values ('${waitId}','${seller.shop.id}','${buyer.id}','AT_COUNTER','${first}','05','Khách','CASH',30000,'PENDING')`)
+r = await send('POST', '/functions/v1/join-table', buyer.tok, { shopCode: seller.shop.code, tableNumber: '06' })
+check('còn đơn chờ ở bàn 05 thì không sang bàn 06 được', r.json?.code === 'WAITING_ORDERS' && /05/.test(r.json?.error), JSON.stringify(r))
+r = await send('POST', '/functions/v1/join-table', buyer.tok, { shopCode: seller.shop.code, tableNumber: '05' })
+check('quét lại đúng bàn đang chờ đơn thì vẫn vào được', r.status === 200, JSON.stringify(r))
+sql(`update public."TableSession" set "leftAt" = "joinedAt" where id = '${first}'`) // đơn chờ thuộc phiên đã đóng
+r = await send('POST', '/functions/v1/clear-table', seller.tok, { tableId, confirmed: true })
+check('đơn chờ của phiên đã đóng vẫn chặn dọn bàn', r.json?.code === 'WAITING_ORDERS', JSON.stringify(r))
+sql(`update public."Order" set status = 'CANCELLED' where "orderId" = '${waitId}'`)
+r = await send('POST', '/functions/v1/clear-table', seller.tok, { tableId })
+check('đơn đang pha của phiên đã đóng (đã dọn trước đó) không hỏi lại', r.status === 200, JSON.stringify(r))
+
 // Tự đóng phiên sau 2 tiếng không hoạt động (migration 20261223060000). Gọi thẳng hàm thay vì chờ cron.
 const H3 = 3 * 60 * 60 * 1000, M30 = 30 * 60 * 1000
 const leftAt = (id) => sql(`select coalesce("leftAt"::text, 'mở') from public."TableSession" where id = '${id}'`)

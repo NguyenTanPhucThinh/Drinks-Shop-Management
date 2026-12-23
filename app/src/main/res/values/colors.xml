@@ -42,4 +42,5 @@
     <color name="seller_chart_bar">#D9A177</color>
     <color name="seller_chart_bar_highlight">#C44F0B</color>
     <color name="seller_danger">#F04444</color>
+    <color name="rating_text">#98601E</color> <!-- Star rating on Home; darker in light mode so it stays readable -->
 </resources>

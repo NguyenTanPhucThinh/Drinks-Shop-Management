@@ -152,4 +152,43 @@ final class SupabaseNotifications implements NotificationRepository {
         Background.run(() -> client.rest("PATCH", "/rest/v1/Notification?" + filter,
                 new JSONObject(Collections.singletonMap("isRead", true))), (ignored, error) -> { });
     }
+
+    // shortcut: deletes show at once and are sent in the background; when that fails (no network) the
+    // notice comes back after the next reload, like read marks above.
+    @Override public void delete(String notificationId) {
+        if (removeLocally(n -> n.notificationId.equals(notificationId)).isEmpty()) {
+            device.delete(notificationId);
+            return;
+        }
+        sendDelete(Collections.singletonList(notificationId));
+    }
+
+    @Override public int deleteRead(Notification.RecipientType recipientType, String recipientId) {
+        int count = device.deleteRead(recipientType, recipientId);
+        // By id, not isRead=eq.true: a read mark may still be on its way to the server.
+        List<String> ids = removeLocally(n -> n.isRead && n.recipientType == recipientType
+                && n.recipientId.equals(recipientId));
+        if (!ids.isEmpty()) sendDelete(ids);
+        return count + ids.size();
+    }
+
+    /** Drops the matching server notices from memory and returns their ids. */
+    private List<String> removeLocally(java.util.function.Predicate<Notification> which) {
+        List<String> removed = new ArrayList<>();
+        synchronized (this) {
+            List<Notification> next = new ArrayList<>();
+            for (Notification n : server) {
+                if (which.test(n)) removed.add(n.notificationId);
+                else next.add(n);
+            }
+            server = Collections.unmodifiableList(next);
+        }
+        if (!removed.isEmpty()) changes.postValue(true);
+        return removed;
+    }
+
+    private void sendDelete(List<String> ids) {
+        Background.run(() -> client.rest("DELETE", "/rest/v1/Notification?notificationId=in.("
+                + String.join(",", ids) + ")", null), (ignored, error) -> { });
+    }
 }

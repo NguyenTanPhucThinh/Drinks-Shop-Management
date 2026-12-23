@@ -16,6 +16,15 @@
             android:text="@string/vy_notif_title"
             android:textAppearance="@style/TextAppearance.Drink.Section"
             android:textColor="@color/home_ink"/>
+        <TextView android:id="@+id/tv_notif_clear_read"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minHeight="@dimen/home_touch_target" android:gravity="center"
+            android:paddingHorizontal="@dimen/spacing_8"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true" android:focusable="true"
+            android:text="@string/notif_clear_read"
+            android:textColor="@color/home_green" android:textSize="13sp"
+            android:textStyle="bold"/>
         <TextView android:id="@+id/tv_notif_read_all"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:minHeight="@dimen/home_touch_target" android:gravity="center"

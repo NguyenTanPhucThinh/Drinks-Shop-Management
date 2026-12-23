@@ -89,6 +89,50 @@ public final class SupabaseAuthRepository implements AuthRepository {
         return true;
     }
 
+    /**
+     * Google sign-in: opens the profile of the picked tab, creating it the first time (a seller also gets a shop).
+     * @param nonce the raw nonce whose SHA-256 was handed to Google
+     */
+    public User loginWithGoogle(String idToken, String nonce, String fullName, User.Role role) {
+        String email = client.signInWithIdToken("google", idToken, nonce);
+        User user;
+        try {
+            user = profile(role);
+            if (user == null) {
+                user = toUser((JSONObject) client.function("create-my-profile", SupabaseClient.object(
+                        "role", role.name(), "fullName", fullName == null || fullName.trim().isEmpty()
+                                ? email : fullName.trim(), "phone", "")));
+            }
+        } catch (RuntimeException e) {
+            client.clearSession();
+            throw e;
+        }
+        finishSignIn(user);
+        return user;
+    }
+
+    /** Checks the current password by signing in again (same account, fresh session), then sets the new one. */
+    public void changePassword(String currentPassword, String newPassword) {
+        User user = getCurrentUser();
+        if (user == null) throw new Failure(401, "session_missing", "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.");
+        try {
+            client.signIn(user.email, currentPassword);
+        } catch (Failure failure) {
+            if (!"invalid_credentials".equals(failure.code)) throw failure;
+            throw new Failure(400, "wrong_password", "Mật khẩu hiện tại không đúng. Tài khoản chỉ đăng nhập bằng"
+                    + " Google thì chưa có mật khẩu: bấm \"Quên mật khẩu?\" để đặt.");
+        }
+        client.updatePassword(newPassword);
+    }
+
+    /** Forgot password, step 1: emails a 6-digit code. */
+    public void sendPasswordResetCode(String email) { client.sendRecoveryCode(email.trim()); }
+
+    /** Forgot password, step 2: one password for both roles, so either profile signs in with it afterwards. */
+    public void resetPassword(String email, String code, String newPassword) {
+        client.resetPassword(email.trim(), code.trim(), newPassword);
+    }
+
     private void finishSignIn(User user) {
         try {
             onSignIn.accept(user);

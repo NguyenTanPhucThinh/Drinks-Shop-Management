@@ -61,7 +61,10 @@ public final class OrderUiFormat {
     }
     /** "Ví điện tử · Đã trả"; only the status when the method was never recorded. */
     public static String payment(Context context, Order order) {
-        String status = paymentStatus(context, order.paymentStatus);
+        // Money taken for a cancelled order is still owed back until the seller marks it refunded.
+        String status = order.status == OrderStatus.CANCELLED && order.paymentStatus == PaymentStatus.PAID
+                ? context.getString(R.string.payment_status_not_refunded)
+                : paymentStatus(context, order.paymentStatus);
         String method = paymentMethod(context, order.paymentMethod);
         return method.isEmpty() ? status
                 : context.getString(R.string.payment_method_and_status, method, status);

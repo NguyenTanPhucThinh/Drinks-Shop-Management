@@ -63,6 +63,11 @@ public final class SellerNotificationAdapter extends RecyclerView.Adapter<Seller
         filter(currentFilter);
     }
 
+    /** The notice id at a position of the filtered list. */
+    public String idAt(int position) {
+        return position < 0 || position >= displayedRows.size() ? "" : displayedRows.get(position).id;
+    }
+
     public void filter(int filterIndex) {
         currentFilter = filterIndex;
         displayedRows.clear();

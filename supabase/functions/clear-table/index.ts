@@ -13,10 +13,11 @@ serve(async (tx, uid, body) => {
   if (!table) throw new Refusal('Không tìm thấy bàn này trong quán của bạn')
 
   const [orders] = await tx`
+    -- Đơn chờ tính cả phiên đã đóng (khách đã rời bàn), đơn đang pha chỉ tính phiên đang mở.
     select count(*) filter (where o.status in ('PENDING', 'ACCEPTED'))::int as waiting,
-           count(*) filter (where o.status in ('PREPARING', 'READY'))::int as making
+           count(*) filter (where o.status in ('PREPARING', 'READY') and s."leftAt" is null)::int as making
     from public."Order" o join public."TableSession" s on s.id = o."tableSessionId"
-    where s."tableId" = ${table.id} and s."leftAt" is null`
+    where s."tableId" = ${table.id}`
   if (orders.waiting > 0) {
     throw new Refusal(`Bàn ${table.tableNumber} còn ${orders.waiting} đơn chờ. Hãy nhận hoặc huỷ đơn trước khi dọn bàn.`,
       400, 'WAITING_ORDERS')

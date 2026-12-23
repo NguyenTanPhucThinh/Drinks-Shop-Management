@@ -50,7 +50,7 @@ public final class SupabaseCatalog {
             {"Shop", "Shop?select=*"},
             {"Category", "Category?select=*&order=name"},
             {"Product", "Product?select=*,ProductSize(size,price),ProductTemperature(temperature),"
-                    + "ProductSugar(sugarPercent)&order=name"},
+                    + "ProductSugar(sugarPercent),ProductRating(rating)&order=name"},
             {"Topping", "Topping?select=*&order=name"},
             {"Banner", "Banner?select=*"},
             {"ShopPaymentQR", "ShopPaymentQR?select=*"},
@@ -191,6 +191,8 @@ public final class SupabaseCatalog {
         final List<ShopPaymentQR> qrs = new ArrayList<>();
         final List<SellerVoucher> vouchers = new ArrayList<>();
         final Map<String, String> categoryShop = new HashMap<>();
+        final Map<String, Long> createdAt = new HashMap<>();
+        final Map<String, Double> rating = new HashMap<>();
     }
 
     private static Snapshot parse(Map<String, String> raw) {
@@ -203,7 +205,13 @@ public final class SupabaseCatalog {
             s.categories.add(new Category(o.optString("id"), o.optString("name"), o.optString("shopId")));
             s.categoryShop.put(o.optString("id"), o.optString("shopId"));
         }
-        for (JSONObject o : rows(raw.get("Product"))) s.products.add(product(o));
+        for (JSONObject o : rows(raw.get("Product"))) {
+            s.products.add(product(o));
+            s.createdAt.put(o.optString("id"), o.optLong("createdAt"));
+            // One-to-one embeds come back as an object, or null when the product has no rating yet.
+            JSONObject rating = o.optJSONObject("ProductRating");
+            if (rating != null) s.rating.put(o.optString("id"), rating.optDouble("rating"));
+        }
         for (JSONObject o : rows(raw.get("Topping"))) s.toppings.add(new Topping(o.optString("id"),
                 o.optString("name"), o.optLong("price"), o.optBoolean("available", true), o.optString("shopId")));
         for (JSONObject o : rows(raw.get("Banner"))) s.banners.add(new Banner(o.optString("id"),
@@ -353,6 +361,11 @@ public final class SupabaseCatalog {
             Product p = getProductForSeller(id);
             return p != null && p.isVisible() ? p : null;
         }
+        @Override public long getCreatedAt(String productId) {
+            Long at = data.createdAt.get(productId);
+            return at == null ? 0L : at;
+        }
+        @Override public Double getRating(String productId) { return data.rating.get(productId); }
         @Override public Product getProductForSeller(String id) {
             for (Product p : data.products) if (p.getId().equals(id)) return p;
             return null;

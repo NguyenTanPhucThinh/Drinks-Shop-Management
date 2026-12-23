@@ -104,7 +104,18 @@ public class RegisterFragment extends Fragment {
         View.OnClickListener socialClickListener = v ->
                 Toast.makeText(requireContext(), R.string.home_unavailable, Toast.LENGTH_SHORT).show();
 
-        binding.btnSocialGoogle.setOnClickListener(socialClickListener);
+        binding.btnSocialGoogle.setOnClickListener(v -> {
+            User.Role role = selectedRole;
+            GoogleSignIn.start(this, v, role, user -> {
+                if (role == User.Role.SELLER) {
+                    startActivity(new Intent(requireContext(), SellerMainActivity.class));
+                    requireActivity().finish();
+                } else {
+                    NavHostFragment.findNavController(this).navigate(R.id.homeFragment, null,
+                            new NavOptions.Builder().setPopUpTo(R.id.loginFragment, true).build());
+                }
+            });
+        });
         binding.btnSocialWechat.setOnClickListener(socialClickListener);
         binding.btnSocialFacebook.setOnClickListener(socialClickListener);
 
