@@ -1,6 +1,7 @@
 package com.uitdrinkapp.app.ui.customer.home;
 
 
+import com.uitdrinkapp.app.data.repository.ProductRepository;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.ui.common.ProfilePictures;
 import android.os.Bundle;
@@ -33,7 +34,8 @@ import java.util.List;
 
 public final class HomeFragment extends Fragment {
     public static final String JOIN_RESULT = "join_result";
-    private static final int HOME_PREVIEW_COUNT = 2;
+    private static final int NEW_PRODUCT_COUNT = 4;
+    private static final int TOP_PRODUCT_COUNT = 4;
     private FragmentHomeBinding binding;
     private RepositoryProvider repositories;
     private ViewPager2.OnPageChangeCallback bannerCallback;
@@ -98,17 +100,29 @@ public final class HomeFragment extends Fragment {
         if (binding == null || repositories == null) return;
         ShopSession session = repositories.sessions().getSession();
         if (session == null) return; // The grids are hidden until a table is joined.
-        List<Product> all = repositories.products().getProducts(session.getShopId());
-        List<Product> featured = new ArrayList<>();
-        List<Product> recommended = new ArrayList<>();
-        featured.addAll(limit(all));
-        for (Product p : all) if (!featured.contains(p)) recommended.add(p);
-        if (recommended.isEmpty()) recommended.addAll(all);
-        binding.rvFeatured.setAdapter(new ProductAdapter(limit(featured), this::openProduct));
-        binding.rvRecommended.setAdapter(new ProductAdapter(limit(recommended), this::openProduct));
-    }
-    private static List<Product> limit(List<Product> all) {
-        return new ArrayList<>(all.subList(0, Math.min(HOME_PREVIEW_COUNT, all.size())));
+        ProductRepository products = repositories.products();
+        List<Product> all = products.getProducts(session.getShopId());
+        // "Món mới": added today (phone's time zone), newest first, at most 4; nothing today hides the section.
+        long startOfToday = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault())
+                .toInstant().toEpochMilli();
+        List<Product> fresh = new ArrayList<>();
+        for (Product p : all) if (products.getCreatedAt(p.getId()) >= startOfToday) fresh.add(p);
+        fresh.sort((a, b) -> Long.compare(products.getCreatedAt(b.getId()), products.getCreatedAt(a.getId())));
+        int shown = fresh.isEmpty() ? View.GONE : View.VISIBLE;
+        binding.rowFeaturedHeader.setVisibility(shown);
+        binding.rvFeatured.setVisibility(shown);
+        binding.rvFeatured.setAdapter(new ProductAdapter(
+                new ArrayList<>(fresh.subList(0, Math.min(NEW_PRODUCT_COUNT, fresh.size()))), this::openProduct));
+        // "Món tiêu biểu": most stars first, unrated products last.
+        List<Product> top = new ArrayList<>(all);
+        top.sort((a, b) -> {
+            Double ra = products.getRating(a.getId()), rb = products.getRating(b.getId());
+            if (ra == null || rb == null) return ra == null ? (rb == null ? 0 : 1) : -1;
+            return Double.compare(rb, ra);
+        });
+        binding.rvRecommended.setAdapter(new ProductAdapter(
+                new ArrayList<>(top.subList(0, Math.min(TOP_PRODUCT_COUNT, top.size()))), this::openProduct,
+                products::getRating));
     }
     private void openMenu() {
         NavController nav = NavHostFragment.findNavController(this);

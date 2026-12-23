@@ -10,10 +10,12 @@
     <string name="home_joined">Đã vào quán · Chưa có bàn</string>
     <string name="home_joined_table">Đã vào bàn · Bàn %1$s</string>
     <string name="home_scan_qr">Quét QR</string>
-    <string name="home_featured">Đặc biệt hôm nay</string>
-    <string name="home_recommended">Gợi ý cho bạn</string>
+    <string name="home_featured">Món mới</string>
+    <string name="home_recommended">Món tiêu biểu</string>
     <string name="home_see_all">Xem tất cả</string>
     <string name="home_add_product">Thêm %1$s</string>
+    <string name="home_rating">★ %1$.1f</string>
+    <string name="home_rating_none">Chưa có đánh giá</string>
     <string name="home_price">%1$sđ</string>
     <string name="home_unavailable">Chức năng chưa triển khai</string>
     <string name="google_unavailable">Đăng nhập Google cần kết nối máy chủ.</string>

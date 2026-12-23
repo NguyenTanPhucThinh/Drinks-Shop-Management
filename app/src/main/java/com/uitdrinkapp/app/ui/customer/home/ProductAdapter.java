@@ -16,7 +16,13 @@ import java.util.Locale;
 final class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> {
     private final List<Product> products;
     private final java.util.function.Consumer<String> onProductClick;
-    ProductAdapter(List<Product> products, java.util.function.Consumer<String> onProductClick) { this.products = products; this.onProductClick = onProductClick; }
+    /** Null hides the star line; otherwise it gives a product's stars, null when unrated. */
+    private final java.util.function.Function<String, Double> ratingOf;
+    ProductAdapter(List<Product> products, java.util.function.Consumer<String> onProductClick) { this(products, onProductClick, null); }
+    ProductAdapter(List<Product> products, java.util.function.Consumer<String> onProductClick,
+                   java.util.function.Function<String, Double> ratingOf) {
+        this.products = products; this.onProductClick = onProductClick; this.ratingOf = ratingOf;
+    }
     @NonNull @Override public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return new Holder(ItemHomeProductBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
@@ -24,6 +30,12 @@ final class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> {
         Product product = products.get(position);
         ItemHomeProductBinding b = holder.binding;
         b.tvProductName.setText(product.getName());
+        b.tvProductRating.setVisibility(ratingOf == null ? android.view.View.GONE : android.view.View.VISIBLE);
+        if (ratingOf != null) {
+            Double stars = ratingOf.apply(product.getId());
+            b.tvProductRating.setText(stars == null ? b.getRoot().getContext().getString(R.string.home_rating_none)
+                    : b.getRoot().getContext().getString(R.string.home_rating, stars));
+        }
         b.tvProductPrice.setText(b.getRoot().getContext().getString(R.string.home_price,
                 NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN")).format(product.getPrice())));
         b.btnAddProduct.setContentDescription(b.getRoot().getContext().getString(R.string.home_add_product, product.getName()));

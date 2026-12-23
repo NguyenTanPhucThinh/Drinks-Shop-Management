@@ -26,6 +26,11 @@ public interface ProductRepository {
     /** The shop's toppings in stock, for buyers. */
     List<Topping> getToppings(String shopId);
 
+    /** When the product was added (Unix ms); 0 when unknown, as for products made before this was stored. */
+    default long getCreatedAt(String productId) { return 0L; }
+    /** Average stars of the reviewed orders holding the product; null when none was reviewed. */
+    default Double getRating(String productId) { return null; }
+
     /** Seller-facing queries include hidden products and out-of-stock toppings. */
     default List<Product> getAllProducts(String shopId) { return getProducts(shopId); }
     default List<Topping> getAllToppings(String shopId) { return getToppings(shopId); }
