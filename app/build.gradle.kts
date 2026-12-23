@@ -4,12 +4,14 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-// Supabase URL and publishable key come from local.properties (not committed). Left out, the app keeps its data on the device.
+// Supabase, Firebase and Google config: local.properties wins, else gradle.properties (committed, public values).
+// An empty value (SUPABASE_URL=) keeps the app's data on the device.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-fun localProperty(name: String) = "\"" + localProperties.getProperty(name, "").trim() + "\""
+fun localProperty(name: String) =
+    "\"" + (localProperties.getProperty(name) ?: providers.gradleProperty(name).orNull ?: "").trim() + "\""
 
 android {
     namespace = "com.uitdrinkapp.app"

@@ -39,6 +39,10 @@ jobs:
 
       - run: chmod +x ./gradlew
 
+      # CI và máy ảo chạy thử không đụng project Supabase thật: để trống thì app dùng dữ liệu trên máy
+      - name: Dùng dữ liệu trên máy thay cho Supabase
+        run: printf 'SUPABASE_URL=\nSUPABASE_PUBLISHABLE_KEY=\nFIREBASE_API_KEY=\nGOOGLE_WEB_CLIENT_ID=\n' > local.properties
+
       - name: Build debug
         run: ./gradlew assembleDebug --stacktrace
 
