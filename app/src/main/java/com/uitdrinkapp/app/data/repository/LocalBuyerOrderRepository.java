@@ -26,6 +26,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -288,6 +289,9 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         for (Order order : getOrders()) if (order.shopId.equals(shopId)) result.add(order);
         return result;
     }
+    private static final List<String> OLD_MOCK_ORDER_IDS =
+            Arrays.asList("TS0996", "TS1008", "TS1021", "TS1024", "TS1025");
+
     /** Every order on this device, of any shop and buyer. */
     synchronized List<Order> getOrders() {
         List<Order> orders = new ArrayList<>();
@@ -295,8 +299,9 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         JSONObject oldBuyers = buyers();
         for (int i = 0; i < data.length(); i++) {
             JSONObject o = data.optJSONObject(i);
-            // Demo orders are dropped here and so leave storage at the next save.
-            if (o == null || o.optBoolean("isDemo", false)) continue;
+            // The five mock orders of older builds are dropped here and leave storage at the next save;
+            // real orders of those builds were also saved with isDemo = true, so the flag is not used.
+            if (o == null || OLD_MOCK_ORDER_IDS.contains(o.optString("orderId"))) continue;
             Order order = Order.fromJson(o);
             if (order.customerId.isEmpty())
                 order = order.withCustomerId(oldBuyers.optString(order.orderId));

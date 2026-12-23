@@ -185,6 +185,16 @@ public final class SharedOrderRepositoryTest {
         assertFalse(buyer.hasReview(null));
     }
 
+    @Test public void oldMockOrdersAreDroppedButRealDemoFlaggedOrdersStay() throws Exception {
+        JSONObject mock = new Order("TS1021", 1L, "", Collections.emptyList(), 0L, 0L, "", OrderStatus.COMPLETED).toJson();
+        JSONObject real = new Order("REAL1", 1L, "07", Collections.emptyList(), 0L, 0L, "", OrderStatus.COMPLETED).toJson();
+        mock.put("isDemo", true); real.put("isDemo", true);
+        context.getSharedPreferences(testPrefs, Context.MODE_PRIVATE).edit()
+                .putString("orders", new JSONArray().put(mock).put(real).toString()).commit();
+        assertNull(buyer.getOrder("TS1021"));
+        assertNotNull(buyer.getOrder("REAL1"));
+    }
+
     @Test public void signedOutUserCannotPlaceAnOrder() {
         RepositoryProvider.get(context).auth().logout();
         buyer.addToCart(drink());
