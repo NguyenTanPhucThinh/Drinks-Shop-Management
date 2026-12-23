@@ -165,6 +165,7 @@ public final class HomeFragment extends Fragment {
         binding.tvGreeting.setText(hour < 12 ? R.string.home_greeting_morning : hour < 18 ? R.string.home_greeting_afternoon : R.string.home_greeting_evening);
         User user = repositories.auth().getCurrentUser();
         binding.tvUserName.setText(user == null ? "" : user.fullName);
+        ProfilePictures.show(binding.ivHomeAvatar, user == null ? "" : user.avatarUrl);
         ShopSession session = repositories.sessions().getSession();
         // Until a table is joined there is no shop, so nothing of any shop is shown.
         binding.scanInvite.getRoot().setVisibility(session == null ? View.VISIBLE : View.GONE);

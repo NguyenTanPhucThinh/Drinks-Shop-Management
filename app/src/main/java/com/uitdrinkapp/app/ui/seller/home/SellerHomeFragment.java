@@ -1,6 +1,7 @@
 package com.uitdrinkapp.app.ui.seller.home;
 
 import com.uitdrinkapp.app.ui.common.Skeleton;
+import com.uitdrinkapp.app.ui.common.ProfilePictures;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -84,6 +85,7 @@ public final class SellerHomeFragment extends Fragment {
         Shop shop = repositories.shops().findById(repositories.sellerShopId());
         if (shop != null) {
             binding.tvSellerHomeShopName.setText(shop.getName());
+            ProfilePictures.show(binding.ivSellerHomeLogo, shop.getLogoUrl());
         }
 
         // Bell badge
