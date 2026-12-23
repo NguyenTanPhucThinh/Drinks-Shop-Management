@@ -6,10 +6,10 @@ import com.uitdrinkapp.app.data.model.Voucher;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class FakeVoucherRepository implements VoucherRepository {
+public final class ActiveVoucherRepository implements VoucherRepository {
     private final Context context;
 
-    public FakeVoucherRepository(Context context) {
+    public ActiveVoucherRepository(Context context) {
         this.context = context.getApplicationContext();
     }
 

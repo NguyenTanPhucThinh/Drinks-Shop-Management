@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.reviews;
 
+import com.uitdrinkapp.app.ui.common.Skeleton;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -61,6 +62,8 @@ public final class OrderDetailFragment extends Fragment {
         binding.btnSellerDetailPayment.setOnClickListener(clicked ->
                 PaymentConfirmDialog.show(requireContext(), orderId, this::render));
         render();
+        // Redraws when orders change, also on another device.
+        repository.changes().observe(getViewLifecycleOwner(), changed -> render());
     }
 
     @Override
@@ -75,7 +78,9 @@ public final class OrderDetailFragment extends Fragment {
                 ? null : repository.getShopOrder(
                         RepositoryProvider.get(requireContext()).sellerShopId(), orderId);
         binding.sellerDetailContent.setVisibility(order == null ? View.GONE : View.VISIBLE);
-        binding.tvSellerDetailNotFound.setVisibility(order == null ? View.VISIBLE : View.GONE);
+        boolean loading = order == null && !repository.isLoaded();
+        Skeleton.show(binding.skeletonSellerDetail.getRoot(), loading);
+        binding.tvSellerDetailNotFound.setVisibility(order == null && !loading ? View.VISIBLE : View.GONE);
         if (order == null) return;
 
         binding.tvSellerDetailOrderId.setText(getString(

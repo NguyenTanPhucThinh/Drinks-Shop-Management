@@ -1,6 +1,7 @@
 package com.uitdrinkapp.app.data.repository;
 
 import android.content.Context;
+import com.uitdrinkapp.app.data.local.AppImageStorage;
 import android.content.SharedPreferences;
 import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.User;
@@ -18,6 +19,7 @@ public final class LocalAuthRepository implements AuthRepository {
     private static final String SECOND_SELLER_EMAIL = "seller2@uit.edu.vn";
     private final SharedPreferences prefs;
     private final Runnable onLogout;
+    private final Context context;
 
     /** @param onLogout drops device state that must not reach the next account */
     public LocalAuthRepository(Context context, Runnable onLogout) {
@@ -26,6 +28,7 @@ public final class LocalAuthRepository implements AuthRepository {
 
     LocalAuthRepository(Context context, String prefsName, Runnable onLogout) {
         this.onLogout = onLogout;
+        this.context = context.getApplicationContext();
         prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE);
         if (!prefs.contains(KEY_USERS)) {
             JSONArray seed = new JSONArray();
@@ -87,7 +90,8 @@ public final class LocalAuthRepository implements AuthRepository {
 
     private static User toUser(JSONObject value) {
         return new User(value.optString("id"), value.optString("fullName"),
-                value.optString("email"), value.optString("phone"), roleOf(value.optString("role")));
+                value.optString("email"), value.optString("phone"), roleOf(value.optString("role")),
+                value.optString("avatarUrl", ""));
     }
 
     private static User.Role roleOf(String name) {
@@ -133,6 +137,17 @@ public final class LocalAuthRepository implements AuthRepository {
             value.put("phone", phone.trim());
         } catch (JSONException ignored) { }
         prefs.edit().putString(KEY_USERS, all.toString()).apply();
+        return toUser(value);
+    }
+
+    @Override public User updateAvatar(String image) {
+        JSONArray all = users();
+        JSONObject value = findId(all, prefs.getString(KEY_CURRENT, ""));
+        if (value == null) return null;
+        String old = value.optString("avatarUrl", "");
+        try { value.put("avatarUrl", image); } catch (JSONException ignored) { }
+        prefs.edit().putString(KEY_USERS, all.toString()).apply();
+        if (!old.equals(image)) AppImageStorage.deleteInternalFileIfManaged(context, old);
         return toUser(value);
     }
 

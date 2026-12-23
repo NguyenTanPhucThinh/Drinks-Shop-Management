@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.table;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -17,6 +18,7 @@ import com.uitdrinkapp.app.data.model.DiningTable;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.repository.TableRepository;
 import com.uitdrinkapp.app.databinding.FragmentSellerTableFormBinding;
+import com.uitdrinkapp.app.utils.Background;
 
 /** Creates a table, or edits the one given by {@link SellerTableDetailFragment#ARG_TABLE_ID}. */
 public final class SellerTableFormFragment extends Fragment {
@@ -83,10 +85,22 @@ public final class SellerTableFormFragment extends Fragment {
             showNumberError(getString(R.string.table_in_use));
             return;
         }
-        binding.btnTableFormSave.setEnabled(false); // A second tap would leave the next screen too.
+        Buttons.busy(binding.btnTableFormSave, true); // A second tap would leave the next screen too.
         String area = binding.etSellerTableArea.getText().toString();
-        DiningTable saved = tables.save(editing != null ? editing.withDetails(number(), area)
-                : new DiningTable("", RepositoryProvider.get(requireContext()).sellerShopId(), number(), area, DiningTable.Status.AVAILABLE));
+        DiningTable table = editing != null ? editing.withDetails(number(), area)
+                : new DiningTable("", RepositoryProvider.get(requireContext()).sellerShopId(), number(), area, DiningTable.Status.AVAILABLE);
+        Background.run(() -> tables.save(table), (saved, error) -> {
+            if (binding == null) return;
+            if (error != null) {
+                Buttons.busy(binding.btnTableFormSave, false);
+                showNumberError(Background.messageOf(error));
+                return;
+            }
+            leave(saved);
+        });
+    }
+
+    private void leave(DiningTable saved) {
         int message = editing == null ? R.string.table_created
                 : editing.number.equals(saved.number) ? R.string.table_updated : R.string.table_number_changed;
         NavController nav = NavHostFragment.findNavController(this);

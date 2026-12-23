@@ -2,10 +2,11 @@ package com.uitdrinkapp.app.domain;
 
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.OrderStatus;
+import com.uitdrinkapp.app.data.model.PaymentStatus;
 import java.util.Calendar;
 import java.util.List;
 
-/** Unified local-demo metrics; revenue includes only COMPLETED orders. */
+/** Revenue counts COMPLETED orders that are PAID, or UNKNOWN for old orders; REFUNDED never counts. */
 public final class OrderStatistics {
     public final int totalCount;
     public final int pendingCount;
@@ -49,6 +50,7 @@ public final class OrderStatistics {
                 case PREPARING: preparing++; break;
                 case COMPLETED:
                     completed++;
+                    if (!countsAsRevenue(order)) break;
                     revenue += order.totalAmount();
                     // Provisional metric: completedAt not recorded in shared Order yet.
                     if (order.createdAt >= todayStart && order.createdAt < tomorrowStart) {
@@ -62,5 +64,9 @@ public final class OrderStatistics {
         }
         return new OrderStatistics(total, pending, preparing, completed, cancelled,
                 other, revenue, today);
+    }
+
+    public static boolean countsAsRevenue(Order order) {
+        return order.paymentStatus == PaymentStatus.PAID || order.paymentStatus == PaymentStatus.UNKNOWN;
     }
 }

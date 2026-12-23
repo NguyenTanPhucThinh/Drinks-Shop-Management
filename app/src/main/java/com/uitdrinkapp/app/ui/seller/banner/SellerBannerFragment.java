@@ -1,5 +1,7 @@
 package com.uitdrinkapp.app.ui.seller.banner;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
+import com.uitdrinkapp.app.utils.Background;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -253,16 +255,30 @@ public final class SellerBannerFragment extends Fragment {
                 subtitle,
                 formActive,
                 sortOrder);
-        bannerRepository.saveBanner(toSave);
-        pendingPickedFileUri = null;
-        resetForm(false);
-        refreshList();
-        Toast.makeText(requireContext(), R.string.khang_banner_saved, Toast.LENGTH_SHORT).show();
+        Buttons.busy(binding.btnBannerSave, true);
+        Background.run(() -> bannerRepository.saveBanner(toSave), (saved, error) -> {
+            if (binding == null) return;
+            Buttons.busy(binding.btnBannerSave, false);
+            if (error != null) {
+                Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            pendingPickedFileUri = null;
+            resetForm(false);
+            refreshList();
+            Toast.makeText(requireContext(), R.string.khang_banner_saved, Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void toggleBanner(Banner banner) {
         boolean nextState = !banner.isActive();
-        if (bannerRepository.setActive(banner.getId(), nextState)) {
+        Background.run(() -> bannerRepository.setActive(banner.getId(), nextState), (changed, error) -> {
+            if (binding == null) return;
+            if (error != null) {
+                Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!Boolean.TRUE.equals(changed)) return;
             if (banner.getId().equals(editingBannerId)) {
                 formActive = nextState;
                 renderFormImageAndToggle();
@@ -271,7 +287,7 @@ public final class SellerBannerFragment extends Fragment {
             Toast.makeText(requireContext(),
                     nextState ? R.string.khang_banner_toggle_saved_on : R.string.khang_banner_toggle_saved_off,
                     Toast.LENGTH_SHORT).show();
-        }
+        });
     }
 
     private void confirmDelete(Banner banner) {
@@ -279,16 +295,22 @@ public final class SellerBannerFragment extends Fragment {
                 .setTitle(R.string.khang_banner_delete_title)
                 .setMessage(getString(R.string.khang_banner_delete_message, banner.getTitle()))
                 .setNegativeButton(R.string.khang_banner_form_cancel, null)
-                .setPositiveButton(R.string.khang_banner_action_delete, (dialog, which) -> {
-                    if (bannerRepository.deleteBanner(banner.getId())) {
-                        if (banner.getId().equals(editingBannerId)) {
-                            resetForm(false);
-                        }
-                        refreshList();
-                        Toast.makeText(requireContext(), R.string.khang_banner_deleted,
-                                Toast.LENGTH_SHORT).show();
-                    }
-                })
+                .setPositiveButton(R.string.khang_banner_action_delete, (dialog, which) ->
+                        Background.run(() -> bannerRepository.deleteBanner(banner.getId()), (deleted, error) -> {
+                            if (binding == null) return;
+                            if (error != null) {
+                                Toast.makeText(requireContext(), Background.messageOf(error),
+                                        Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            if (!Boolean.TRUE.equals(deleted)) return;
+                            if (banner.getId().equals(editingBannerId)) {
+                                resetForm(false);
+                            }
+                            refreshList();
+                            Toast.makeText(requireContext(), R.string.khang_banner_deleted,
+                                    Toast.LENGTH_SHORT).show();
+                        }))
                 .show();
     }
 

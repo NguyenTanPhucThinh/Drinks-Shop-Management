@@ -2,6 +2,7 @@ package com.uitdrinkapp.app.data.repository;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import com.uitdrinkapp.app.data.local.AppImageStorage;
 import com.uitdrinkapp.app.data.mock.ShopMockData;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.User;
@@ -23,14 +24,17 @@ public final class FakeShopRepository implements ShopRepository {
     private static final String KEY_DESCRIPTION = "shop_description";
     private static final String KEY_PHONE = "shop_phone";
     private static final String KEY_EMAIL = "shop_email";
+    private static final String KEY_LOGO = "shop_logo";
     private static final String KEY_CREATED = "created_shops";
     private final SharedPreferences prefs;
+    private final Context context;
 
     /** Finds the owner, whose phone and email stand in until the shop saves its own. */
     private final Function<String, User> owners;
 
     public FakeShopRepository() {
         this.prefs = null;
+        this.context = null;
         this.owners = id -> null;
     }
 
@@ -39,7 +43,8 @@ public final class FakeShopRepository implements ShopRepository {
     }
 
     FakeShopRepository(Context context, String prefsName, Function<String, User> owners) {
-        this.prefs = context.getApplicationContext().getSharedPreferences(prefsName, Context.MODE_PRIVATE);
+        this.context = context.getApplicationContext();
+        this.prefs = this.context.getSharedPreferences(prefsName, Context.MODE_PRIVATE);
         this.owners = owners;
     }
 
@@ -52,7 +57,8 @@ public final class FakeShopRepository implements ShopRepository {
                 saved(shop, KEY_HOURS, shop.getHours()),
                 saved(shop, KEY_DESCRIPTION, shop.getDescription()),
                 saved(shop, KEY_PHONE, owner == null ? "" : owner.phone),
-                saved(shop, KEY_EMAIL, owner == null ? "" : owner.email));
+                saved(shop, KEY_EMAIL, owner == null ? "" : owner.email),
+                saved(shop, KEY_LOGO, ""));
     }
 
     private String saved(Shop shop, String name, String fallback) {
@@ -139,5 +145,14 @@ public final class FakeShopRepository implements ShopRepository {
                     .putString(key(shopId, KEY_EMAIL), email.trim())
                     .apply();
         }
+    }
+
+    @Override
+    public synchronized Shop updateLogo(String shopId, String image) {
+        Shop shop = findById(shopId);
+        if (shop == null || prefs == null) return shop;
+        prefs.edit().putString(key(shopId, KEY_LOGO), image).apply();
+        if (!shop.getLogoUrl().equals(image)) AppImageStorage.deleteInternalFileIfManaged(context, shop.getLogoUrl());
+        return findById(shopId);
     }
 }

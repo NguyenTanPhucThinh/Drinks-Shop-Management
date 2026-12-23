@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.customer.history;
 
+import com.uitdrinkapp.app.ui.common.Skeleton;
 import android.os.Bundle;
 import android.content.res.ColorStateList;
 
@@ -53,6 +54,8 @@ public final class PurchaseHistoryFragment extends Fragment {
         binding.btnThienHistoryCompleted.setOnClickListener(v -> { selected = Filter.COMPLETED; render(); });
         binding.btnThienHistoryCancelled.setOnClickListener(v -> { selected = Filter.CANCELLED; render(); });
         render();
+        // Redraws when orders change, also on another device.
+        repo.changes().observe(getViewLifecycleOwner(), changed -> render());
     }
     private void navigateToHome() {
         NavController nav = NavHostFragment.findNavController(this);
@@ -110,7 +113,9 @@ public final class PurchaseHistoryFragment extends Fragment {
             });
             binding.thienHistoryContainer.addView(row.getRoot());
         }
-        binding.tvThienHistoryEmpty.setVisibility(visibleCount == 0 ? View.VISIBLE : View.GONE);
+        boolean loading = !repo.isLoaded();
+        Skeleton.show(binding.skeletonHistory.getRoot(), loading);
+        binding.tvThienHistoryEmpty.setVisibility(visibleCount == 0 && !loading ? View.VISIBLE : View.GONE);
     }
     private void styleFilter(MaterialButton button, boolean active) {
         int bg = getResources().getColor(active ? R.color.primary : R.color.primary_light, requireContext().getTheme());

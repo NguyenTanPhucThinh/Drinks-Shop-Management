@@ -26,6 +26,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -274,7 +275,7 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         Order order = new Order(id, System.currentTimeMillis(), session.getTableNumber(),
                 snapshotOrderItems(cart), subtotal, discount,
                 discount == 0L ? "" : voucherCode, OrderStatus.PENDING,
-                customerName, paymentMethod, false, customerPhone, note, customerId,
+                customerName, paymentMethod, customerPhone, note, customerId,
                 session.getShopId(), fulfillmentMethod, OrderTransitions.initialPayment(paymentMethod));
         List<Order> orders = getOrders();
         orders.add(0, order);
@@ -288,6 +289,9 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         for (Order order : getOrders()) if (order.shopId.equals(shopId)) result.add(order);
         return result;
     }
+    private static final List<String> OLD_MOCK_ORDER_IDS =
+            Arrays.asList("TS0996", "TS1008", "TS1021", "TS1024", "TS1025");
+
     /** Every order on this device, of any shop and buyer. */
     synchronized List<Order> getOrders() {
         List<Order> orders = new ArrayList<>();
@@ -295,7 +299,9 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         JSONObject oldBuyers = buyers();
         for (int i = 0; i < data.length(); i++) {
             JSONObject o = data.optJSONObject(i);
-            if (o == null) continue;
+            // The five mock orders of older builds are dropped here and leave storage at the next save;
+            // real orders of those builds were also saved with isDemo = true, so the flag is not used.
+            if (o == null || OLD_MOCK_ORDER_IDS.contains(o.optString("orderId"))) continue;
             Order order = Order.fromJson(o);
             if (order.customerId.isEmpty())
                 order = order.withCustomerId(oldBuyers.optString(order.orderId));
@@ -388,7 +394,11 @@ public final class LocalBuyerOrderRepository implements BuyerOrderRepository {
         return false;
     }
     @Override public synchronized void submitReview(Review review) {
-        Order order = getMyOrder(review.orderId);
+        storeReview(getMyOrder(review.orderId), review);
+    }
+
+    /** Also used by SupabaseOrders, whose orders are not on the device: reviews stay here until phase 3d. */
+    synchronized void storeReview(Order order, Review review) {
         if (order == null || order.status != OrderStatus.COMPLETED)
             throw new IllegalStateException("Chỉ có thể đánh giá đơn đã hoàn thành");
         if (review.rating < 1 || review.rating > 5) throw new IllegalArgumentException("Số sao không hợp lệ");

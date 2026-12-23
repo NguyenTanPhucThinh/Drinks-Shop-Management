@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.auth;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -20,6 +21,7 @@ import com.uitdrinkapp.app.data.repository.AuthRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentLoginBinding;
 import com.uitdrinkapp.app.ui.seller.main.SellerMainActivity;
+import com.uitdrinkapp.app.utils.Background;
 
 public class LoginFragment extends Fragment {
     private FragmentLoginBinding binding;
@@ -66,20 +68,19 @@ public class LoginFragment extends Fragment {
             if (!valid) return;
 
             User.Role role = isSellerMode ? User.Role.SELLER : User.Role.BUYER;
-            if (auth.login(email, password, role) == null) {
-                binding.tilLoginPassword.setError(getString(isSellerMode
-                        ? R.string.vy_error_login_failed_seller : R.string.vy_error_login_failed_buyer));
-                return;
-            }
-
-            if (isSellerMode) {
-                startActivity(new Intent(requireContext(), SellerMainActivity.class));
-                requireActivity().finish();
-                return;
-            }
-
-            NavHostFragment.findNavController(this).navigate(R.id.homeFragment, null,
-                    new NavOptions.Builder().setPopUpTo(R.id.loginFragment, true).build());
+            Buttons.busy(binding.btnLogin, true);
+            Background.run(() -> auth.login(email, password, role), (user, error) -> {
+                if (binding == null) return;
+                Buttons.busy(binding.btnLogin, false);
+                if (error != null) {
+                    binding.tilLoginPassword.setError(Background.messageOf(error));
+                } else if (user == null) {
+                    binding.tilLoginPassword.setError(getString(role == User.Role.SELLER
+                            ? R.string.vy_error_login_failed_seller : R.string.vy_error_login_failed_buyer));
+                } else {
+                    openHome(role);
+                }
+            });
         });
 
         View.OnClickListener socialClick = v -> android.widget.Toast
@@ -90,6 +91,16 @@ public class LoginFragment extends Fragment {
 
         binding.tvLoginGoRegister.setOnClickListener(clicked ->
                 NavHostFragment.findNavController(this).navigate(R.id.registerFragment));
+    }
+
+    private void openHome(User.Role role) {
+        if (role == User.Role.SELLER) {
+            startActivity(new Intent(requireContext(), SellerMainActivity.class));
+            requireActivity().finish();
+            return;
+        }
+        NavHostFragment.findNavController(this).navigate(R.id.homeFragment, null,
+                new NavOptions.Builder().setPopUpTo(R.id.loginFragment, true).build());
     }
 
     private void setSellerMode(boolean seller) {

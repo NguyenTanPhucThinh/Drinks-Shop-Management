@@ -11,4 +11,6 @@ public interface ShopRepository {
     String getDemoCode();
     String getDemoTable();
     void updateShopInfo(String shopId, String name, String address, String hours, String phone, String email);
+    /** Replaces the logo with a picture copied into the app (file://); the shop as saved. May use the network. */
+    Shop updateLogo(String shopId, String image);
 }

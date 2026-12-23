@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.profile;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.app.TimePickerDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -24,7 +25,10 @@ import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.repository.ShopRepository;
 import com.uitdrinkapp.app.databinding.FragmentSellerProfileBinding;
 import com.uitdrinkapp.app.ui.common.ChangePasswordDialog;
+import com.uitdrinkapp.app.ui.common.ProfilePictures;
+import androidx.activity.result.ActivityResultLauncher;
 
+import com.uitdrinkapp.app.utils.Background;
 import com.uitdrinkapp.app.utils.ThemeManager;
 
 import java.util.Calendar;
@@ -34,6 +38,14 @@ public final class SellerProfileFragment extends Fragment {
     private FragmentSellerProfileBinding binding;
     private String selectedOpenTime = "07:00";
     private String selectedCloseTime = "22:00";
+    private String shopId;
+    private final ActivityResultLauncher<String> pickLogo = ProfilePictures.picker(this,
+            () -> binding == null ? null : binding.tvChangeLogo,
+            () -> binding == null ? null : binding.ivSellerLogo,
+            (app, copied) -> {
+                Shop saved = RepositoryProvider.get(app).shops().updateLogo(shopId, copied);
+                return saved == null || saved.getLogoUrl().isEmpty() ? null : saved.getLogoUrl();
+            });
 
     @Nullable
     @Override
@@ -49,7 +61,7 @@ public final class SellerProfileFragment extends Fragment {
         AuthRepository auth = repo.auth();
         ShopRepository shopRepo = repo.shops();
 
-        String shopId = repo.sellerShopId();
+        shopId = repo.sellerShopId();
         Shop shop = shopRepo.findById(shopId);
 
         if (shop != null) {
@@ -61,6 +73,8 @@ public final class SellerProfileFragment extends Fragment {
             binding.etSellerEmail.setText(shop.getEmail());
             binding.etSellerAddress.setText(shop.getAddress());
             binding.etSellerHours.setText(shop.getHours());
+            ProfilePictures.show(binding.ivSellerLogo, shop.getLogoUrl());
+            binding.tvChangeLogo.setOnClickListener(v -> pickLogo.launch("image/*"));
             String[] parts = shop.getHours().split("-");
             if (parts.length == 2) {
                 selectedOpenTime = parts[0].trim();
@@ -96,10 +110,17 @@ public final class SellerProfileFragment extends Fragment {
             }
 
             // The email here is the shop's contact one; the login email does not change.
-            shopRepo.updateShopInfo(shopId, name, address, hours, phone, email);
-            auth.updateProfile(name, phone);
-            binding.tvSellerHeaderShopName.setText(name);
-            Toast.makeText(requireContext(), "Đã lưu hồ sơ quán", Toast.LENGTH_SHORT).show();
+            Buttons.busy(binding.btnSellerSaveProfile, true);
+            Background.run(() -> {
+                shopRepo.updateShopInfo(shopId, name, address, hours, phone, email);
+                return auth.updateProfile(name, phone);
+            }, (saved, error) -> {
+                if (binding == null) return;
+                Buttons.busy(binding.btnSellerSaveProfile, false);
+                if (error == null) binding.tvSellerHeaderShopName.setText(name);
+                Toast.makeText(requireContext(), error == null ? "Đã lưu hồ sơ quán"
+                        : Background.messageOf(error), Toast.LENGTH_SHORT).show();
+            });
         });
 
         binding.btnSellerLogout.setOnClickListener(v -> {

@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.customer.order;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -17,6 +18,7 @@ import com.uitdrinkapp.app.data.model.FulfillmentMethod;
 import com.uitdrinkapp.app.data.model.Order;
 import com.uitdrinkapp.app.data.model.PaymentMethod;
 import com.uitdrinkapp.app.data.model.PaymentQrProvider;
+import com.uitdrinkapp.app.utils.Background;
 import com.uitdrinkapp.app.data.model.Shop;
 import com.uitdrinkapp.app.data.model.ShopPaymentQR;
 import com.uitdrinkapp.app.data.model.ShopSession;
@@ -126,22 +128,33 @@ public final class CheckoutFragment extends Fragment {
         if (binding == null) {
             return;
         }
-        try {
-            User buyer = repositories.auth().getCurrentUser();
-            String customerName = buyer == null || buyer.fullName == null ? "" : buyer.fullName.trim();
-            String customerPhone = buyer == null || buyer.phone == null ? "" : buyer.phone.trim();
-            String note = binding.etTask03OrderNote.getText() == null ? ""
-                    : binding.etTask03OrderNote.getText().toString().trim();
-            Order newOrder = repo.placeOrderWithDetails(voucher, customerName, paymentMethod,
-                    binding.rbCheckoutTakeaway.isChecked()
-                            ? FulfillmentMethod.TAKEAWAY : FulfillmentMethod.AT_COUNTER,
-                    customerPhone, note, shownTotal);
+        User buyer = repositories.auth().getCurrentUser();
+        String customerName = buyer == null || buyer.fullName == null ? "" : buyer.fullName.trim();
+        String customerPhone = buyer == null || buyer.phone == null ? "" : buyer.phone.trim();
+        String note = binding.etTask03OrderNote.getText() == null ? ""
+                : binding.etTask03OrderNote.getText().toString().trim();
+        FulfillmentMethod fulfillment = binding.rbCheckoutTakeaway.isChecked()
+                ? FulfillmentMethod.TAKEAWAY : FulfillmentMethod.AT_COUNTER;
+        // The wallet whose QR was shown: the choice cannot change while the QR is open.
+        PaymentQrProvider provider = paymentMethod != PaymentMethod.EWALLET ? null
+                : binding.rbKhangZalopay.isChecked() ? PaymentQrProvider.ZALOPAY : PaymentQrProvider.MOMO;
+        String chosenVoucher = voucher;
+        Buttons.busy(binding.btnThienPlaceOrder, true); // a second tap would place the order twice
+        Background.run(() -> repo.placeOrderWithDetails(chosenVoucher, customerName, paymentMethod, fulfillment,
+                customerPhone, note, shownTotal, provider), (newOrder, error) -> {
+            if (binding == null) return;
+            Buttons.busy(binding.btnThienPlaceOrder, false);
+            if (error != null) {
+                // Without the network the order may or may not have reached the shop.
+                showRefusal(error instanceof IllegalStateException ? (IllegalStateException) error
+                        : new IllegalStateException(Background.messageOf(error)
+                                + (shownTotal == null ? "" : " Nếu bạn đã chuyển tiền, vui lòng liên hệ quán.")));
+                return;
+            }
             OrderSystemNotifications.orderCreated(requireContext(), newOrder.orderId);
             Bundle args = new Bundle(); args.putString("order_id", newOrder.orderId);
             NavHostFragment.findNavController(this).navigate(R.id.action_thien_checkout_to_tracking, args);
-        } catch (IllegalStateException ex) {
-            showRefusal(ex);
-        }
+        });
     }
     @Override public void onResume() { super.onResume(); BuyerNavBars.setVisible(requireActivity(), false); }
     private void chooseVoucher() {

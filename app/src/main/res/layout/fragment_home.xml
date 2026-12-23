@@ -2,6 +2,10 @@
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/screen_padding">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:baselineAligned="false">
+            <FrameLayout android:layout_width="@dimen/home_touch_target" android:layout_height="@dimen/home_touch_target" android:layout_marginEnd="@dimen/spacing_12" android:background="@drawable/bg_circle_mint">
+                <ImageView android:layout_width="@dimen/icon_24" android:layout_height="@dimen/icon_24" android:layout_gravity="center" android:src="@drawable/ic_profile" app:tint="@color/home_green" android:importantForAccessibility="no"/>
+                <ImageView android:id="@+id/iv_home_avatar" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone" android:importantForAccessibility="no"/>
+            </FrameLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                 <TextView android:id="@+id/tv_greeting" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Drink.Muted"/>
                 <TextView android:id="@+id/tv_user_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Drink.Section" android:textSize="@dimen/home_header_text"/>
@@ -13,7 +17,10 @@
         </LinearLayout>
         <com.google.android.material.card.MaterialCardView android:id="@+id/card_shop_info" android:clickable="true" android:focusable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_12" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="@dimen/radius_12" app:cardElevation="@dimen/card_elevation" app:strokeColor="@color/home_border" app:strokeWidth="@dimen/divider_height">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="@dimen/spacing_8" android:gravity="center_vertical" android:orientation="horizontal" android:baselineAligned="false">
-                <ImageView android:layout_width="@dimen/icon_24" android:layout_height="@dimen/icon_24" android:src="@drawable/ic_pin" app:tint="@color/home_green" android:importantForAccessibility="no"/>
+                <FrameLayout android:layout_width="@dimen/home_icon_button_size" android:layout_height="@dimen/home_icon_button_size">
+                    <ImageView android:layout_width="@dimen/icon_24" android:layout_height="@dimen/icon_24" android:layout_gravity="center" android:src="@drawable/ic_pin" app:tint="@color/home_green" android:importantForAccessibility="no"/>
+                    <ImageView android:id="@+id/iv_home_shop_logo" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone" android:importantForAccessibility="no"/>
+                </FrameLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="@dimen/spacing_8" android:orientation="vertical">
                     <TextView android:id="@+id/tv_shop_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Drink.Body" android:textStyle="bold"/>
                     <TextView android:id="@+id/tv_shop_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Drink.Muted" android:textSize="@dimen/home_small_text"/>

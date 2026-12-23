@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.notification;
 
+import com.uitdrinkapp.app.ui.common.Skeleton;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -65,6 +66,8 @@ public final class SellerNotificationFragment extends Fragment {
         binding.chipFilterSystem.setOnClickListener(v -> selectFilter(2));
 
         refreshNotifications();
+        // New notices from another device show at once.
+        repositories.notifications().changes().observe(getViewLifecycleOwner(), changed -> refreshNotifications());
     }
 
     private void selectFilter(int filterIndex) {
@@ -112,7 +115,9 @@ public final class SellerNotificationFragment extends Fragment {
         adapter.replace(rows);
         adapter.filter(activeFilter);
         boolean empty = rows.isEmpty();
-        binding.tvSellerNotificationsEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        boolean loading = !RepositoryProvider.get(requireContext()).notifications().isLoaded();
+        Skeleton.show(binding.skeletonSellerNotifications.getRoot(), loading);
+        binding.tvSellerNotificationsEmpty.setVisibility(empty && !loading ? View.VISIBLE : View.GONE);
         binding.rvSellerNotifications.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 

@@ -44,6 +44,7 @@
             <TextView android:id="@+id/chip_stat_month" style="@style/Widget.Seller.FilterChip" android:layout_marginStart="6dp" android:text="@string/seller_stat_month" />
             <TextView android:id="@+id/chip_stat_year" style="@style/Widget.Seller.FilterChip" android:layout_marginStart="6dp" android:text="@string/seller_stat_year" />
         </LinearLayout>
+        <include layout="@layout/view_skeleton_list" android:id="@+id/skeleton_statistic" />
 
         <LinearLayout
             android:layout_width="match_parent"

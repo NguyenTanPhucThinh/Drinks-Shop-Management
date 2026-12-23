@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.voucher;
 
+import com.uitdrinkapp.app.utils.Background;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -17,7 +18,9 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.SellerVoucher;
+import android.widget.Toast;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
+import com.uitdrinkapp.app.data.repository.SellerVoucherRepository;
 import com.uitdrinkapp.app.databinding.FragmentSellerVouchersBinding;
 import java.text.NumberFormat;
 import java.util.List;
@@ -121,8 +124,17 @@ public final class SellerVouchersFragment extends Fragment {
                 android.graphics.Color.TRANSPARENT));
         top.addView(toggle, new LinearLayout.LayoutParams(-2,
                 dimension(R.dimen.voucher_switch_view_height)));
-        toggle.setOnCheckedChangeListener((button, checked) ->
-                RepositoryProvider.get(requireContext()).sellerVouchers().setActive(voucher.id, checked));
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            SellerVoucherRepository vouchers = RepositoryProvider.get(requireContext()).sellerVouchers();
+            button.setEnabled(false);
+            Background.run(() -> { vouchers.setActive(voucher.id, checked); return null; }, (ignored, error) -> {
+                if (!isAdded()) return;
+                if (error != null) {
+                    Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                }
+                refresh(); // shows the switch as it is saved
+            });
+        });
 
         TextView description = text(description(voucher), R.dimen.voucher_description_text_size,
                 R.color.seller_text_primary, true);
@@ -162,8 +174,14 @@ public final class SellerVouchersFragment extends Fragment {
                 .setMessage(getString(R.string.seller_voucher_delete_confirm, voucher.code))
                 .setNegativeButton(R.string.seller_voucher_cancel, null)
                 .setPositiveButton(R.string.seller_voucher_delete, (dialog, which) -> {
-                    RepositoryProvider.get(requireContext()).sellerVouchers().delete(voucher.id);
-                    refresh();
+                    SellerVoucherRepository vouchers = RepositoryProvider.get(requireContext()).sellerVouchers();
+                    Background.run(() -> { vouchers.delete(voucher.id); return null; }, (ignored, error) -> {
+                        if (!isAdded()) return;
+                        if (error != null) {
+                            Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                        }
+                        refresh();
+                    });
                 }).show();
     }
 

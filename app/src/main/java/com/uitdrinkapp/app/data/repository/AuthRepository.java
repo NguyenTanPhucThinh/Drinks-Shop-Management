@@ -11,5 +11,7 @@ public interface AuthRepository {
     User getCurrentUser();
     User findById(String id);                    // null nếu không có
     User updateProfile(String fullName, String phone);
+    /** Replaces the signed-in profile's picture with one copied into the app (file://). May use the network. */
+    User updateAvatar(String image);
     void logout();
 }

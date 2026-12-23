@@ -1,5 +1,7 @@
 package com.uitdrinkapp.app.ui.seller.product;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
+import com.uitdrinkapp.app.utils.Background;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -222,15 +224,17 @@ public final class ProductEditorDialogFragment extends DialogFragment {
                 binding.etThienEditorDescription.getText().toString().trim(), category,
                 prices, temps, sugars,
                 binding.swThienEditorVisible.isChecked());
-        try {
-            binding.btnThienEditorSave.setEnabled(false);
-            catalog.saveProduct(updated);
+        Buttons.busy(binding.btnThienEditorSave, true);
+        Background.run(() -> { catalog.saveProduct(updated); return null; }, (ignored, error) -> {
+            if (binding == null) return;
+            if (error != null) {
+                Buttons.busy(binding.btnThienEditorSave, false);
+                showError(Background.messageOf(error));
+                return;
+            }
             notifyChanged();
             dismiss();
-        } catch (RuntimeException error) {
-            binding.btnThienEditorSave.setEnabled(true);
-            showError(R.string.thien_editor_save_failed);
-        }
+        });
     }
     private int errorText(ProductEditorFormPolicy.Issue issue) {
         switch (issue) {
@@ -242,7 +246,8 @@ public final class ProductEditorDialogFragment extends DialogFragment {
             default: return R.string.thien_editor_save_failed;
         }
     }
-    private void showError(int error) {
+    private void showError(int error) { showError(getString(error)); }
+    private void showError(CharSequence error) {
         binding.tvThienEditorError.setText(error);
         binding.tvThienEditorError.setVisibility(View.VISIBLE);
         binding.svThienEditorFields.smoothScrollTo(0, 0);
@@ -253,14 +258,13 @@ public final class ProductEditorDialogFragment extends DialogFragment {
                 .setTitle(R.string.thien_seller_product_delete_title)
                 .setMessage(getString(R.string.thien_seller_product_delete_body, original.getName()))
                 .setNegativeButton(R.string.thien_seller_product_cancel, null)
-                .setPositiveButton(R.string.thien_seller_product_delete_confirm, (d, which) -> {
-                    try {
-                        if (!catalog.deleteProduct(original.getId())) {
-                            showError(R.string.thien_editor_missing); return;
-                        }
-                        notifyChanged(); dismiss();
-                    } catch (RuntimeException ignored) { showError(R.string.thien_editor_save_failed); }
-                }).show();
+                .setPositiveButton(R.string.thien_seller_product_delete_confirm, (d, which) ->
+                        Background.run(() -> catalog.deleteProduct(original.getId()), (deleted, error) -> {
+                            if (binding == null) return;
+                            if (error != null) { showError(Background.messageOf(error)); return; }
+                            if (!Boolean.TRUE.equals(deleted)) { showError(R.string.thien_editor_missing); return; }
+                            notifyChanged(); dismiss();
+                        })).show();
     }
     private void notifyChanged() { getParentFragmentManager().setFragmentResult(RESULT_KEY, new Bundle()); }
     @Override public void onSaveInstanceState(@NonNull Bundle state) {

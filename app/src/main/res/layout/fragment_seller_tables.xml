@@ -96,6 +96,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
+            <include layout="@layout/view_skeleton_list" android:id="@+id/skeleton_tables" />
             <LinearLayout
                 android:id="@+id/ll_tables_empty"
                 android:layout_width="match_parent"

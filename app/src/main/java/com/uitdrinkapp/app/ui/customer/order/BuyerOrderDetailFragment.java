@@ -1,5 +1,7 @@
 package com.uitdrinkapp.app.ui.customer.order;
 
+import com.uitdrinkapp.app.databinding.ViewSkeletonListBinding;
+import com.uitdrinkapp.app.ui.common.Skeleton;
 import android.os.Bundle;
 import android.graphics.Typeface;
 import android.view.Gravity;
@@ -41,6 +43,8 @@ public final class BuyerOrderDetailFragment extends Fragment {
         orderId = getArguments() == null ? null : getArguments().getString("order_id");
         binding.btnGd07DetailBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         render();
+        // Redraws when orders change, also on another device.
+        repo.changes().observe(getViewLifecycleOwner(), changed -> render());
     }
 
     @Override public void onResume() {
@@ -52,6 +56,10 @@ public final class BuyerOrderDetailFragment extends Fragment {
         LinearLayout root = binding.llGd07DetailCards;
         root.removeAllViews();
         Order order = orderId == null ? null : repo.getMyOrder(orderId);
+        if (order == null && !repo.isLoaded()) {
+            Skeleton.show(ViewSkeletonListBinding.inflate(getLayoutInflater(), root, true).getRoot(), true);
+            return;
+        }
         if (order == null) {
             card(root).addView(text(getString(R.string.thien_order_not_found), 14, R.color.text_secondary, false));
             return;

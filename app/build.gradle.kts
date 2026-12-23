@@ -1,6 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
+
+// Supabase URL and publishable key come from local.properties (not committed). Left out, the app keeps its data on the device.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+fun localProperty(name: String) = "\"" + localProperties.getProperty(name, "").trim() + "\""
 
 android {
     namespace = "com.uitdrinkapp.app"
@@ -17,7 +26,14 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.uitdrinkapp.app.LocalDataRunner"
+        buildConfigField("String", "SUPABASE_URL", localProperty("SUPABASE_URL"))
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", localProperty("SUPABASE_PUBLISHABLE_KEY"))
+        // Push notifications when the app is closed (FCM); all four empty means no push.
+        buildConfigField("String", "FIREBASE_API_KEY", localProperty("FIREBASE_API_KEY"))
+        buildConfigField("String", "FIREBASE_APP_ID", localProperty("FIREBASE_APP_ID"))
+        buildConfigField("String", "FIREBASE_PROJECT_ID", localProperty("FIREBASE_PROJECT_ID"))
+        buildConfigField("String", "FIREBASE_SENDER_ID", localProperty("FIREBASE_SENDER_ID"))
     }
 
     buildTypes {
@@ -29,6 +45,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -46,6 +63,9 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.viewpager2)
     implementation(libs.glide)
+    implementation(libs.okhttp) // WebSocket for Supabase Realtime
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging) // push notifications when the app is closed
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.material)

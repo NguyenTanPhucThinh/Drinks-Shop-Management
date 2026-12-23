@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.customer.storeentry;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -29,6 +30,7 @@ import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.databinding.FragmentJoinShopBinding;
 import com.uitdrinkapp.app.domain.JoinShopService;
+import com.uitdrinkapp.app.utils.Background;
 import com.uitdrinkapp.app.domain.ShopQrCode;
 import com.uitdrinkapp.app.ui.customer.home.HomeFragment;
 
@@ -198,8 +200,27 @@ public final class JoinShopFragment extends Fragment {
         binding.tilShopCode.setError(code.isEmpty() ? getString(R.string.vy_error_required) : null);
         binding.tilTableNumber.setError(table.isEmpty() ? getString(R.string.vy_error_required) : null);
         if (code.isEmpty() || table.isEmpty()) return;
-        JoinShopService.Result result = new JoinShopService(repositories.shops(), repositories.tables(),
-                repositories.sessions()).join(code, table);
+        submitting = true;
+        Buttons.busy(binding.btnJoin, true);
+        // A shop opened since the last refresh is only known after this one.
+        Background.run(() -> {
+            repositories.refreshCatalog();
+            return repositories.joinTable(code, table);
+        }, (result, error) -> {
+            if (binding == null) return;
+            submitting = false;
+            Buttons.busy(binding.btnJoin, false);
+            if (error != null) {
+                String message = Background.messageOf(error);
+                binding.tilShopCode.setError(message);
+                if (qrStatus != null) qrStatus.setText(message);
+                return;
+            }
+            showJoinResult(result, qrStatus);
+        });
+    }
+
+    private void showJoinResult(JoinShopService.Result result, @Nullable TextView qrStatus) {
         if (result != JoinShopService.Result.JOINED) {
             boolean shopUnknown = result == JoinShopService.Result.SHOP_NOT_FOUND;
             String error = getString(shopUnknown ? R.string.join_shop_unknown

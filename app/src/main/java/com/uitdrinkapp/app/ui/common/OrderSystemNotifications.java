@@ -1,5 +1,8 @@
 package com.uitdrinkapp.app.ui.common;
 
+import com.uitdrinkapp.app.data.model.Notification;
+import com.uitdrinkapp.app.data.repository.RepositoryProvider;
+
 import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationChannel;
@@ -71,16 +74,19 @@ public final class OrderSystemNotifications {
     }
 
     public static void orderCreated(Context context, String orderId) {
+        if (RepositoryProvider.get(context).onSupabase()) return; // the other device shows it: arrived()
         publish(context, SELLER_CHANNEL, orderId, "created", R.string.task03_notif_seller_title,
                 R.string.task03_notif_order_created);
     }
 
     public static void buyerCancelled(Context context, String orderId) {
+        if (RepositoryProvider.get(context).onSupabase()) return; // the other device shows it: arrived()
         publish(context, SELLER_CHANNEL, orderId, "buyer_cancelled", R.string.task03_notif_seller_title,
                 R.string.task03_notif_buyer_cancelled);
     }
 
     public static void sellerStatusChanged(Context context, String orderId, OrderStatus status) {
+        if (RepositoryProvider.get(context).onSupabase()) return; // the other device shows it: arrived()
         if (status == null) return;
         final int body;
         switch (status) {
@@ -96,8 +102,20 @@ public final class OrderSystemNotifications {
                 R.string.task03_notif_buyer_title, body);
     }
 
+    /** A notice from the server that reached this device while the app is open (Supabase only). */
+    public static void arrived(Context context, Notification notice) {
+        String channel = notice.recipientType == Notification.RecipientType.SELLER ? SELLER_CHANNEL : BUYER_CHANNEL;
+        publish(context, channel, notice.notificationId, "server", notice.title, notice.body);
+    }
+
     private static void publish(Context context, String channel, String orderId, String event,
                                 int titleId, int bodyId) {
+        Context app = context.getApplicationContext();
+        publish(context, channel, orderId, event, app.getString(titleId), app.getString(bodyId, orderId));
+    }
+
+    private static void publish(Context context, String channel, String orderId, String event,
+                                String title, String body) {
         if (orderId == null || orderId.trim().isEmpty()) return;
         // Notification failures must not turn a successful order into an apparent failure.
         try {
@@ -108,10 +126,9 @@ public final class OrderSystemNotifications {
             NotificationManager manager = app.getSystemService(NotificationManager.class);
             if (manager == null || !manager.areNotificationsEnabled()) return;
             ensureChannels(app);
-            String body = app.getString(bodyId, orderId);
             NotificationCompat.Builder builder = new NotificationCompat.Builder(app, channel)
                     .setSmallIcon(R.drawable.ic_cup)
-                    .setContentTitle(app.getString(titleId))
+                    .setContentTitle(title)
                     .setContentText(body)
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                     .setCategory(NotificationCompat.CATEGORY_STATUS)

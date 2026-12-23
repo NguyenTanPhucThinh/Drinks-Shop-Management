@@ -35,6 +35,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <include layout="@layout/view_skeleton_list" android:id="@+id/skeleton_seller_detail" />
         <TextView
             android:id="@+id/tv_seller_detail_not_found"
             android:layout_width="match_parent"

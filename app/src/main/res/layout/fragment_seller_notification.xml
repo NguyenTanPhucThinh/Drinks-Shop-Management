@@ -109,6 +109,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false" />
 
+        <include layout="@layout/view_skeleton_list" android:id="@+id/skeleton_seller_notifications" />
         <TextView
             android:id="@+id/tv_seller_notifications_empty"
             android:layout_width="match_parent"

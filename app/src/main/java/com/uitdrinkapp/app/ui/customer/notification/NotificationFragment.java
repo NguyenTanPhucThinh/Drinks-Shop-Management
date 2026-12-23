@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.customer.notification;
 
+import com.uitdrinkapp.app.ui.common.Skeleton;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -51,6 +52,9 @@ public class NotificationFragment extends Fragment {
             load();
         });
         load();
+        // New notices from another device show at once.
+        RepositoryProvider.get(requireContext()).notifications().changes()
+                .observe(getViewLifecycleOwner(), changed -> load());
     }
 
     private String currentUserId() {
@@ -81,7 +85,9 @@ public class NotificationFragment extends Fragment {
             load();
             open(byId.get(row.id));
         }));
-        binding.tvNotifEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean loading = !repos.notifications().isLoaded();
+        Skeleton.show(binding.skeletonNotif.getRoot(), loading);
+        binding.tvNotifEmpty.setVisibility(rows.isEmpty() && !loading ? View.VISIBLE : View.GONE);
     }
 
     private void open(Notification notification) {

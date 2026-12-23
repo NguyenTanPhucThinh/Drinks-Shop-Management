@@ -79,7 +79,6 @@ public final class SharedOrderRepositoryTest {
         Order order = buyer.placeOrder("");
         OrderRepository seller = buyer;
         assertNotNull(seller.getShopOrder(order.shopId, order.orderId));
-        assertFalse(order.isDemo);
         assertEquals(PaymentMethod.UNSPECIFIED, order.paymentMethod);
         assertTrue(seller.updateStatus(order.shopId, order.orderId, OrderStatus.PREPARING));
         assertFalse(buyer.cancelOrder(order.orderId));
@@ -135,7 +134,7 @@ public final class SharedOrderRepositoryTest {
 
     @Test public void orderSavedBeforePaymentStatusStillFinishes() throws Exception {
         JSONObject old = new Order("OLDPAY", 1L, "07", Collections.emptyList(), 0L, 0L, "",
-                OrderStatus.PREPARING, "An", PaymentMethod.EWALLET, false).toJson();
+                OrderStatus.PREPARING, "An", PaymentMethod.EWALLET).toJson();
         old.remove("paymentStatus");
         context.getSharedPreferences(testPrefs, Context.MODE_PRIVATE).edit()
                 .putString("orders", new JSONArray().put(old).toString()).commit();
@@ -148,7 +147,7 @@ public final class SharedOrderRepositoryTest {
         Order order = new Order("COPY", 1L, "07", Collections.emptyList(), 0L, 0L, "", OrderStatus.PENDING);
         order.paymentStatus = PaymentStatus.PAID;
         for (Order copy : Arrays.asList(order.withCustomerName("B"), order.withCustomerId("b"),
-                order.withShopId("xyz"), order.withCreatedAt(2L), order.withDemo(true)))
+                order.withShopId("xyz"), order.withCreatedAt(2L)))
             assertEquals(PaymentStatus.PAID, copy.paymentStatus);
     }
 
@@ -174,17 +173,26 @@ public final class SharedOrderRepositoryTest {
         Order order = new Order("LEGACY", System.currentTimeMillis(), "07",
                 Collections.emptyList(), 0L, 0L, "", OrderStatus.COMPLETED);
         JSONObject object = order.toJson();
-        object.remove("customerName"); object.remove("paymentMethod"); object.remove("isDemo");
+        object.remove("customerName"); object.remove("paymentMethod");
         object.remove("paymentStatus");
         JSONArray saved = new JSONArray(); saved.put(object);
         context.getSharedPreferences(testPrefs, Context.MODE_PRIVATE).edit()
                 .putString("orders", saved.toString()).commit();
         Order restored = buyer.getOrder("LEGACY");
         assertNotNull(restored);
-        assertFalse(restored.isDemo);
         assertEquals(PaymentMethod.UNSPECIFIED, restored.paymentMethod);
         assertEquals(PaymentStatus.UNKNOWN, restored.paymentStatus);
         assertFalse(buyer.hasReview(null));
+    }
+
+    @Test public void oldMockOrdersAreDroppedButRealDemoFlaggedOrdersStay() throws Exception {
+        JSONObject mock = new Order("TS1021", 1L, "", Collections.emptyList(), 0L, 0L, "", OrderStatus.COMPLETED).toJson();
+        JSONObject real = new Order("REAL1", 1L, "07", Collections.emptyList(), 0L, 0L, "", OrderStatus.COMPLETED).toJson();
+        mock.put("isDemo", true); real.put("isDemo", true);
+        context.getSharedPreferences(testPrefs, Context.MODE_PRIVATE).edit()
+                .putString("orders", new JSONArray().put(mock).put(real).toString()).commit();
+        assertNull(buyer.getOrder("TS1021"));
+        assertNotNull(buyer.getOrder("REAL1"));
     }
 
     @Test public void signedOutUserCannotPlaceAnOrder() {

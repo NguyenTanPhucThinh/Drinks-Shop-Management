@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.seller.statistic;
 
+import com.uitdrinkapp.app.ui.common.Skeleton;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -42,6 +43,8 @@ public final class StatisticFragment extends Fragment {
         binding.btnStatAllRated.setOnClickListener(v -> showAll(binding.llStatRated));
         binding.btnStatAllCustomers.setOnClickListener(v -> showAll(binding.llStatCustomers));
         renderPeriod(selectedPeriod);
+        RepositoryProvider.get(requireContext()).orders().changes()
+                .observe(getViewLifecycleOwner(), changed -> renderPeriod(selectedPeriod));
     }
 
     private void renderPeriod(int period) {
@@ -52,6 +55,17 @@ public final class StatisticFragment extends Fragment {
             chips[i].setSelected(selected);
             chips[i].setTextColor(ContextCompat.getColor(requireContext(), selected
                     ? android.R.color.white : R.color.seller_text_primary));
+        }
+        boolean loading = !RepositoryProvider.get(requireContext()).orders().isLoaded();
+        Skeleton.show(binding.skeletonStatistic.getRoot(), loading);
+        if (loading) { // zeros and "no data" rows would read as a shop with no sales
+            binding.tvStatRevenue.setText("–");
+            binding.tvStatChange.setText("");
+            binding.llStatChart.removeAllViews();
+            binding.llStatSelling.removeAllViews();
+            binding.llStatRated.removeAllViews();
+            binding.llStatCustomers.removeAllViews();
+            return;
         }
         SellerReportService.Report report = reportService.getReport(period);
         int revenueTitle = period == 0 ? R.string.seller_stat_revenue_week

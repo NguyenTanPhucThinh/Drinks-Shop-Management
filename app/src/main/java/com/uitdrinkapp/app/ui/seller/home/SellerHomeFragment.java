@@ -1,5 +1,7 @@
 package com.uitdrinkapp.app.ui.seller.home;
 
+import com.uitdrinkapp.app.ui.common.Skeleton;
+import com.uitdrinkapp.app.ui.common.ProfilePictures;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -67,6 +69,9 @@ public final class SellerHomeFragment extends Fragment {
         });
 
         refreshData();
+        // Redraws when orders change, also on another device.
+        orders.changes().observe(getViewLifecycleOwner(), changed -> refreshData());
+        repositories.notifications().changes().observe(getViewLifecycleOwner(), changed -> refreshData());
     }
 
     @Override
@@ -80,6 +85,7 @@ public final class SellerHomeFragment extends Fragment {
         Shop shop = repositories.shops().findById(repositories.sellerShopId());
         if (shop != null) {
             binding.tvSellerHomeShopName.setText(shop.getName());
+            ProfilePictures.show(binding.ivSellerHomeLogo, shop.getLogoUrl());
         }
 
         // Bell badge
@@ -96,6 +102,13 @@ public final class SellerHomeFragment extends Fragment {
         binding.tvStatPreparing.setText(String.valueOf(stats.preparingCount));
         binding.tvStatCompleted.setText(String.valueOf(stats.completedCount));
         binding.tvStatRevenue.setText(String.format(Locale.getDefault(), "%,dđ", stats.todayRevenue));
+        boolean loading = !orders.isLoaded();
+        if (loading) { // zeros would read as "no orders today"
+            binding.tvStatNewOrders.setText("–");
+            binding.tvStatPreparing.setText("–");
+            binding.tvStatCompleted.setText("–");
+            binding.tvStatRevenue.setText("–");
+        }
 
         // Recent Orders
         List<Order> recent = new ArrayList<>(shopOrders);
@@ -103,7 +116,8 @@ public final class SellerHomeFragment extends Fragment {
                 .reversed().thenComparing(order -> order.orderId));
         if (recent.size() > 5) recent = new ArrayList<>(recent.subList(0, 5));
         adapter.submit(recent);
-        binding.tvSellerHomeOrdersEmpty.setVisibility(recent.isEmpty() ? View.VISIBLE : View.GONE);
+        Skeleton.show(binding.skeletonSellerHome.getRoot(), loading);
+        binding.tvSellerHomeOrdersEmpty.setVisibility(recent.isEmpty() && !loading ? View.VISIBLE : View.GONE);
         binding.rvSellerHomeOrders.setVisibility(recent.isEmpty() ? View.GONE : View.VISIBLE);
     }
 

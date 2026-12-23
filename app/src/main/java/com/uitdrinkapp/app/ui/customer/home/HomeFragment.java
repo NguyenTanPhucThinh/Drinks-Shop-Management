@@ -1,6 +1,8 @@
 package com.uitdrinkapp.app.ui.customer.home;
 
 
+import com.uitdrinkapp.app.data.model.Shop;
+import com.uitdrinkapp.app.ui.common.ProfilePictures;
 import android.os.Bundle;
 import com.uitdrinkapp.app.data.model.Notification;
 import com.uitdrinkapp.app.data.model.User;
@@ -88,6 +90,8 @@ public final class HomeFragment extends Fragment {
                 ((MainActivity) requireActivity()).showMessage(message);
             }
         });
+        // The bell dot follows notices from another device.
+        repositories.notifications().changes().observe(getViewLifecycleOwner(), changed -> refreshNotificationBadge());
     }
     /** Trang chủ chỉ hiện vài món; "Xem tất cả" mở màn Menu với đầy đủ sản phẩm. */
     private void refreshProductGrids() {
@@ -97,11 +101,7 @@ public final class HomeFragment extends Fragment {
         List<Product> all = repositories.products().getProducts(session.getShopId());
         List<Product> featured = new ArrayList<>();
         List<Product> recommended = new ArrayList<>();
-        List<String> featuredIds = repositories.home().getFeaturedProductIds();
-        for (String id : featuredIds)
-            for (Product p : all) if (p.getId().equals(id)) featured.add(p);
-        // Only the first shop has hand-picked drinks; any other shows its first ones.
-        if (featured.isEmpty()) featured.addAll(limit(all));
+        featured.addAll(limit(all));
         for (Product p : all) if (!featured.contains(p)) recommended.add(p);
         if (recommended.isEmpty()) recommended.addAll(all);
         binding.rvFeatured.setAdapter(new ProductAdapter(limit(featured), this::openProduct));
@@ -165,13 +165,16 @@ public final class HomeFragment extends Fragment {
         binding.tvGreeting.setText(hour < 12 ? R.string.home_greeting_morning : hour < 18 ? R.string.home_greeting_afternoon : R.string.home_greeting_evening);
         User user = repositories.auth().getCurrentUser();
         binding.tvUserName.setText(user == null ? "" : user.fullName);
+        ProfilePictures.show(binding.ivHomeAvatar, user == null ? "" : user.avatarUrl);
         ShopSession session = repositories.sessions().getSession();
         // Until a table is joined there is no shop, so nothing of any shop is shown.
         binding.scanInvite.getRoot().setVisibility(session == null ? View.VISIBLE : View.GONE);
         binding.cardShopInfo.setVisibility(session == null ? View.GONE : View.VISIBLE);
         binding.llHomeShopContent.setVisibility(session == null ? View.GONE : View.VISIBLE);
         if (session == null) return;
-        binding.tvShopName.setText(repositories.shops().findById(session.getShopId()).getName());
+        Shop shop = repositories.shops().findById(session.getShopId());
+        binding.tvShopName.setText(shop.getName());
+        ProfilePictures.show(binding.ivHomeShopLogo, shop.getLogoUrl());
         if (session.getTableNumber().isEmpty()) binding.tvShopStatus.setText(R.string.home_joined);
         else binding.tvShopStatus.setText(getString(R.string.home_joined_table, session.getTableNumber()));
     }

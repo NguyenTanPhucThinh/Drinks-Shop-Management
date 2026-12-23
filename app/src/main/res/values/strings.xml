@@ -39,8 +39,11 @@
     <string name="join_shop_hint">VD: TS-0123</string>
     <string name="join_shop_unknown">Không tìm thấy quán có mã này</string>
     <string name="join_table_unknown">Quán không có bàn này. Kiểm tra lại mã bàn.</string>
+    <string name="profile_picture_saved">Đã lưu ảnh</string>
+    <string name="profile_picture_failed">Không lưu được ảnh, vui lòng thử lại</string>
+    <string name="profile_picture_unreadable">Không đọc được ảnh đã chọn, hãy chọn ảnh khác</string>
     <string name="table_session_ended_title">Lượt ngồi đã kết thúc</string>
-    <string name="table_session_ended_message">Quán đã dọn bàn của bạn. Hãy quét lại mã QR tại bàn để đặt món tiếp.</string>
+    <string name="table_session_ended_message">Quán đã dọn bàn, hoặc bàn đã 2 tiếng không gọi món. Hãy quét lại mã QR tại bàn để đặt món tiếp.</string>
     <string name="join_table_paused">Bàn này đang tạm ngưng. Vui lòng chọn bàn khác.</string>
     <string name="join_qr_needs_table">Đã nhận mã quán. Nhập mã bàn để tiếp tục.</string>
     <string name="join_table_label">Mã bàn</string>
@@ -158,4 +161,6 @@
     <string name="menu_search_hint">Tìm đồ uống yêu thích</string>
     <string name="menu_filter_all">Tất cả</string>
     <string name="menu_empty">Không tìm thấy đồ uống phù hợp</string>
+    <string name="loading">Đang tải…</string>
+    <string name="processing">Đang xử lý…</string>
 </resources>

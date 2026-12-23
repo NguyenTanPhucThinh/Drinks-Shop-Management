@@ -15,6 +15,7 @@ public final class AppImageStorage {
     public static final String FOLDER_BANNERS = "banners";
     public static final String FOLDER_PAYMENT_QR = "payment_qr";
     public static final String FOLDER_REVIEWS = "reviews";
+    public static final String FOLDER_PROFILE = "profile";
     private static final int BUFFER_SIZE = 8192;
 
     private AppImageStorage() { }

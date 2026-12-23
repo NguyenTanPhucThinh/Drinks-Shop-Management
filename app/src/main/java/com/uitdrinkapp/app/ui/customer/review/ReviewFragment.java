@@ -1,5 +1,6 @@
 package com.uitdrinkapp.app.ui.customer.review;
 
+import com.uitdrinkapp.app.ui.common.Buttons;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -17,6 +18,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.chip.Chip;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.local.AppImageStorage;
+import com.uitdrinkapp.app.utils.Background;
 import com.uitdrinkapp.app.ui.common.ReviewPhotos;
 import com.uitdrinkapp.app.databinding.FragmentThienReviewBinding;
 import com.uitdrinkapp.app.ui.customer.order.BuyerNavBars;
@@ -115,7 +117,7 @@ public final class ReviewFragment extends Fragment {
         binding.btnThienReviewImage.setVisibility(View.GONE);
         ReviewPhotos.show(binding.hsvThienReviewImages, binding.llThienReviewImages, review.imageUris, null);
         binding.btnThienSendReview.setText(R.string.thien_review_already_sent);
-        binding.btnThienSendReview.setEnabled(false);
+        Buttons.busy(binding.btnThienSendReview, true);
     }
     private void addPhotos(List<Uri> picked) {
         if (picked == null || getContext() == null) return;
@@ -158,15 +160,31 @@ public final class ReviewFragment extends Fragment {
         }
         String note = binding.etThienReviewNote.getText() == null ? "" :
                 binding.etThienReviewNote.getText().toString().trim();
-        try {
-            User buyer = RepositoryProvider.get(requireContext()).auth().getCurrentUser();
-            repo.submitReview(new Review(orderId, buyer == null ? "" : buyer.fullName, stars, tags, note, photos));
+        User buyer = RepositoryProvider.get(requireContext()).auth().getCurrentUser();
+        Review review = new Review(orderId, buyer == null ? "" : buyer.fullName, stars, tags, note,
+                new ArrayList<>(photos));
+        binding.btnThienSendReview.setEnabled(false); // photos upload first, so this can take a while
+        Background.run(() -> { repo.submitReview(review); return null; }, (ignored, error) -> {
+            if (binding == null) return;
+            Buttons.busy(binding.btnThienSendReview, false);
+            if (error instanceof IllegalStateException || error instanceof IllegalArgumentException) {
+                // On device data the reason is always the same; the server says what was wrong.
+                String reason = error.getMessage();
+                if (reason == null || reason.isEmpty()) {
+                    Toast.makeText(requireContext(), R.string.thien_review_unavailable, Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(requireContext(), reason, Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
+            if (error != null) {
+                Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                return;
+            }
             submitted = true;
             Toast.makeText(requireContext(), R.string.thien_review_saved, Toast.LENGTH_SHORT).show();
             NavHostFragment.findNavController(this).navigate(R.id.action_thien_review_to_history);
-        } catch (IllegalStateException | IllegalArgumentException e) {
-            Toast.makeText(requireContext(), R.string.thien_review_unavailable, Toast.LENGTH_SHORT).show();
-        }
+        });
     }
     @Override public void onDestroyView() { super.onDestroyView(); binding = null; }
     @Override public void onDestroy() {

@@ -1,5 +1,9 @@
 package com.uitdrinkapp.app.ui.customer.order;
 
+import com.uitdrinkapp.app.ui.common.Skeleton;
+import com.uitdrinkapp.app.ui.common.Buttons;
+import com.uitdrinkapp.app.utils.Background;
+
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -45,19 +49,27 @@ public final class OrderTrackingFragment extends Fragment {
                 .setMessage(cancelMessage())
                 .setNegativeButton(R.string.thien_close, null)
                 .setPositiveButton(R.string.thien_cancel_order, (dialog, which) -> {
-                    if (!repo.cancelOrder(orderId)) {
-                        Toast.makeText(requireContext(), R.string.thien_cannot_cancel, Toast.LENGTH_SHORT).show();
-                    } else {
-                        OrderSystemNotifications.buyerCancelled(requireContext(), orderId);
-                    }
-                    render();
+                    Buttons.busy(binding.btnThienCancelOrder, true);
+                    Background.run(() -> repo.cancelOrder(orderId), (cancelled, error) -> {
+                        if (binding == null) return;
+                        Buttons.busy(binding.btnThienCancelOrder, false);
+                        if (error != null) {
+                            Toast.makeText(requireContext(), Background.messageOf(error), Toast.LENGTH_SHORT).show();
+                        } else if (!cancelled) {
+                            Toast.makeText(requireContext(), R.string.thien_cannot_cancel, Toast.LENGTH_SHORT).show();
+                        } else {
+                            OrderSystemNotifications.buyerCancelled(requireContext(), orderId);
+                        }
+                        render();
+                    });
                 }).create()));
         binding.btnThienTrackingDetail.setOnClickListener(v -> openOrderDetails());
         binding.btnThienTrackingReview.setOnClickListener(v -> {
             Bundle args = new Bundle(); args.putString("order_id", orderId);
             NavHostFragment.findNavController(this).navigate(R.id.action_thien_tracking_to_review, args);
         });
-        render();
+        // Redraws when the shop moves the order on, from another device.
+        repo.changes().observe(getViewLifecycleOwner(), changed -> render());
     }
     @Override public void onResume() {
         super.onResume(); BuyerNavBars.setVisible(requireActivity(), false);
@@ -67,7 +79,9 @@ public final class OrderTrackingFragment extends Fragment {
         Order order = orderId == null ? null : repo.getMyOrder(orderId);
         boolean found = order != null;
         binding.thienTrackingContent.setVisibility(found ? View.VISIBLE : View.GONE);
-        binding.tvThienTrackingNotFound.setVisibility(found ? View.GONE : View.VISIBLE);
+        boolean loading = !found && !repo.isLoaded();
+        Skeleton.show(binding.skeletonTracking.getRoot(), loading);
+        binding.tvThienTrackingNotFound.setVisibility(found || loading ? View.GONE : View.VISIBLE);
         if (!found) return;
         binding.tvThienTrackingId.setText(getString(R.string.thien_order_label, order.orderId));
         binding.tvThienTrackingTime.setText(OrderUiFormat.date(order.createdAt));
@@ -94,6 +108,16 @@ public final class OrderTrackingFragment extends Fragment {
                 ? "✓  Đã pha chế xong" : (waiting || cancelled ? "○  Đang pha chế" : "●  Đang pha chế"));
         binding.tvThienStepDone.setText(finished ? "✓  Hoàn thành" : "○  Hoàn thành");
         binding.tvThienStepDone.setTextColor(requireContext().getColor(finished?R.color.primary:R.color.text_secondary));
+        // Only steps the order has reached are lit; the layout's colours are for the preparing state.
+        boolean preparing = !waiting && !cancelled;
+        binding.tvThienStepReceived.setTextColor(requireContext().getColor(
+                cancelled ? R.color.thien_status_cancel_text : R.color.primary));
+        binding.tvThienStepReceivedNote.setText(cancelled ? "     Đơn hàng đã bị hủy"
+                : waiting ? "     Chờ quán xác nhận đơn hàng" : getString(R.string.thien_figma_043));
+        binding.tvThienStepLine1.setTextColor(requireContext().getColor(preparing ? R.color.primary : R.color.thien_muted));
+        binding.tvThienStepPreparing.setTextColor(requireContext().getColor(
+                preparing ? R.color.primary : R.color.text_secondary));
+        binding.tvThienStepLine2.setTextColor(requireContext().getColor(finished ? R.color.primary : R.color.thien_muted));
         binding.thienTrackingItems.removeAllViews();
         for (OrderItem item : order.items) {
             TextView label = new TextView(requireContext());
