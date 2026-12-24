@@ -449,6 +449,12 @@
     }
   },
 
+  // retry-pushes do Supabase Cron gọi bằng secret key (header apikey), không có JWT người dùng;
+  // hàm tự kiểm khoá bằng withSupabase({ auth: 'secret' }).
+  "functions": {
+    "retry-pushes": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.
