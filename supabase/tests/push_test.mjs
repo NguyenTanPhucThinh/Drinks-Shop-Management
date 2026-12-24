@@ -77,5 +77,36 @@ const placed = await fn('place-order', buyer.tok, { lines: [{ productId: prod, s
   voucherCode: '', paymentMethod: 'CASH', provider: null, fulfillmentMethod: 'AT_COUNTER', note: '', shownTotal: null })
 check('gửi FCM lỗi (khoá giả) vẫn đặt được đơn', placed.status === 200 && sql(`select count(*) from public."Order" where "orderId"='${placed.json?.orderId}'`) === '1', JSON.stringify(placed))
 check('thông báo vẫn được lưu', sql(`select count(*) from public."Notification" where "referenceId"='${placed.json?.orderId}'`) === '1')
+
+// Hàng đợi gửi lại (migration 20261225000000, retry-pushes). Khoá FCM giả nên gửi luôn lỗi.
+check('có hàng đợi push', sql("select count(*) from pgmq.list_queues() where queue_name='push'") === '1')
+check('có lịch Cron retry-pushes', sql("select count(*) from cron.job where jobname='retry-pushes'") === '1')
+const note = sql(`select "notificationId" from public."Notification" where "referenceId"='${placed.json?.orderId}'`)
+const inQueue = (id) => sql(`select count(*) from pgmq.q_push where message->>'notificationId'='${id}'`)
+const archived = (id) => sql(`select count(*) from pgmq.a_push where message->>'notificationId'='${id}'`)
+check('gửi ngay lỗi: tin còn trong hàng đợi', inQueue(note) === '1')
+const retry = async (headers) => {
+  const res = await fetch(URL_ + '/functions/v1/retry-pushes', { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: '{}' })
+  const t = await res.text(); let j = null; try { j = JSON.parse(t) } catch { j = t.slice(0, 80) }
+  return { status: res.status, json: j }
+}
+check('retry-pushes từ chối publishable key', (await retry({ apikey: KEY })).status === 401)
+check('retry-pushes từ chối JWT người dùng', (await retry({ apikey: KEY, Authorization: `Bearer ${buyer.tok}` })).status === 401)
+const show = (id) => sql(`select pgmq.set_vt('push', msg_id, 0) from pgmq.q_push where message->>'notificationId'='${id}'`)
+show(note)
+r = await retry({ apikey: env.SECRET_KEY })
+check('gửi lại lỗi: tin vẫn còn, đã đọc 1 lần', r.status === 200 && inQueue(note) === '1'
+  && sql(`select read_ct from pgmq.q_push where message->>'notificationId'='${note}'`) === '1', JSON.stringify(r))
+for (let i = 2; i <= 5; i++) { show(note); await retry({ apikey: env.SECRET_KEY }) }
+check('lỗi đủ 5 lần: tin chuyển sang archive', inQueue(note) === '0' && archived(note) === '1')
+const noToken = sql(`with x as (insert into public."Notification" ("notificationId","recipientId","recipientType",category,type,title,body,"createdAt","referenceType","referenceId")
+  select 'retry-' || gen_random_uuid(), '${buyer.id}', 'BUYER', category, type, title, body, "createdAt", "referenceType", "referenceId"
+  from public."Notification" where "notificationId"='${note}' returning "notificationId") select "notificationId" from x`)
+sql(`select pgmq.send('push', jsonb_build_object('notificationId', '${noToken}'))`)
+const gone = 'missing-' + randomUUID()
+sql(`select pgmq.send('push', jsonb_build_object('notificationId', '${gone}'))`)
+r = await retry({ apikey: env.SECRET_KEY })
+check('người nhận không có mã máy: tin bị xoá', inQueue(noToken) === '0' && archived(noToken) === '0', JSON.stringify(r))
+check('thông báo đã bị xoá: tin bị bỏ', inQueue(gone) === '0' && archived(gone) === '0', JSON.stringify(r))
 console.log(failed ? `${failed} FAIL` : 'ALL OK')
 process.exit(failed ? 1 : 0)
