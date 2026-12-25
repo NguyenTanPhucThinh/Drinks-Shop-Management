@@ -11,7 +11,7 @@
             android:focusable="true" android:contentDescription="@string/thien_editor_back"/>
         <TextView android:id="@+id/tv_thien_editor_title" android:layout_width="0dp"
             android:layout_weight="1" android:layout_height="wrap_content"
-            android:text="@string/thien_editor_title_new" android:textSize="20sp"
+            android:text="@string/thien_editor_title_new" android:textSize="@dimen/text_20"
             android:textStyle="bold" android:textColor="@color/thien_editor_text"/>
     </LinearLayout>
     <androidx.core.widget.NestedScrollView android:id="@+id/sv_thien_editor_fields" android:layout_width="match_parent"

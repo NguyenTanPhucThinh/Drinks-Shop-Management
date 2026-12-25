@@ -27,11 +27,11 @@
     <dimen name="khang_qr_dialog_size">240dp</dimen>
     <dimen name="khang_qr_frame_padding">12dp</dimen>
     <dimen name="khang_stroke_width">1dp</dimen>
-    <dimen name="khang_title_text">18sp</dimen>
-    <dimen name="khang_section_text">15sp</dimen>
-    <dimen name="khang_body_text">14sp</dimen>
-    <dimen name="khang_small_text">12sp</dimen>
-    <dimen name="khang_button_text">14sp</dimen>
+    <dimen name="khang_title_text">@dimen/text_20</dimen>
+    <dimen name="khang_section_text">@dimen/text_16</dimen>
+    <dimen name="khang_body_text">@dimen/text_14</dimen>
+    <dimen name="khang_small_text">@dimen/text_12</dimen>
+    <dimen name="khang_button_text">@dimen/text_14</dimen>
     <dimen name="khang_feature_card_height">60dp</dimen>
     <dimen name="khang_feature_card_gap">10dp</dimen>
     <dimen name="khang_bottom_scroll_space">24dp</dimen>

@@ -58,7 +58,7 @@
                 android:gravity="center"
                 android:text="@string/vy_role_buyer"
                 android:textColor="@color/white"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_14"
                 android:textStyle="bold" />
 
             <TextView
@@ -70,7 +70,7 @@
                 android:gravity="center"
                 android:text="@string/vy_role_seller"
                 android:textColor="@color/text_secondary"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_14"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -184,7 +184,7 @@
             android:gravity="center"
             android:text="@string/vy_or_register_with"
             android:textAppearance="@style/TextAppearance.Drink.Muted"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
 
         <!-- Social Circular Buttons -->
         <LinearLayout

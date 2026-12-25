@@ -14,7 +14,8 @@
     <dimen name="radius_20">20dp</dimen> <!-- Header giỏ hàng, card lớn -->
     <dimen name="radius_pill">50dp</dimen> <!-- Chip, nút dạng pill -->
 
-    <!-- Cỡ chữ -->
+    <!-- Cỡ chữ: thang chung của cả app. Chữ thường không đặt cỡ tay mà dùng 5 cỡ này;
+         dimen cỡ chữ của từng màn (home_*, khang_*, thien_*, voucher_*) trỏ về đây. -->
     <dimen name="text_12">12sp</dimen> <!-- Nhãn size, chữ phụ -->
     <dimen name="text_14">14sp</dimen> <!-- Breadcrumb, mô tả -->
     <dimen name="text_16">16sp</dimen> <!-- Tên món, giá, nút -->
@@ -26,11 +27,11 @@
     <dimen name="icon_24">24dp</dimen> <!-- Kích thước icon -->
     <dimen name="card_elevation">0dp</dimen> <!-- Card phẳng, tách bằng divider -->
     <dimen name="divider_height">1dp</dimen> <!-- Độ dày đường kẻ -->
-    <dimen name="home_header_text">18sp</dimen>
-    <dimen name="home_section_text">15sp</dimen>
-    <dimen name="home_body_text">13sp</dimen>
-    <dimen name="home_small_text">11sp</dimen>
-    <dimen name="home_nav_text">10sp</dimen>
+    <dimen name="home_header_text">@dimen/text_20</dimen>
+    <dimen name="home_section_text">@dimen/text_16</dimen>
+    <dimen name="home_body_text">@dimen/text_14</dimen>
+    <dimen name="home_small_text">@dimen/text_12</dimen>
+    <dimen name="home_nav_text">@dimen/text_12</dimen>
     <dimen name="home_card_gap">6dp</dimen>
     <dimen name="home_card_padding">10dp</dimen>
     <dimen name="home_product_image_height">104dp</dimen>
@@ -60,7 +61,7 @@
     <dimen name="seller_nav_height">64dp</dimen>
     <dimen name="seller_nav_icon">22dp</dimen>
     <dimen name="seller_nav_icon_container">24dp</dimen>
-    <dimen name="seller_nav_text">10sp</dimen>
+    <dimen name="seller_nav_text">@dimen/text_12</dimen>
     <dimen name="seller_nav_badge">10dp</dimen>
     <dimen name="seller_nav_badge_border">1dp</dimen>
 </resources>

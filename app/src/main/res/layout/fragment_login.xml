@@ -48,7 +48,7 @@
             android:layout_marginTop="4dp"
             android:text="@string/vy_seller_subtitle"
             android:textAppearance="@style/TextAppearance.Drink.Muted"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_14"
             android:visibility="gone" />
 
         <!-- Role Selector Switch (Buyer / Seller) -->
@@ -70,7 +70,7 @@
                 android:gravity="center"
                 android:text="@string/vy_role_buyer"
                 android:textColor="@color/white"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_14" />
 
             <TextView
                 android:id="@+id/btn_role_seller"
@@ -82,7 +82,7 @@
                 android:gravity="center"
                 android:text="@string/vy_role_seller"
                 android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_14" />
         </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -130,7 +130,7 @@
             android:textAppearance="@style/TextAppearance.Drink.Body"
             android:textColor="@color/home_green"
             android:textStyle="bold"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_login"
@@ -148,7 +148,7 @@
             android:gravity="center"
             android:text="@string/vy_or_login_with"
             android:textAppearance="@style/TextAppearance.Drink.Muted"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
 
         <LinearLayout
             android:layout_width="wrap_content"

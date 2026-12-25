@@ -59,7 +59,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/home_ink"
-                    android:textSize="20sp"
+                    android:textSize="@dimen/text_20"
                     android:textStyle="bold" />
 
                 <TextView
@@ -94,7 +94,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/shop_info_hours_title"
                     android:textColor="@color/home_ink"
-                    android:textSize="15sp"
+                    android:textSize="@dimen/text_16"
                     android:textStyle="bold" />
 
                 <LinearLayout
@@ -145,7 +145,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/shop_info_contact_title"
                     android:textColor="@color/home_ink"
-                    android:textSize="15sp"
+                    android:textSize="@dimen/text_16"
                     android:textStyle="bold" />
 
                 <TextView
@@ -154,7 +154,7 @@
                     android:layout_marginTop="@dimen/spacing_12"
                     android:text="@string/shop_info_address"
                     android:textAppearance="@style/TextAppearance.Drink.Muted"
-                    android:textSize="12sp" />
+                    android:textSize="@dimen/text_12" />
 
                 <TextView
                     android:id="@+id/tv_shop_info_address"
@@ -162,7 +162,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_4"
                     android:textColor="@color/home_ink"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_14" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -170,7 +170,7 @@
                     android:layout_marginTop="@dimen/spacing_12"
                     android:text="@string/shop_info_phone"
                     android:textAppearance="@style/TextAppearance.Drink.Muted"
-                    android:textSize="12sp" />
+                    android:textSize="@dimen/text_12" />
 
                 <TextView
                     android:id="@+id/tv_shop_info_phone"
@@ -178,7 +178,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_4"
                     android:textColor="@color/home_green"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_14"
                     android:textStyle="bold" />
 
                 <TextView
@@ -187,7 +187,7 @@
                     android:layout_marginTop="@dimen/spacing_12"
                     android:text="@string/shop_info_email"
                     android:textAppearance="@style/TextAppearance.Drink.Muted"
-                    android:textSize="12sp" />
+                    android:textSize="@dimen/text_12" />
 
                 <TextView
                     android:id="@+id/tv_shop_info_email"
@@ -195,7 +195,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_4"
                     android:textColor="@color/home_green"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_14" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

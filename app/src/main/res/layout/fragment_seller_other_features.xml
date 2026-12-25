@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:text="@string/seller_title_other_features"
             android:textColor="@color/seller_text_primary"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_20"
             android:textStyle="bold" />
     </LinearLayout>
 
