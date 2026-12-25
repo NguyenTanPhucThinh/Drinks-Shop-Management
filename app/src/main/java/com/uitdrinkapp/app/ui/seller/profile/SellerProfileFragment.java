@@ -20,6 +20,7 @@ import androidx.fragment.app.Fragment;
 import com.uitdrinkapp.app.MainActivity;
 import com.uitdrinkapp.app.R;
 import com.uitdrinkapp.app.data.model.Shop;
+import com.uitdrinkapp.app.data.model.User;
 import com.uitdrinkapp.app.data.repository.AuthRepository;
 import com.uitdrinkapp.app.data.repository.RepositoryProvider;
 import com.uitdrinkapp.app.data.repository.ShopRepository;
@@ -63,6 +64,8 @@ public final class SellerProfileFragment extends Fragment {
 
         shopId = repo.sellerShopId();
         Shop shop = shopRepo.findById(shopId);
+        User me = auth.getCurrentUser();
+        if (me != null) binding.etSellerLoginEmail.setText(me.email);
 
         if (shop != null) {
             binding.etSellerShopName.setText(shop.getName());
