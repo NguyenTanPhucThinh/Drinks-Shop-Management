@@ -14,7 +14,7 @@
             android:textAppearance="@style/TextAppearance.Drink.Body"/>
         <TextView android:id="@+id/tv_notif_body" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_4"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_12"
             android:textAppearance="@style/TextAppearance.Drink.Muted"/>
     </LinearLayout>
     <View android:id="@+id/v_notif_unread"

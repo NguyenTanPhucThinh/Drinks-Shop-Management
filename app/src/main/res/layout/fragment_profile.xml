@@ -19,7 +19,7 @@
             android:text="@string/vy_profile_title"
             android:textAppearance="@style/TextAppearance.Drink.Section"
             android:textColor="@color/home_ink"
-            android:textSize="22sp" />
+            android:textSize="@dimen/text_20" />
 
         <!-- Avatar Section -->
         <LinearLayout
@@ -57,7 +57,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:textColor="@color/home_ink"
-                android:textSize="18sp"
+                android:textSize="@dimen/text_20"
                 android:textStyle="bold" />
 
             <TextView
@@ -67,7 +67,7 @@
                 android:layout_marginTop="4dp"
                 android:text="Đổi ảnh đại diện"
                 android:textColor="@color/home_green"
-                android:textSize="13sp" />
+                android:textSize="@dimen/text_14" />
         </LinearLayout>
 
         <!-- Full name -->
@@ -77,7 +77,7 @@
             android:layout_marginTop="16dp"
             android:text="@string/vy_hint_full_name"
             android:textColor="@color/home_muted"
-            android:textSize="12sp" />
+            android:textSize="@dimen/text_12" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/til_profile_name"
@@ -102,7 +102,7 @@
             android:layout_marginTop="@dimen/spacing_12"
             android:text="@string/vy_hint_phone"
             android:textColor="@color/home_muted"
-            android:textSize="12sp" />
+            android:textSize="@dimen/text_12" />
 
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.Drink.Input"
@@ -126,7 +126,7 @@
             android:layout_marginTop="@dimen/spacing_12"
             android:text="@string/vy_hint_email"
             android:textColor="@color/home_muted"
-            android:textSize="12sp" />
+            android:textSize="@dimen/text_12" />
 
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.Drink.Input"
@@ -151,7 +151,7 @@
             android:layout_marginTop="@dimen/spacing_12"
             android:text="Giao diện ứng dụng"
             android:textColor="@color/home_muted"
-            android:textSize="12sp" />
+            android:textSize="@dimen/text_12" />
 
         <LinearLayout
             android:id="@+id/btn_profile_theme"
@@ -172,14 +172,14 @@
                 android:layout_weight="1"
                 android:text="Theo hệ thống"
                 android:textColor="@color/home_ink"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_14" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Thay đổi"
                 android:textColor="@color/home_green"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_14"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -193,7 +193,7 @@
             android:padding="@dimen/spacing_8"
             android:text="@string/pw_change"
             android:textColor="@color/home_green"
-            android:textSize="13sp"
+            android:textSize="@dimen/text_14"
             android:textStyle="bold" />
 
         <!-- Buttons -->

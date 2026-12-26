@@ -18,7 +18,7 @@
             android:layout_marginTop="8dp"
             android:text="Hồ sơ quán"
             android:textColor="@color/seller_text_primary"
-            android:textSize="22sp"
+            android:textSize="@dimen/text_20"
             android:textStyle="bold" />
 
         <!-- Logo Section -->
@@ -57,7 +57,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:textColor="@color/seller_text_primary"
-                android:textSize="18sp"
+                android:textSize="@dimen/text_20"
                 android:textStyle="bold" />
 
             <LinearLayout
@@ -72,7 +72,7 @@
                     android:layout_height="wrap_content"
                     android:textColor="@color/seller_text_secondary"
                     android:textIsSelectable="true"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_14" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_seller_copy_shop_code"
@@ -90,7 +90,7 @@
                 android:layout_marginTop="4dp"
                 android:text="Đổi logo quán"
                 android:textColor="@color/seller_nav_active"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_14" />
         </LinearLayout>
 
         <!-- Form Fields -->
@@ -100,7 +100,7 @@
             android:layout_marginTop="24dp"
             android:text="Tên quán"
             android:textColor="@color/seller_text_secondary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
 
         <EditText
             android:id="@+id/et_seller_shop_name"
@@ -114,7 +114,7 @@
             android:inputType="textPersonName"
             android:paddingHorizontal="12dp"
             android:textColor="@color/seller_text_primary"
-            android:textSize="14sp" />
+            android:textSize="@dimen/text_14" />
 
         <TextView
             android:layout_width="match_parent"
@@ -122,7 +122,7 @@
             android:layout_marginTop="12dp"
             android:text="Số điện thoại"
             android:textColor="@color/seller_text_secondary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
 
         <EditText
             android:id="@+id/et_seller_phone"
@@ -136,15 +136,37 @@
             android:inputType="phone"
             android:paddingHorizontal="12dp"
             android:textColor="@color/seller_text_primary"
-            android:textSize="14sp" />
+            android:textSize="@dimen/text_14" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Email"
+            android:text="Email đăng nhập"
             android:textColor="@color/seller_text_secondary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
+
+        <EditText
+            android:id="@+id/et_seller_login_email"
+            style="@style/Widget.Seller.Input"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_seller_input"
+            android:enabled="false"
+            android:importantForAutofill="no"
+            android:inputType="textEmailAddress"
+            android:paddingHorizontal="12dp"
+            android:textColor="@color/seller_text_secondary"
+            android:textSize="@dimen/text_14" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Email liên hệ của quán"
+            android:textColor="@color/seller_text_secondary"
+            android:textSize="@dimen/text_14" />
 
         <EditText
             android:id="@+id/et_seller_email"
@@ -154,11 +176,11 @@
             android:layout_marginTop="6dp"
             android:background="@drawable/bg_seller_input"
             android:autofillHints="emailAddress"
-            android:hint="Email"
+            android:hint="Email liên hệ của quán"
             android:inputType="textEmailAddress"
             android:paddingHorizontal="12dp"
             android:textColor="@color/seller_text_primary"
-            android:textSize="14sp" />
+            android:textSize="@dimen/text_14" />
 
         <TextView
             android:layout_width="match_parent"
@@ -166,7 +188,7 @@
             android:layout_marginTop="12dp"
             android:text="Địa chỉ quán"
             android:textColor="@color/seller_text_secondary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
 
         <EditText
             android:id="@+id/et_seller_address"
@@ -180,7 +202,7 @@
             android:inputType="textPostalAddress"
             android:paddingHorizontal="12dp"
             android:textColor="@color/seller_text_primary"
-            android:textSize="14sp" />
+            android:textSize="@dimen/text_14" />
 
         <TextView
             android:layout_width="match_parent"
@@ -188,7 +210,7 @@
             android:layout_marginTop="12dp"
             android:text="Giờ mở cửa"
             android:textColor="@color/seller_text_secondary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
 
         <EditText
             android:id="@+id/et_seller_hours"
@@ -204,7 +226,7 @@
             android:inputType="none"
             android:paddingHorizontal="12dp"
             android:textColor="@color/seller_text_primary"
-            android:textSize="14sp" />
+            android:textSize="@dimen/text_14" />
 
         <!-- App Theme Mode -->
         <TextView
@@ -213,7 +235,7 @@
             android:layout_marginTop="12dp"
             android:text="Giao diện ứng dụng"
             android:textColor="@color/seller_text_secondary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
 
         <LinearLayout
             android:id="@+id/btn_seller_theme"
@@ -234,14 +256,14 @@
                 android:layout_weight="1"
                 android:text="Theo hệ thống"
                 android:textColor="@color/seller_text_primary"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_14" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Thay đổi"
                 android:textColor="@color/seller_nav_active"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_14"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -254,7 +276,7 @@
             android:padding="8dp"
             android:text="@string/pw_change"
             android:textColor="@color/seller_nav_active"
-            android:textSize="13sp"
+            android:textSize="@dimen/text_14"
             android:textStyle="bold" />
 
         <!-- Buttons -->
@@ -268,7 +290,7 @@
             android:gravity="center"
             android:text="Lưu thay đổi"
             android:textColor="@color/white"
-            android:textSize="15sp"
+            android:textSize="@dimen/text_16"
             android:textStyle="bold" />
 
         <TextView
@@ -282,7 +304,7 @@
             android:gravity="center"
             android:text="Đăng xuất"
             android:textColor="@color/seller_danger"
-            android:textSize="15sp" />
+            android:textSize="@dimen/text_16" />
 
     </LinearLayout>
 </ScrollView>

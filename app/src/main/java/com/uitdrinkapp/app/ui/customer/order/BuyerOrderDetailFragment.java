@@ -91,7 +91,7 @@ public final class BuyerOrderDetailFragment extends Fragment {
                     ? getString(R.string.task03_buyer_no_toppings) : item.toppingLabel(), false, R.color.text_primary);
         }
         LinearLayout notes = card(root);
-        notes.addView(text(getString(R.string.gd07_note), 15, R.color.text_primary, true));
+        notes.addView(text(getString(R.string.gd07_note), 16, R.color.text_primary, true));
         notes.addView(text(order.note == null || order.note.trim().isEmpty()
                 ? getString(R.string.task03_buyer_no_note) : order.note, 14, R.color.text_primary, false));
 

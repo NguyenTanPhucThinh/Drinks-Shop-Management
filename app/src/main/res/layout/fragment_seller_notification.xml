@@ -30,7 +30,7 @@
             android:layout_weight="1"
             android:text="@string/seller_title_notification"
             android:textColor="@color/seller_text_primary"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_20"
             android:textStyle="bold" />
 
         <TextView
@@ -45,7 +45,7 @@
             android:paddingHorizontal="@dimen/spacing_8"
             android:text="@string/notif_clear_read"
             android:textColor="@color/seller_nav_active"
-            android:textSize="13sp"
+            android:textSize="@dimen/text_14"
             android:textStyle="bold" />
         <TextView
             android:id="@+id/tv_seller_notif_read_all"
@@ -59,7 +59,7 @@
             android:paddingHorizontal="@dimen/spacing_8"
             android:text="@string/vy_notif_read_all"
             android:textColor="@color/seller_nav_active"
-            android:textSize="13sp"
+            android:textSize="@dimen/text_14"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -81,7 +81,7 @@
             android:paddingHorizontal="20dp"
             android:text="Tất cả"
             android:textColor="@color/white"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
 
         <TextView
             android:id="@+id/chip_filter_orders"
@@ -94,7 +94,7 @@
             android:paddingHorizontal="20dp"
             android:text="Đơn hàng"
             android:textColor="@color/seller_text_secondary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
 
         <TextView
             android:id="@+id/chip_filter_system"
@@ -107,7 +107,7 @@
             android:paddingHorizontal="20dp"
             android:text="Hệ thống"
             android:textColor="@color/seller_text_secondary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_14" />
     </LinearLayout>
 
     <!-- Notification List & Empty State -->
