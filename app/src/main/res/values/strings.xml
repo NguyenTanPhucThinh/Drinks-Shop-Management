@@ -34,8 +34,8 @@
     <string name="google_failed">Không đăng nhập Google được: %1$s</string>
     <string name="home_tab_home">Trang chủ</string>
     <string name="home_tab_menu">Đặt hàng</string>
-    <string name="home_tab_history">Lịch sử mua hàng</string>
-    <string name="home_tab_vouchers">Quản lý voucher</string>
+    <string name="home_tab_history">Lịch sử</string>
+    <string name="home_tab_vouchers">Vouchers</string>
     <string name="home_tab_profile">Cá nhân</string>
     <string name="join_title">Vào bàn</string>
     <string name="shop_info_title">Thông tin quán</string>
