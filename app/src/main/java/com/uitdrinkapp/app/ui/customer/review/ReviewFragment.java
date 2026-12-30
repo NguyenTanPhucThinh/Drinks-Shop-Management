@@ -117,7 +117,7 @@ public final class ReviewFragment extends Fragment {
         binding.btnThienReviewImage.setVisibility(View.GONE);
         ReviewPhotos.show(binding.hsvThienReviewImages, binding.llThienReviewImages, review.imageUris, null);
         binding.btnThienSendReview.setText(R.string.thien_review_already_sent);
-        Buttons.busy(binding.btnThienSendReview, true);
+        binding.btnThienSendReview.setEnabled(false);
     }
     private void addPhotos(List<Uri> picked) {
         if (picked == null || getContext() == null) return;

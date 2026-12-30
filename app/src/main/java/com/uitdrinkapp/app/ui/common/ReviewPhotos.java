@@ -43,7 +43,9 @@ public final class ReviewPhotos {
         ImageView large = new ImageView(context);
         large.setAdjustViewBounds(true);
         large.setContentDescription(context.getString(R.string.thien_review_photo));
-        Glide.with(large).load(Uri.parse(uri)).into(large);
+        // The dialog lays the view out 0 px tall until it has a picture, so Glide would wait for a size forever.
+        int side = context.getResources().getDisplayMetrics().widthPixels;
+        Glide.with(large).load(Uri.parse(uri)).override(side).into(large);
         MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(context)
                 .setView(large)
                 .setPositiveButton(R.string.thien_review_photo_close, null);
